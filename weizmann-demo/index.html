@@ -55,6 +55,13 @@ a.dl{display:inline-block;background:var(--acc);color:#fff;font-weight:700;borde
 .callout-mini{margin-top:10px;font-size:15px;color:var(--ink2)}
 footer{color:var(--ink2);font-size:14px;text-align:center;padding:30px 0}
 .hp{position:absolute;left:-9999px}
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.bub{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.q{align-self:flex-start;background:var(--acc);color:#fff}
+.bub.a{align-self:flex-end;background:var(--code)}
+.bub.e{align-self:flex-end;background:transparent;border:1px solid var(--err);color:var(--err)}
+.ask{display:flex;gap:8px}.ask input{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{font-size:14px}
 </style>
 </head>
 <body>
@@ -62,7 +69,7 @@ footer{color:var(--ink2);font-size:14px;text-align:center;padding:30px 0}
 <div class="wrap">
 <header>
   <div class="logo">בית <span>ו</span>עיצוב</div>
-  <nav><a href="#products">מוצרים</a><a href="#contact">צור קשר</a><a href="#leads">הלידים</a><a href="#kb">מאגר הידע</a><a href="#api">API</a></nav>
+  <nav><a href="#products">מוצרים</a><a href="#contact">צור קשר</a><a href="#leads">הלידים</a><a href="#kb">מאגר הידע</a><a href="#ask">שאלו אותנו</a><a href="#api">API</a></nav>
 </header>
 
 <div class="hero">
@@ -132,6 +139,25 @@ footer{color:var(--ink2);font-size:14px;text-align:center;padding:30px 0}
     <thead><tr><th>id</th><th>נושא</th><th>מילות מפתח</th><th>טקסט</th><th>מקור</th><th>עודכן</th></tr></thead>
     <tbody id="kbrows"><tr><td colspan="6">טוען…</td></tr></tbody>
   </table></div>
+</section>
+
+<section id="ask">
+  <h2>שאלו את העוזר שלנו</h2>
+  <p class="sub">שאלה על משלוחים, החזרות, אחריות או תשלומים? העוזר עונה מתוך מאגר הידע, עם מקור.</p>
+  <div class="card">
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form class="ask" id="ask-form">
+      <input id="ask-q" maxlength="500" placeholder="למשל: כמה עולה משלוח לחיפה?" autocomplete="off">
+      <button type="submit" id="ask-send">שאלה</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <details class="set" id="ask-set">
+      <summary>⚙️ לתלמידים: לאיזה תרחיש העוזר מחובר?</summary>
+      <p>מדביקים כאן את כתובת ה-<b>Custom webhook</b> של תרחיש ה-RAG ממפגש 9 ("עוזר ידע"). הכתובת נשמרת רק בדפדפן שלכם. התרחיש צריך להיות <b>פעיל</b> (או במצב Run once).</p>
+      <div class="ep"><input id="ask-hook" dir="ltr" placeholder="https://hook.eu2.make.com/..." style="flex:1"><button type="button" class="ghost" id="ask-hook-save">שמירה</button></div>
+      <p class="sub" style="margin:6px 0 0">נשלח JSON: <code>{"question": "..."}</code> — בדיוק כמו מ-Hoppscotch. מה שה-<b>Webhook response</b> מחזיר ב-Body מוצג כאן כתשובה.</p>
+    </details>
+  </div>
 </section>
 
 <section id="api">
@@ -241,6 +267,43 @@ $('form').onsubmit = async e => {
     say('תודה! הפנייה נשלחה. בדקו ב-Make שהיא הגיעה.', 'ok'); e.target.reset();
   } catch (err) { say('השליחה נכשלה. בדקו את הכתובת והחיבור לאינטרנט.', 'err'); }
   $('send').disabled = false;
+};
+
+// ask box: JSON POST to the session 9 RAG webhook, show the Webhook response body
+const chat = (t, cls) => { const d = document.createElement('div'); d.className = 'bub ' + cls; d.textContent = t; $('chat').append(d); d.scrollIntoView({block:'nearest'}); return d; };
+$('ask-hook').value = store.get('ragHook');
+if (!$('ask-hook').value) $('ask-set').open = true;
+$('ask-hook-save').onclick = () => {
+  const u = $('ask-hook').value.trim();
+  if (u && !/^https:\/\//.test(u)) { chat('הכתובת צריכה להתחיל ב-https://', 'e'); return; }
+  store.set('ragHook', u); chat(u ? 'נשמר. אפשר לשאול.' : 'הכתובת נמחקה.', 'a');
+};
+['כמה עולה משלוח לחיפה?', 'אתם מוכרים גם מזרנים?', 'עד איזו שעה אתם פתוחים ביום שישי?', 'Can I return a sofa?'].forEach(q => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = q;
+  b.onclick = () => { $('ask-q').value = q; $('ask-form').requestSubmit(); }; $('chips').append(b);
+});
+$('ask-form').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('ask-q').value.trim(); if (!q) return;
+  const hook = store.get('ragHook');
+  if (!hook) { $('ask-set').open = true; chat('קודם מדביקים כתובת Webhook למטה ושומרים.', 'e'); return; }
+  chat(q, 'q'); $('ask-q').value = ''; $('ask-send').disabled = true;
+  const wait = chat('חושב…', 'a');
+  try {
+    const r = await fetch(hook, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q}) });
+    const t = (await r.text()).trim();
+    if (!r.ok) throw new Error(r.status + ' ' + t);
+    if (t === 'Accepted') throw new Error('Accepted');
+    wait.textContent = t || '(תשובה ריקה)';
+  } catch (err) {
+    wait.className = 'bub e';
+    wait.textContent = err.message === 'Accepted'
+      ? 'התרחיש קיבל את השאלה אבל לא החזיר תשובה. חסר מודול Webhook response בסוף?'
+      : /^\d/.test(err.message)
+        ? 'שגיאה מהתרחיש: ' + err.message + '. התרחיש פעיל? הכתובת נכונה?'
+        : 'לא הצלחנו לקרוא תשובה. בדקו שהתרחיש פעיל. אם עדיין לא עובד: ב-Webhook response ← Show advanced settings ← Custom headers ← Key: Access-Control-Allow-Origin, Value: *';
+  }
+  $('ask-send').disabled = false;
 };
 </script>
 </body>
