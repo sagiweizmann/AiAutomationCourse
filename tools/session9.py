@@ -54,7 +54,7 @@ B = []
 # ================================================================== BLOCK 1
 B.append('''
 <section class="slide hero" data-min="2" data-block="1" data-title="פתיחה">
-  <img class="brand-logo" src="../assets/brand/taasuka-logo.png" alt="שירות התעסוקה" style="position:absolute;top:30px;left:44px;height:118px;width:auto;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18)">
+  <div class="brand-logo" style="position:absolute;top:30px;left:44px;display:flex;align-items:center;gap:16px;direction:ltr"><img src="../assets/brand/leadersapp-logo.png" alt="Leaders App" style="height:118px;width:118px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))"><img src="../assets/brand/taasuka-logo.png" alt="שירות התעסוקה" style="height:118px;width:auto;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18)"></div>
   <div class="crumbs"><span>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI</span><span>›</span><b>מפגש 9 מתוך 15</b></div>
   <h1>AI שעונה מהידע של העסק: RAG ב-Make, ו-Claude Desktop</h1>
   <p class="sub">היום בונים "עוזר ידע" אמיתי: הלקוח שואל, Make מחפש במאגר של "בית ועיצוב", ו-Claude עונה רק ממה שנמצא — עם מקור. ואז רואים איך Claude Desktop עושה את אותו דבר, ועוד הרבה, בלי לבנות כלום.</p>
