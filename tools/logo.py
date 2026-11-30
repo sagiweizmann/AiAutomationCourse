@@ -21,3 +21,14 @@ for y in range(im.size[1]):
 out = out.crop(out.getbbox()); out.thumbnail((600, 600), Image.LANCZOS)
 out.save(os.path.join(D, 'taasuka-logo.png'), optimize=True)
 print(out.size)
+
+# Small badge for every slide: שירות התעסוקה logo on a white rounded card (2x for sharp display at ~32px)
+from PIL import ImageDraw
+H = 64
+ta = out.copy(); ta.thumbnail((10_000, H - 12), Image.LANCZOS)
+W = ta.width + 24
+strip = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+ImageDraw.Draw(strip).rounded_rectangle((0, 0, W - 1, H - 1), radius=14, fill=(255, 255, 255, 240))
+strip.alpha_composite(ta, (12, (H - ta.height) // 2))
+strip.save(os.path.join(D, 'brand-strip.png'), optimize=True)
+print('strip', strip.size)
