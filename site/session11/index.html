@@ -40,6 +40,7 @@
   <div class="callout claude" style="border-color:var(--claude)"><b>מה צריך מראש</b>החנות: <a href="https://weizmann.ai/beit-vitzuv/" target="_blank" rel="noopener">weizmann.ai/beit-vitzuv</a> · ה-API: <a href="https://weizmann.ai/beit-vitzuv/api-docs" target="_blank" rel="noopener">עמוד ה-API</a> · חשבון Make · הבוט שלכם ב-Telegram ממפגש 7 (Chat ID שלכם). ריצה ≈ 4 קרדיטים.</div>
   <div class="callout warn"><b>החנות משותפת לכל הכיתה</b>כל מה שתקנו או תוסיפו — כולם רואים. אימייל מומצא בלבד (<code>you+שם@example.com</code>), וסיסמה שלא משמשת אתכם בשום מקום.</div>
   <ul class="toc">
+    <li><a href="#chatid"><span class="n">📱</span><span class="t">איך מוצאים את ה-Chat ID שלכם בטלגרם</span><span class="pill">לפני הכול</span></a></li>
     <li><a href="#ex1"><span class="n">1</span><span class="t">🛒 סיור בחנות + ההזמנה שלכם ב-API</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex2"><span class="n">2</span><span class="t">⚡ Webhook: הזמנה ← Make</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex3"><span class="n">3</span><span class="t">💌 תרחיש 1 מהכיתה: תודה + המלצה ← Telegram</span><span class="pill cls">בכיתה</span></a></li>
@@ -53,6 +54,38 @@
     <li><a href="#exd"><span class="n">🏗️</span><span class="t">תרגול מעמיק: החנות על טייס אוטומטי</span><span class="pill">מעמיק</span></a></li>
     <li><a href="#exh"><span class="n">📝</span><span class="t">לבית: ROI לתהליך אחד</span><span class="pill home">📝 לבית</span></a></li>
   </ul>
+</section>
+<section class="blk" id="chatid">
+  <div class="kicker">לפני שמתחילים</div>
+  <h2>📱 איך מוצאים את ה-Chat ID שלכם בטלגרם</h2>
+  <p>במודול <b>Telegram Bot · Send a Text Message</b> צריך <b>Chat ID</b>: המספר של השיחה בינכם לבוט. זה מספר בלבד, למשל <code>123456789</code>, בלי מרכאות ובלי @.</p>
+  <div class="callout warn"><b>קודם כל</b>פותחים בטלגרם את <b>הבוט שלכם</b> (זה שיצרתם ב-@BotFather במפגש 7) ← <b>Start</b> ← שולחים לו הודעה כלשהי, למשל "היי". בלי הודעה ממכם, הבוט לא "מכיר" אתכם ואין Chat ID.</div>
+  <h4>דרך 1 · הכי מהירה: @userinfobot</h4>
+  <ol class="steps">
+    <li>בטלגרם מחפשים <code>@userinfobot</code> ← <b>Start</b></li>
+    <li>הוא עונה מיד עם <b>Id</b>: זה ה-Chat ID שלכם (לשיחה פרטית, ה-Chat ID זהה למספר המשתמש)</li>
+  </ol>
+  <h4>דרך 2 · בדפדפן</h4>
+  <ol class="steps">
+    <li>פותחים: <code>https://api.telegram.org/bot<b>הטוקן-שלכם</b>/getUpdates</code> (הטוקן מ-@BotFather, בלי רווחים, ו-"bot" צמוד אליו)</li>
+    <li>מחפשים בתשובה <code>"chat":{"id":</code> ← המספר שאחריו</li>
+  </ol>
+  <h4>דרך 3 · ב-Make (כמו במפגש 7)</h4>
+  <ol class="steps">
+    <li>תרחיש חדש ← <b>Telegram Bot · Make an API Call</b> ← החיבור לבוט שלכם</li>
+    <li>URL: <code>getUpdates</code> · Method: <b>GET</b> ← Save ← קליק ימני ← <b>Run this module only</b></li>
+    <li>בפלט: <b>Body › result › 1 › message › chat › id</b></li>
+  </ol>
+  <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s07/tg-api-call.jpg" alt="Make an API Call: הנתיב ל-chat id" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">ממפגש 7: getUpdates ב-Make ← result ← message ← chat ← id</figcaption></figure>
+  <div class="tbl"><table>
+    <tr><th>מה רואים</th><th>מה עושים</th></tr>
+    <tr><td><code>"result":[]</code> (ריק)</td><td>לא שלחתם הודעה לבוט, או ששלחתם לבוט אחר. שולחים "היי" ומרעננים</td></tr>
+    <tr><td><code>Conflict: can't use getUpdates method while webhook is active</code></td><td>יש תרחיש עם <b>Telegram · Watch Updates</b> שמקשיב לבוט. משתמשים בדרך 1, או מכבים את התרחיש הזה</td></tr>
+    <tr><td><code>Unauthorized</code> / <code>Not Found</code></td><td>הטוקן שגוי או חסר "bot" לפניו</td></tr>
+    <tr><td>ב-Make: <code>Bad Request: chat not found</code></td><td>Chat ID שגוי, או שלא לחצתם Start אצל הבוט</td></tr>
+  </table></div>
+  <div class="callout tip"><b>רוצים לשלוח לקבוצה?</b>מוסיפים את הבוט לקבוצה ← כותבים בה הודעה ← getUpdates. ה-Chat ID של קבוצה <b>שלילי</b>, למשל <code>-1001234567890</code>. מעתיקים אותו עם המינוס.</div>
+  <div class="callout warn"><b>הטוקן סודי</b>מי שיש לו את הטוקן שולט בבוט. לא מצלמים מסך של כתובת getUpdates ולא שולחים אותה בקבוצת הכיתה. ה-Chat ID עצמו לא סודי.</div>
 </section>
 <div class="blockhead">על החנות</div>
 <section class="blk" style="padding-top:6px">
@@ -124,7 +157,7 @@
 קטלוג המוצרים (JSON):
 {{2.data}}</pre>
   <ol class="steps" start="3">
-    <li><b>Telegram Bot · Send a Text Message</b> · Chat ID שלכם · Text: <code>🛒 {{1.order_number}} · {{1.name}}</code> + שורה חדשה + <code>{{3.result}}</code></li>
+    <li><b>Telegram Bot · Send a Text Message</b> · Chat ID שלכם (<a href="#chatid">איך מוצאים</a>) · Text: <code>🛒 {{1.order_number}} · {{1.name}}</code> + שורה חדשה + <code>{{3.result}}</code></li>
     <li>Save ← Run once ← <a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "הזמנה לדוגמה" ← Send</li>
   </ol>
   <figure style="margin:10px auto 14px;max-width:480px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-order-run.jpg" alt="הריצה בכיתה: 4 מודולים, 4.17 קרדיטים" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">הריצה בכיתה: 4 מודולים, 4.17 קרדיטים</figcaption></figure>
@@ -152,7 +185,7 @@
 נתונים:
 {{1.data}}</pre>
   <ol class="steps" start="3">
-    <li><b>Telegram</b> · Text: <code>📊 דוח בוקר</code> + שורה חדשה + <code>{{2.result}}</code></li>
+    <li><b>Telegram</b> · Chat ID שלכם (<a href="#chatid">איך מוצאים</a>) · Text: <code>📊 דוח בוקר</code> + שורה חדשה + <code>{{2.result}}</code></li>
     <li>Run once ← בודקים 2 מספרים מול <a href="https://weizmann.ai/beit-vitzuv/api/stats?days=7" target="_blank" rel="noopener">/api/stats</a> ← שעון: Daily · 08:00</li>
   </ol>
   <h4>איך יודעים שעשיתם טוב</h4>
