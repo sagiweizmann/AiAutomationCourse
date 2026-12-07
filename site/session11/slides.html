@@ -1055,7 +1055,7 @@ body.ov-on #ov{display:block}
   <div class="s-kicker">מכירות · תרחיש 1</div>
   <h2>הזמנה חדשה ← תודה אישית + המלצה</h2>
   <div class="s-body mid">
-    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-order-scenario.jpg" alt="4 מודולים" style="max-height:430px;object-fit:contain"><figcaption>4 מודולים</figcaption></figure>
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s1-canvas.jpg" alt="4 מודולים" style="max-height:430px;object-fit:contain"><figcaption>4 מודולים</figcaption></figure>
       <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>1. Webhook</b> — החנות שולחת את ההזמנה (מוגדר בעמוד ה-API).<br><b>2. HTTP GET</b> <code>/api/products</code> — הקטלוג, כדי שה-AI ימליץ רק על מה שבמלאי.<br><b>3. AI</b> — כותב תודה + ממליץ על מוצר משלים.<br><b>4. Telegram</b> — הטיוטה מגיעה לבעל העסק לבדיקה.</div></div></div>
   </div>
   <aside class="notes"><ul><li>למה טיוטה לבעלים ולא ישר ללקוח? כי זו הפעם הראשונה. אחרי שבועיים של טיוטות טובות — אפשר לשלוח ישר (Gmail).</li><li>הפרומפט: "המלץ על מוצר אחד נוסף מהקטלוג שמשתלב עם מה שקנה, רק מוצר שיש במלאי ושלא נמצא כבר בהזמנה, עם המחיר שלו. אל תמציא מבצעים".</li><li>שימו לב: ה-AI לא ממציא מחיר — המחיר מגיע מהקטלוג שהבאנו ב-HTTP.</li></ul></aside>
@@ -1073,11 +1073,39 @@ body.ov-on #ov{display:block}
   <aside class="notes"><ul><li>ב-History לוחצים על הריצה ← על הבועה של ה-AI ← Output ← Result.</li><li>ההמלצה הגיונית: קנה שולחן עבודה ← הומלץ כיסא משרדי. המחיר נכון (1,100 ₪) והוא באמת במלאי.</li><li>עלות: ~4 קרדיטים לריצה. בתוכנית החינמית (1,000 קרדיטים) = ~250 הזמנות בחודש.</li></ul></aside>
 </section>
 
+<section class="slide" data-min="3" data-block="4" data-title="תרחיש 1 · הגדרות א">
+  <div class="s-kicker">מכירות · תרחיש 1 · איך בונים</div>
+  <h2>מודולים 1–2: Webhook וקטלוג המוצרים</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s1-webhook.jpg" alt="1 · Custom webhook: "16 values detected" אחרי הזמנה אחת" style="max-height:360px;object-fit:contain"><figcaption>1 · Custom webhook: "16 values detected" אחרי הזמנה אחת</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s1-http.jpg" alt="2 · HTTP GET /api/products" style="max-height:360px;object-fit:contain"><figcaption>2 · HTTP GET /api/products</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>מודול 1: Webhooks ← Custom webhook ← Add ← Copy address. מדביקים בעמוד ה-API של החנות. Run once ← הזמנה (או בודק הבקשות) ← Make מזהה 16 שדות.</li><li>מודול 2: HTTP ← Make a request. URL של הקטלוג, GET, בלי אימות. Parse response = No (בסלייד הבא): רוצים את הקטלוג כטקסט אחד לפרומפט.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="4" data-title="תרחיש 1 · הגדרות ב">
+  <div class="s-kicker">מכירות · תרחיש 1 · איך בונים</div>
+  <h2>מודולים 3–4: הפרומפט וההודעה</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s1-ai.jpg" alt="3 · Simple text prompt: בועות מההזמנה + 2.data (הקטלוג)" style="max-height:400px;object-fit:contain"><figcaption>3 · Simple text prompt: בועות מההזמנה + 2.data (הקטלוג)</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s1-telegram.jpg" alt="4 · Telegram: פרטי ההזמנה + 3. Result" style="max-height:400px;object-fit:contain"><figcaption>4 · Telegram: פרטי ההזמנה + 3. Result</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>בפרומפט: לקוח, עיר, מספר הזמנה, מוצרים (join+map על items), סה״כ, ובסוף 2.data: כל הקטלוג. ככה ה-AI ממליץ רק על מה שבאמת קיים.</li><li>בטלגרם: לא רק הטקסט של ה-AI, אלא גם מספר הזמנה, טלפון וסכום. בעל העסק רואה הכול בהודעה אחת.</li><li>הצילום של Parse response = No נמצא בדף התרגול, תרגיל 3.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="4" data-title="Parse response">
+  <div class="s-kicker">מכירות · תרחיש 1 · איך בונים</div>
+  <h2>Parse response: מתי כן ומתי לא?</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s1-http-parse.jpg" alt="מודול 2, למטה: Parse response = No" style="max-height:380px;object-fit:contain"><figcaption>מודול 2, למטה: Parse response = No</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>No</b>: Make מחזיר את התשובה כטקסט אחד (<code>2.data</code>). מושלם כשמדביקים את כל ה-JSON לפרומפט, כמו הקטלוג בתרחיש 1 והנתונים בתרחיש 2.<br><br><b>Yes</b>: Make מפרק את ה-JSON לשדות (<code>data › products › title</code>). צריך כשעובדים עם שדה מסוים או עוברים מוצר אחרי מוצר, כמו בתרחיש 3.<br><br>טיפ: אחרי שמשנים ל-Yes, Run once פעם אחת כדי שהשדות יופיעו בחלון המיפוי.</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>זו ההחלטה הכי מבלבלת במודול HTTP. הכלל: AI קורא הכול ← No. Make צריך שדה ← Yes.</li></ul></aside>
+</section>
+
 <section class="slide" data-min="3" data-block="4" data-title="תרחיש 2">
   <div class="s-kicker">ניהול · תרחיש 2</div>
   <h2>דוח מכירות יומי בטלגרם</h2>
   <div class="s-body mid">
-    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-daily-report.jpg" alt="כל בוקר ב-08:00" style="max-height:430px;object-fit:contain"><figcaption>כל בוקר ב-08:00</figcaption></figure>
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s2-canvas.jpg" alt="כל בוקר ב-08:00" style="max-height:430px;object-fit:contain"><figcaption>כל בוקר ב-08:00</figcaption></figure>
       <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>1. HTTP GET</b> <code>/api/stats?days=7</code> — אותם מספרים של הדאשבורד.<br><b>2. AI</b> — "כתוב דוח בוקר קצר לבעל העסק: מכירות, 3 מובילים, מלאי, המלצה אחת. רק מספרים מהנתונים".<br><b>3. Telegram</b> — לבעל העסק.<br><br>תזמון: Schedule ← Every day 08:00.</div></div></div>
   </div>
   <aside class="notes"><ul><li>זה "להביא את הדאשבורד לבעל העסק". הוא לא צריך להיכנס לשום מערכת.</li><li>הכלל "השתמש רק במספרים שבנתונים, אל תמציא" קריטי — אחרת AI "מעגל" ומוסיף מגמות שלא קיימות.</li></ul></aside>
@@ -1099,11 +1127,20 @@ body.ov-on #ov{display:block}
   <aside class="notes"><ul><li>קוראים יחד את הדוח ובודקים מול הדאשבורד. זה הרגל חשוב: לא סומכים על AI עם מספרים בלי לבדוק בהתחלה.</li><li>ההמלצה "לתעדף חידוש מלאי של הארון שמוביל בהכנסות" — הגיונית ומבוססת על הנתונים. זה הערך: לא רק מספרים, גם "מה לעשות".</li></ul></aside>
 </section>
 
+<section class="slide" data-min="3" data-block="4" data-title="תרחיש 2 · הגדרות">
+  <div class="s-kicker">ניהול · תרחיש 2 · איך בונים</div>
+  <h2>הפרומפט של הדוח, והשעון</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s2-ai.jpg" alt="2 · הפרומפט: 4 סעיפים + "רק מספרים מהנתונים" + 1.data" style="max-height:380px;object-fit:contain"><figcaption>2 · הפרומפט: 4 סעיפים + "רק מספרים מהנתונים" + 1.data</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s2-schedule.jpg" alt="Schedule: Daily · 08:00 · Asia/Jerusalem" style="max-height:380px;object-fit:contain"><figcaption>Schedule: Daily · 08:00 · Asia/Jerusalem</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>מודול 1 הוא HTTP (GET /api/stats?days=7), לא Webhook: התרחיש רץ לפי שעון.</li><li>הפרומפט מגדיר מבנה קבוע (4 סעיפים), אורך (12 שורות) וגבול ("אל תמציא"). ככה הדוח נראה אותו דבר כל בוקר.</li><li>השעון: לוחצים על השעון שעל המודול הראשון ← Daily ← 08:00. עובד רק כשהתרחיש ON.</li></ul></aside>
+</section>
+
 <section class="slide" data-min="4" data-block="4" data-title="תרחיש 3">
   <div class="s-kicker">תוכן · תרחיש 3</div>
   <h2>מוצר חדש ← תיאור AI ← אישור אדם</h2>
   <div class="s-body mid">
-    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-product-ai.jpg" alt="5 מודולים, כל 15 דקות" style="max-height:430px;object-fit:contain"><figcaption>5 מודולים, כל 15 דקות</figcaption></figure>
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s3-canvas.jpg" alt="5 מודולים, כל 15 דקות" style="max-height:430px;object-fit:contain"><figcaption>5 מודולים, כל 15 דקות</figcaption></figure>
       <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>1. HTTP GET</b> <code>/products?missing_description=1</code><br><b>2. Iterator</b> — מוצר אחרי מוצר.<br>Filter: רק אם אין עדיין הצעה.<br><b>3. AI</b> — תיאור של 2–3 משפטים, בלי להמציא מידות.<br><b>4. HTTP PATCH</b> — שומר ב-<code>ai_description</code> (לא בתיאור עצמו!).<br><b>5. Telegram</b> — "הצעה מחכה לאישור".</div></div></div>
   </div>
   <aside class="notes"><ul><li>זה Human in the loop בצורה הכי פשוטה: ה-AI כותב לשדה "הצעה", והמנהל לוחץ אישור או דחייה במסך המוצרים.</li><li>למה Body type = form (urlEncoded) ולא JSON? כי טקסט של AI מכיל מרכאות ושורות חדשות שמשבשים JSON. בשדות טופס Make מטפל בזה לבד.</li><li>הוספנו "שידת לילה מעץ אלון" בלי תיאור, הרצנו — והתוצאה למטה.</li></ul></aside>
@@ -1121,6 +1158,25 @@ body.ov-on #ov{display:block}
     <div class="callout tip"><b>מסך האישור</b>ניהול ← מוצרים: מתחת לתיאור מופיע "🤖 הצעת AI" עם כפתורי <b>אישור</b> (מעתיק לתיאור) ו<b>דחייה</b>.</div>
   </div>
   <aside class="notes"><ul><li>מראים בשידור חי את מסך המוצרים עם ההצעה, ולוחצים אישור. התיאור מופיע מיד בחנות.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="4" data-title="תרחיש 3 · הגדרות א">
+  <div class="s-kicker">תוכן · תרחיש 3 · איך בונים</div>
+  <h2>Iterator ופילטר: מוצר אחרי מוצר, רק מי שצריך</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s3-iterator.jpg" alt="2 · Iterator על 1.data.products" style="max-height:360px;object-fit:contain"><figcaption>2 · Iterator על 1.data.products</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s3-filter.jpg" alt="הפילטר: 2.ai_description · Does not exist" style="max-height:360px;object-fit:contain"><figcaption>הפילטר: 2.ai_description · Does not exist</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>מודול 1: HTTP GET /api/products?missing_description=1 עם Parse response = Yes, כדי שיהיה מערך products.</li><li>Iterator מפרק את המערך: 3 מוצרים = 3 ריצות של כל מה שאחריו.</li><li>הפילטר: רק מוצרים שעוד אין להם הצעה. בלעדיו, כל 15 דקות היינו כותבים הצעה חדשה לאותו מוצר ומשלמים על AI שוב ושוב.</li><li>בתרגול מוסיפים תנאי AND: title מכיל את השם שלכם, כי החנות משותפת.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="4" data-title="תרחיש 3 · הגדרות ב">
+  <div class="s-kicker">תוכן · תרחיש 3 · איך בונים</div>
+  <h2>PATCH: שומרים את ההצעה בחנות</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s3-patch.jpg" alt="4 · PATCH ל-/api/products/2.id" style="max-height:320px;object-fit:contain"><figcaption>4 · PATCH ל-/api/products/2.id</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/mk-s3-patch-body.jpg" alt="Body: x-www-form-urlencoded · ai_description = 3. Result" style="max-height:320px;object-fit:contain"><figcaption>Body: x-www-form-urlencoded · ai_description = 3. Result</figcaption></figure></div>
+    <div class="callout warn"><b>עלות</b>כל 15 דקות = 2 קרדיטים גם כשאין מוצר חדש: כ-190 קרדיטים ביום. התוכנית החינמית (1,000 בחודש) נגמרת תוך 5 ימים. בחינמי: פעם ביום, או רק כשצריך.</div>
+  </div>
+  <aside class="notes"><ul><li>PATCH = עדכון של שדה אחד, בלי לגעת בשאר. ה-URL כולל את 2.id מה-Iterator.</li><li>למה form ולא JSON? בטקסט של AI יש מרכאות ושורות חדשות שישברו JSON שכתבנו ביד. בשדות טופס Make מטפל בזה.</li><li>ההצעה נשמרת ב-ai_description, לא ב-description. הלקוחות לא רואים אותה עד שבעל העסק מאשר בעמוד המוצרים.</li></ul></aside>
 </section>
 
 <section class="slide" data-min="3" data-block="4" data-title="שלושה תרחישים">
@@ -1385,8 +1441,8 @@ body.ov-on #ov{display:block}
   <h2>התרגילים של היום</h2>
   <div class="s-body mid">
     <div class="grid2" style="align-items:start">
-      <div class="card"><b>🎯 הבסיס (בכיתה)</b><div style="font-size:15px;margin-top:6px;line-height:1.9">1 · 🛒 סיור בחנות + ההזמנה ב-API<br>2 · ⚡ Webhook: הזמנה ← Make<br>3 · 💌 תודה + המלצה ← Telegram<br>4 · 📊 דוח מכירות יומי<br>5 · 🧭 תוכנית פיילוט (בלי מחשב)</div></div>
-      <div class="card"><b>➕ עוד תרגילים</b><div style="font-size:15px;margin-top:6px;line-height:1.9">6 · 📦 התראת מלאי ← הזמנה מספק<br>7 · 🚚 עדכון משלוח (PATCH)<br>8 · 👥 פילוח לקוחות + קמפיין<br>9 · 📈 קוראים דאשבורד כמו מנהל<br>⭐ מוצר חדש ← תיאור AI · 📝 ROI לבית</div></div>
+      <div class="card"><b>🎯 הבסיס + 3 התרחישים מהכיתה</b><div style="font-size:15px;margin-top:6px;line-height:1.9">1 · 🛒 סיור בחנות + ההזמנה ב-API<br>2 · ⚡ Webhook: הזמנה ← Make<br>3 · 💌 תרחיש 1: תודה + המלצה ← Telegram<br>4 · 📊 תרחיש 2: דוח מכירות יומי<br>★ · ✍️ תרחיש 3: מוצר חדש ← תיאור AI ← אישור<br>5 · 🧭 תוכנית פיילוט (בלי מחשב)</div></div>
+      <div class="card"><b>➕ עוד תרגילים</b><div style="font-size:15px;margin-top:6px;line-height:1.9">6 · 📦 התראת מלאי ← הזמנה מספק<br>7 · 🚚 עדכון משלוח (PATCH)<br>8 · 👥 פילוח לקוחות + קמפיין<br>9 · 📈 קוראים דאשבורד כמו מנהל<br>📝 לבית: ROI לתהליך אחד</div></div>
     </div>
     <div class="callout claude"><b>🏗️ תרגול מעמיק: החנות על טייס אוטומטי</b>Router (VIP / רגיל / מלאי) ← Google Sheets ← טיפול בתקלות ← 4 בדיקות ← 3 משפטים לבעל העסק. 60–90 דקות, אפשר להמשיך בבית.</div>
   </div>

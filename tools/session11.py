@@ -221,7 +221,7 @@ B.append(slide(4, 'המודול של ה-AI', 'Make · 0', 'AI בלי חיבור:
       <div class="card" style="border-color:var(--claude)"><b>📥 איך מכניסים נתונים</b><div style="font-size:16px;margin-top:6px">HTTP עם <b>Parse response = No</b> ← כל ה-JSON כטקסט אחד (<code>Data</code>)<br>ומדביקים אותו בפרומפט.<br><br>AI קורא JSON מצוין — לא צריך לפרק כל שדה.</div></div>
     </div>''' + tip('למה זה חשוב', 'עד היום השתמשנו ב-Make AI Tools / Agent עם קרדיטי AI. כאן — מודול פשוט שכל תלמיד יכול להשתמש בו בחינם.'),
     'בכל שלושת התרחישים: אותו מודול, פרומפט אחר. פרומפט טוב = תפקיד + משימה + גבולות ("אל תמציא") + נתונים.', 2))
-B.append(one(4, 'תרחיש 1', 'מכירות · תרחיש 1', 'הזמנה חדשה ← תודה אישית + המלצה', 'mk-order-scenario', '4 מודולים',
+B.append(one(4, 'תרחיש 1', 'מכירות · תרחיש 1', 'הזמנה חדשה ← תודה אישית + המלצה', 'mk-s1-canvas', '4 מודולים',
     '<b>1. Webhook</b> — החנות שולחת את ההזמנה (מוגדר בעמוד ה-API).<br><b>2. HTTP GET</b> <code>/api/products</code> — הקטלוג, כדי שה-AI ימליץ רק על מה שבמלאי.<br><b>3. AI</b> — כותב תודה + ממליץ על מוצר משלים.<br><b>4. Telegram</b> — הטיוטה מגיעה לבעל העסק לבדיקה.',
     notes('למה טיוטה לבעלים ולא ישר ללקוח? כי זו הפעם הראשונה. אחרי שבועיים של טיוטות טובות — אפשר לשלוח ישר (Gmail).',
           'הפרומפט: "המלץ על מוצר אחד נוסף מהקטלוג שמשתלב עם מה שקנה, רק מוצר שיש במלאי ושלא נמצא כבר בהזמנה, עם המחיר שלו. אל תמציא מבצעים".',
@@ -231,14 +231,29 @@ B.append(two(4, 'תרחיש 1 · הריצה', 'מכירות · תרחיש 1', '�
           'ההמלצה הגיונית: קנה שולחן עבודה ← הומלץ כיסא משרדי. המחיר נכון (1,100 ₪) והוא באמת במלאי.',
           'עלות: ~4 קרדיטים לריצה. בתוכנית החינמית (1,000 קרדיטים) = ~250 הזמנות בחודש.'),
     callout='\n    ' + msg('📱 מה הגיע לטלגרם (טיוטה ללקוח)', ORDER_AI), mh=290))
-B.append(one(4, 'תרחיש 2', 'ניהול · תרחיש 2', 'דוח מכירות יומי בטלגרם', 'mk-daily-report', 'כל בוקר ב-08:00',
+B.append(two(4, 'תרחיש 1 · הגדרות א', 'מכירות · תרחיש 1 · איך בונים', 'מודולים 1–2: Webhook וקטלוג המוצרים', 'mk-s1-webhook', '1 · Custom webhook: "16 values detected" אחרי הזמנה אחת', 'mk-s1-http', '2 · HTTP GET /api/products',
+    notes('מודול 1: Webhooks ← Custom webhook ← Add ← Copy address. מדביקים בעמוד ה-API של החנות. Run once ← הזמנה (או בודק הבקשות) ← Make מזהה 16 שדות.',
+          'מודול 2: HTTP ← Make a request. URL של הקטלוג, GET, בלי אימות. Parse response = No (בסלייד הבא): רוצים את הקטלוג כטקסט אחד לפרומפט.'), 3, mh=360))
+B.append(two(4, 'תרחיש 1 · הגדרות ב', 'מכירות · תרחיש 1 · איך בונים', 'מודולים 3–4: הפרומפט וההודעה', 'mk-s1-ai', '3 · Simple text prompt: בועות מההזמנה + 2.data (הקטלוג)', 'mk-s1-telegram', '4 · Telegram: פרטי ההזמנה + 3. Result',
+    notes('בפרומפט: לקוח, עיר, מספר הזמנה, מוצרים (join+map על items), סה״כ, ובסוף 2.data: כל הקטלוג. ככה ה-AI ממליץ רק על מה שבאמת קיים.',
+          'בטלגרם: לא רק הטקסט של ה-AI, אלא גם מספר הזמנה, טלפון וסכום. בעל העסק רואה הכול בהודעה אחת.',
+          'הצילום של Parse response = No נמצא בדף התרגול, תרגיל 3.'),
+    mh=400))
+B.append(one(4, 'Parse response', 'מכירות · תרחיש 1 · איך בונים', 'Parse response: מתי כן ומתי לא?', 'mk-s1-http-parse', 'מודול 2, למטה: Parse response = No',
+    '<b>No</b>: Make מחזיר את התשובה כטקסט אחד (<code>2.data</code>). מושלם כשמדביקים את כל ה-JSON לפרומפט, כמו הקטלוג בתרחיש 1 והנתונים בתרחיש 2.<br><br><b>Yes</b>: Make מפרק את ה-JSON לשדות (<code>data › products › title</code>). צריך כשעובדים עם שדה מסוים או עוברים מוצר אחרי מוצר, כמו בתרחיש 3.<br><br>טיפ: אחרי שמשנים ל-Yes, Run once פעם אחת כדי שהשדות יופיעו בחלון המיפוי.',
+    notes('זו ההחלטה הכי מבלבלת במודול HTTP. הכלל: AI קורא הכול ← No. Make צריך שדה ← Yes.'), 2, mh=380))
+B.append(one(4, 'תרחיש 2', 'ניהול · תרחיש 2', 'דוח מכירות יומי בטלגרם', 'mk-s2-canvas', 'כל בוקר ב-08:00',
     '<b>1. HTTP GET</b> <code>/api/stats?days=7</code> — אותם מספרים של הדאשבורד.<br><b>2. AI</b> — "כתוב דוח בוקר קצר לבעל העסק: מכירות, 3 מובילים, מלאי, המלצה אחת. רק מספרים מהנתונים".<br><b>3. Telegram</b> — לבעל העסק.<br><br>תזמון: Schedule ← Every day 08:00.',
     notes('זה "להביא את הדאשבורד לבעל העסק". הוא לא צריך להיכנס לשום מערכת.',
           'הכלל "השתמש רק במספרים שבנתונים, אל תמציא" קריטי — אחרת AI "מעגל" ומוסיף מגמות שלא קיימות.'), 3))
 B.append(slide(4, 'תרחיש 2 · הדוח', 'ניהול · תרחיש 2', 'מה הגיע לטלגרם', msg('📊 דוח בוקר · בית ועיצוב', REPORT_AI) + tip('לבדוק את ה-AI', 'השוו לדאשבורד: 81,020 ₪ ב-7 ימים ✅, 26 הזמנות ✅, מלאי שאזל ✅. ו"ממוצע 4,174.17 ₪"? חישוב נכון — אבל אף אחד לא כותב אגורות בדוח. שיפור לפרומפט: "עגל לשקלים".', 'warn'),
     notes('קוראים יחד את הדוח ובודקים מול הדאשבורד. זה הרגל חשוב: לא סומכים על AI עם מספרים בלי לבדוק בהתחלה.',
           'ההמלצה "לתעדף חידוש מלאי של הארון שמוביל בהכנסות" — הגיונית ומבוססת על הנתונים. זה הערך: לא רק מספרים, גם "מה לעשות".'), 3))
-B.append(one(4, 'תרחיש 3', 'תוכן · תרחיש 3', 'מוצר חדש ← תיאור AI ← אישור אדם', 'mk-product-ai', '5 מודולים, כל 15 דקות',
+B.append(two(4, 'תרחיש 2 · הגדרות', 'ניהול · תרחיש 2 · איך בונים', 'הפרומפט של הדוח, והשעון', 'mk-s2-ai', '2 · הפרומפט: 4 סעיפים + "רק מספרים מהנתונים" + 1.data', 'mk-s2-schedule', 'Schedule: Daily · 08:00 · Asia/Jerusalem',
+    notes('מודול 1 הוא HTTP (GET /api/stats?days=7), לא Webhook: התרחיש רץ לפי שעון.',
+          'הפרומפט מגדיר מבנה קבוע (4 סעיפים), אורך (12 שורות) וגבול ("אל תמציא"). ככה הדוח נראה אותו דבר כל בוקר.',
+          'השעון: לוחצים על השעון שעל המודול הראשון ← Daily ← 08:00. עובד רק כשהתרחיש ON.'), 3, mh=380))
+B.append(one(4, 'תרחיש 3', 'תוכן · תרחיש 3', 'מוצר חדש ← תיאור AI ← אישור אדם', 'mk-s3-canvas', '5 מודולים, כל 15 דקות',
     '<b>1. HTTP GET</b> <code>/products?missing_description=1</code><br><b>2. Iterator</b> — מוצר אחרי מוצר.<br>Filter: רק אם אין עדיין הצעה.<br><b>3. AI</b> — תיאור של 2–3 משפטים, בלי להמציא מידות.<br><b>4. HTTP PATCH</b> — שומר ב-<code>ai_description</code> (לא בתיאור עצמו!).<br><b>5. Telegram</b> — "הצעה מחכה לאישור".',
     notes('זה Human in the loop בצורה הכי פשוטה: ה-AI כותב לשדה "הצעה", והמנהל לוחץ אישור או דחייה במסך המוצרים.',
           'למה Body type = form (urlEncoded) ולא JSON? כי טקסט של AI מכיל מרכאות ושורות חדשות שמשבשים JSON. בשדות טופס Make מטפל בזה לבד.',
@@ -249,6 +264,16 @@ B.append(slide(4, 'תרחיש 3 · התוצאה', 'תוכן · תרחיש 3', '�
       <div class="card" style="border-color:var(--p1)"><b>✏️ מה הייתי משפר</b><div style="font-size:15px;margin-top:4px">המחיר לא צריך להיות בתיאור (הוא כבר מוצג). מוסיפים לפרומפט: "בלי מחיר". זו בדיוק הסיבה שיש אישור.</div></div>
     </div>''' + tip('מסך האישור', 'ניהול ← מוצרים: מתחת לתיאור מופיע "🤖 הצעת AI" עם כפתורי <b>אישור</b> (מעתיק לתיאור) ו<b>דחייה</b>.'),
     'מראים בשידור חי את מסך המוצרים עם ההצעה, ולוחצים אישור. התיאור מופיע מיד בחנות.', 3))
+B.append(two(4, 'תרחיש 3 · הגדרות א', 'תוכן · תרחיש 3 · איך בונים', 'Iterator ופילטר: מוצר אחרי מוצר, רק מי שצריך', 'mk-s3-iterator', '2 · Iterator על 1.data.products', 'mk-s3-filter', 'הפילטר: 2.ai_description · Does not exist',
+    notes('מודול 1: HTTP GET /api/products?missing_description=1 עם Parse response = Yes, כדי שיהיה מערך products.',
+          'Iterator מפרק את המערך: 3 מוצרים = 3 ריצות של כל מה שאחריו.',
+          'הפילטר: רק מוצרים שעוד אין להם הצעה. בלעדיו, כל 15 דקות היינו כותבים הצעה חדשה לאותו מוצר ומשלמים על AI שוב ושוב.',
+          'בתרגול מוסיפים תנאי AND: title מכיל את השם שלכם, כי החנות משותפת.'), 3, mh=360))
+B.append(two(4, 'תרחיש 3 · הגדרות ב', 'תוכן · תרחיש 3 · איך בונים', 'PATCH: שומרים את ההצעה בחנות', 'mk-s3-patch', '4 · PATCH ל-/api/products/2.id', 'mk-s3-patch-body', 'Body: x-www-form-urlencoded · ai_description = 3. Result',
+    notes('PATCH = עדכון של שדה אחד, בלי לגעת בשאר. ה-URL כולל את 2.id מה-Iterator.',
+          'למה form ולא JSON? בטקסט של AI יש מרכאות ושורות חדשות שישברו JSON שכתבנו ביד. בשדות טופס Make מטפל בזה.',
+          'ההצעה נשמרת ב-ai_description, לא ב-description. הלקוחות לא רואים אותה עד שבעל העסק מאשר בעמוד המוצרים.'),
+    callout=tip('עלות', 'כל 15 דקות = 2 קרדיטים גם כשאין מוצר חדש: כ-190 קרדיטים ביום. התוכנית החינמית (1,000 בחודש) נגמרת תוך 5 ימים. בחינמי: פעם ביום, או רק כשצריך.', 'warn'), mh=320))
 B.append(slide(4, 'שלושה תרחישים', 'סיכום הבלוק', 'מה משותף לשלושה?', '''    <div class="tbl"><table>
       <tr><th></th><th>טריגר</th><th>מה AI עושה</th><th>אדם באמצע?</th><th>מדד הצלחה</th></tr>
       <tr><td>🛒 תודה + המלצה</td><td>Webhook (מיידי)</td><td>ניסוח + בחירת מוצר</td><td>✅ טיוטה בטלגרם</td><td>% המלצות שנקנו</td></tr>
@@ -424,8 +449,8 @@ B.append(slide(5, 'ניהול שינוי', 'הטמעה · 2', 'החלק הקשה
 # ================================================================== BLOCK 6 · תרגול
 B.append(divider(6, 'בלוק 6 · תרגול', 'אתם בונים על החנות', 'Webhook, תודה + המלצה, דוח יומי, ותוכנית פיילוט לעסק שלכם.', 'בזוגות. כולם עובדים על אותה חנות — ההזמנות שלכם יופיעו בדאשבורד של המרצה בזמן אמת.'))
 B.append(slide(6, 'התרגילים', 'תרגול', 'התרגילים של היום', '''    <div class="grid2" style="align-items:start">
-      <div class="card"><b>🎯 הבסיס (בכיתה)</b><div style="font-size:15px;margin-top:6px;line-height:1.9">1 · 🛒 סיור בחנות + ההזמנה ב-API<br>2 · ⚡ Webhook: הזמנה ← Make<br>3 · 💌 תודה + המלצה ← Telegram<br>4 · 📊 דוח מכירות יומי<br>5 · 🧭 תוכנית פיילוט (בלי מחשב)</div></div>
-      <div class="card"><b>➕ עוד תרגילים</b><div style="font-size:15px;margin-top:6px;line-height:1.9">6 · 📦 התראת מלאי ← הזמנה מספק<br>7 · 🚚 עדכון משלוח (PATCH)<br>8 · 👥 פילוח לקוחות + קמפיין<br>9 · 📈 קוראים דאשבורד כמו מנהל<br>⭐ מוצר חדש ← תיאור AI · 📝 ROI לבית</div></div>
+      <div class="card"><b>🎯 הבסיס + 3 התרחישים מהכיתה</b><div style="font-size:15px;margin-top:6px;line-height:1.9">1 · 🛒 סיור בחנות + ההזמנה ב-API<br>2 · ⚡ Webhook: הזמנה ← Make<br>3 · 💌 תרחיש 1: תודה + המלצה ← Telegram<br>4 · 📊 תרחיש 2: דוח מכירות יומי<br>★ · ✍️ תרחיש 3: מוצר חדש ← תיאור AI ← אישור<br>5 · 🧭 תוכנית פיילוט (בלי מחשב)</div></div>
+      <div class="card"><b>➕ עוד תרגילים</b><div style="font-size:15px;margin-top:6px;line-height:1.9">6 · 📦 התראת מלאי ← הזמנה מספק<br>7 · 🚚 עדכון משלוח (PATCH)<br>8 · 👥 פילוח לקוחות + קמפיין<br>9 · 📈 קוראים דאשבורד כמו מנהל<br>📝 לבית: ROI לתהליך אחד</div></div>
     </div>
     <div class="callout claude"><b>🏗️ תרגול מעמיק: החנות על טייס אוטומטי</b>Router (VIP / רגיל / מלאי) ← Google Sheets ← טיפול בתקלות ← 4 בדיקות ← 3 משפטים לבעל העסק. 60–90 דקות, אפשר להמשיך בבית.</div>''', 'דף התרגול: מפגש 11 ← תרגול. Make חינמי = 2 תרחישים פעילים, אז עובדים עם Run once.', 3))
 B.append(slide(6, 'זמן תרגול', 'תרגול', 'בונים בעצמכם', '''    <div class="grid2">
@@ -517,23 +542,28 @@ ORDER_PROMPT = '''אתה נציג שירות חם של חנות הרהיטים "
 אל תמציא מבצעים, הנחות או מועדי אספקה.
 
 פרטי ההזמנה:
-לקוח: [1. name] מ[1. city]
-הזמנה: [1. order_number]
-מוצרים: [1. items › title]
-סה״כ: [1. total] ₪
+לקוח: {{1.name}} מ{{1.city}}
+הזמנה: {{1.order_number}}
+מוצרים: {{join(map(1.items; "title"); ", ")}}
+סה״כ: {{1.total}} ₪
+הערת הלקוח: {{1.note}}
 
 קטלוג המוצרים (JSON):
-[2. Data]'''
+{{2.data}}'''
 REPORT_PROMPT = '''אתה אנליסט המכירות של חנות הרהיטים "בית ועיצוב".
 לפניך נתוני המכירות מהדאשבורד (JSON, סכומים בשקלים). כתוב דוח בוקר קצר לבעל העסק בעברית, לטלגרם (עד 12 שורות, עם אימוג'י בתחילת שורה):
-1. מכירות היום ו-7 הימים האחרונים (הכנסות, הזמנות, הזמנה ממוצעת).
+1. מכירות אתמול/היום ו-7 הימים האחרונים (הכנסות, הזמנות, הזמנה ממוצעת).
 2. שלושת המוצרים הנמכרים.
 3. מלאי שאזל או עומד לאזול.
 4. המלצה אחת מעשית להיום.
 השתמש רק במספרים שבנתונים, אל תמציא. עגל לשקלים שלמים.
 
 נתונים:
-[1. Data]'''
+{{1.data}}'''
+
+
+import html as _h
+def code(t): return f'<pre style="white-space:pre-wrap" dir="rtl">{_h.escape(t)}</pre>'
 
 P = page_head('מפגש 11 · תרגול', 'תרגול מפגש 11: חנות בית ועיצוב עם API פתוח — הזמנה ל-Make ב-Webhook, תודה אישית והמלצה עם AI, דוח מכירות יומי מהדאשבורד, ותוכנית פיילוט לעסק.',
               'תרגול: AI על חנות אמיתית', f'חנות "בית ועיצוב" ב-<a href="{SHOP}/" target="_blank" rel="noopener">weizmann.ai/beit-vitzuv</a>: קונים, מחברים ל-Make, נותנים ל-AI לכתוב ולסכם — ומתכננים פיילוט.', 's11')
@@ -547,15 +577,15 @@ P += f'''
   <ul class="toc">
     <li><a href="#ex1"><span class="n">1</span><span class="t">🛒 סיור בחנות + ההזמנה שלכם ב-API</span>{CLS}</a></li>
     <li><a href="#ex2"><span class="n">2</span><span class="t">⚡ Webhook: הזמנה ← Make</span>{CLS}</a></li>
-    <li><a href="#ex3"><span class="n">3</span><span class="t">💌 תודה אישית + המלצה ← Telegram</span>{CLS}</a></li>
-    <li><a href="#ex4"><span class="n">4</span><span class="t">📊 דוח מכירות יומי</span>{CLS}</a></li>
+    <li><a href="#ex3"><span class="n">3</span><span class="t">💌 תרחיש 1 מהכיתה: תודה + המלצה ← Telegram</span>{CLS}</a></li>
+    <li><a href="#ex4"><span class="n">4</span><span class="t">📊 תרחיש 2 מהכיתה: דוח מכירות יומי</span>{CLS}</a></li>
+    <li><a href="#exb"><span class="n">★</span><span class="t">תרחיש 3 מהכיתה: מוצר חדש ← תיאור AI ← אישור</span>{CLS}</a></li>
     <li><a href="#ex5"><span class="n">5</span><span class="t">🧭 תוכנית פיילוט לעסק שלכם</span>{CLS}</a></li>
     <li><a href="#ex6"><span class="n">6</span><span class="t">📦 התראת מלאי ← הזמנה מספק</span>{CLS}</a></li>
     <li><a href="#ex7"><span class="n">7</span><span class="t">🚚 עדכון משלוח להזמנות שלכם</span>{CLS}</a></li>
     <li><a href="#ex8"><span class="n">8</span><span class="t">👥 פילוח לקוחות + קמפיין</span>{CLS}</a></li>
     <li><a href="#ex9"><span class="n">9</span><span class="t">📈 קוראים דאשבורד כמו מנהל</span>{CLS}</a></li>
     <li><a href="#exd"><span class="n">🏗️</span><span class="t">תרגול מעמיק: החנות על טייס אוטומטי</span><span class="pill">מעמיק</span></a></li>
-    <li><a href="#exb"><span class="n">★</span><span class="t">בונוס: מוצר חדש ← תיאור AI</span>{BON}</a></li>
     <li><a href="#exh"><span class="n">📝</span><span class="t">לבית: ROI לתהליך אחד</span>{HOME}</a></li>
   </ul>
 </section>
@@ -576,50 +606,67 @@ P += ex('ex1', '1', '🛒 סיור בחנות + ההזמנה שלכם ב-API', m
   {pfig('bv-my-orders', 'ההזמנות שלי', 460)}''',
   ['ביצעתי הזמנה וקיבלתי מספר', 'פתחתי את ההזמנה ב-API וזיהיתי items, total, city', 'שמתי לב שהמלאי של מה שקניתי ירד'])
 P += ex('ex2', '2', '⚡ Webhook: כל הזמנה שלכם מגיעה ל-Make', meta('15 דקות', 'קל', CLS),
-  'החנות שולחת את ההזמנה ל-Make ברגע התשלום. זה הטריגר לכל מה שנבנה אחר כך.',
-  f'''  <ol class="steps">
-    <li>Make ← Create a new scenario ← <b>Webhooks · Custom webhook</b> ← Add ← שם: <code>בית ועיצוב · הזמנות</code> ← Save ← <b>Copy address</b></li>
-    <li>בחנות: <a href="{SHOP}/api-docs" target="_blank" rel="noopener">עמוד ה-API</a> ← למטה "Webhook" ← מדביקים ← <b>שמירה</b></li>
-    <li>ב-Make: <b>Run once</b></li>
-    <li>בחנות (באותו דפדפן!): קונים משהו קטן ← תשלום. <b>או בלי לקנות:</b> <a href="{SHOP}/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "📦 הזמנה לדוגמה ← ה-Webhook שלי" ← Send</li>
-    <li>ב-Make: הבועה ← רואים <code>order_number</code>, <code>name</code>, <code>items</code>, <code>total</code></li>
+  'כמו בכיתה: החנות שולחת כל הזמנה ל-Make ברגע התשלום. זה המודול הראשון של תרחיש 1.',
+  f"""  <ol class="steps">
+    <li>Make ← <b>Scenarios</b> ← <b>+ Create a new scenario</b>. שם (למעלה משמאל): <code>בית ועיצוב · הזמנה חדשה ← תודה + המלצה</code></li>
+    <li>לוחצים על ה-<b>+</b> הגדול ← מחפשים <b>Webhooks</b> ← <b>Custom webhook</b></li>
+    <li>ליד Webhook: <b>Add</b> ← Webhook name: <code>בית ועיצוב · הזמנות</code> ← <b>Save</b></li>
+    <li>מופיעה כתובת <code>https://hook.eu1.make.com/…</code> ← <b>Copy address to clipboard</b></li>
+    <li>בחנות: <a href="{SHOP}/api-docs" target="_blank" rel="noopener">עמוד ה-API</a> ← למטה "⚡ Webhook" ← מדביקים ← <b>שמירה</b></li>
+    <li>חוזרים ל-Make ← <b>Run once</b> (למטה). המודול מחכה: "Waiting for data"</li>
+    <li>שולחים הזמנה: <a href="{SHOP}/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "📦 הזמנה לדוגמה ← ה-Webhook שלי" ← <b>Send</b>. או קונים משהו בחנות, <b>באותו דפדפן</b></li>
+    <li>ב-Make: הבועה מציגה 1 ← לוחצים עליה ← רואים <code>order_number</code>, <code>name</code>, <code>city</code>, <code>items</code>, <code>total</code>. במודול כתוב "16 values detected"</li>
   </ol>
-  <div class="callout tip"><b>למה "באותו דפדפן"?</b>כתובת ה-Webhook נשמרת רק אצלכם בדפדפן — כך כל תלמיד מקבל רק את ההזמנות שלו, ולא של כל הכיתה.</div>
-  {pfig('bv-api-docs', 'עמוד ה-API: למטה — שדה ה-Webhook', 460)}
-  {pfig('bv-tester', 'בודק הבקשות: הזמנה לדוגמה ל-Webhook, בלי לקנות', 460)}''',
-  ['ה-Webhook קיבל הזמנה', 'אני רואה את items כמערך עם title, price, qty'])
-
+  {pfig('mk-s1-webhook', 'המודול בכיתה: Custom webhook · 16 שדות זוהו (id, name, items, total…)', 520)}
+  <div class="callout tip"><b>למה "באותו דפדפן"?</b>כתובת ה-Webhook נשמרת רק אצלכם בדפדפן, כך כל תלמיד מקבל רק את ההזמנות שלו.</div>
+  {pfig('bv-tester', 'בודק הבקשות: הזמנה לדוגמה ל-Webhook, בלי לקנות', 460)}""",
+  ['במודול כתוב "values detected"', 'אני רואה את items כמערך עם title, price, qty'])
 P += '''
 </section>
-<div class="blockhead">אוטומציות עם AI</div>
+<div class="blockhead">התרחישים מהכיתה, שלב אחר שלב</div>
 <section class="blk" style="padding-top:6px">
 '''
-P += ex('ex3', '3', '💌 הזמנה ← AI כותב תודה + המלצה ← Telegram', meta('25 דקות', 'בינוני', CLS),
-  'ממשיכים את התרחיש מתרגיל 2. ה-AI כותב תודה אישית וממליץ על מוצר משלים שבאמת במלאי.',
-  f'''  <ol class="steps">
-    <li>אחרי ה-Webhook: <b>HTTP · Make a request</b> · URL: <code>{API}/products</code> · GET · <b>Parse response: No</b> (רוצים את כל ה-JSON כטקסט)</li>
-    <li>+ <b>OpenAI (ChatGPT, Whisper) · Simple text prompt</b> (לא צריך חיבור) · Model: <code>GPT-6 Luna</code></li>
-    <li>Text prompt — מעתיקים, ובמקום הסוגריים המרובעים בוחרים מחלון המיפוי:
-      <pre style="white-space:pre-wrap">{ORDER_PROMPT}</pre></li>
-    <li>+ <b>Telegram Bot · Send a Text Message or a Reply</b> · Chat ID: ה-ID שלכם (מפגש 7) · Text: <code>🛒 הזמנה {{{{1.order_number}}}} · {{{{1.name}}}}</code> ושורה חדשה + <code>3. Result</code></li>
-    <li>Run once ← קונים בחנות מוצר אחד ← מחכים להודעה בטלגרם</li>
+P += ex('ex3', '3', '💌 תרחיש 1 מהכיתה: הזמנה ← תודה + המלצה ← Telegram', meta('25 דקות', 'בינוני', CLS),
+  'בונים את התרחיש שהרצנו בכיתה. ממשיכים מתרגיל 2 (ה-Webhook כבר קיים).',
+  f"""  {pfig('mk-s1-canvas', 'התרחיש מהכיתה: Webhook ← HTTP ← AI ← Telegram', 560)}
+  <ol class="steps">
+    <li><b>HTTP · Make a request</b> · GET <code>{API}/products</code> · Parse response: <b>No</b></li>
+    <li><b>OpenAI · Simple text prompt</b> · GPT-6 Luna · מדביקים את הפרומפט:</li>
   </ol>
-  <div class="callout tip"><b>"מוצרים" כטקסט</b>ב-items יש כמה מוצרים. בחלון המיפוי: <code>join(map(1.items; title); , )</code> — מחבר את השמות בפסיק.</div>
-  {pfig('mk-order-scenario', 'התרחיש: Webhook ← קטלוג ← AI ← Telegram', 520)}
-  {pfig('mk-order-ai-output', 'מה ה-AI כתב בהדגמה: שולחן עבודה ← הומלץ כיסא משרדי', 460)}''',
-  ['הגיעה הודעה לטלגרם עם תודה בשם הלקוח', 'המוצר המומלץ קיים בקטלוג, במלאי, ועם המחיר הנכון', 'ה-AI לא המציא הנחה או מועד אספקה'])
-P += ex('ex4', '4', '📊 דוח מכירות יומי מהדאשבורד', meta('15 דקות', 'קל', CLS),
-  'אותם מספרים של דאשבורד המנהל — מגיעים לטלגרם עם סיכום והמלצה.',
-  f'''  <ol class="steps">
-    <li>תרחיש חדש ← <b>HTTP · Make a request</b> · URL: <code>{API}/stats?days=7</code> · GET · Parse response: <b>No</b></li>
-    <li>+ <b>OpenAI · Simple text prompt</b> · GPT-6 Luna · Text prompt:
-      <pre style="white-space:pre-wrap">{REPORT_PROMPT}</pre></li>
-    <li>+ <b>Telegram Bot · Send a Text Message or a Reply</b> · Text: <code>📊 דוח בוקר</code> + שורה חדשה + <code>2. Result</code></li>
-    <li>Run once ← בודקים את הדוח מול <a href="{API}/stats?days=7" target="_blank" rel="noopener">/api/stats</a></li>
-    <li>שעון בתחתית התרחיש ← <b>Every day</b> ← 08:00 (לא חייבים להפעיל)</li>
+  {code(ORDER_PROMPT)}
+  <ol class="steps" start="3">
+    <li><b>Telegram Bot · Send a Text Message</b> · Chat ID שלכם · Text: <code>🛒 {{{{1.order_number}}}} · {{{{1.name}}}}</code> + שורה חדשה + <code>{{{{3.result}}}}</code></li>
+    <li>Save ← Run once ← <a href="{SHOP}/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "הזמנה לדוגמה" ← Send</li>
   </ol>
-  {pfig('mk-daily-report', 'התרחיש: stats ← AI ← Telegram', 480)}''',
-  ['קיבלתי דוח בטלגרם', 'בדקתי לפחות 2 מספרים מול ה-JSON — נכונים', 'הדוח כולל המלצה מבוססת נתונים'])
+  {pfig('mk-order-run', 'הריצה בכיתה: 4 מודולים, 4.17 קרדיטים', 480)}""",
+  ['הגיעה הודעה לטלגרם עם תודה בשם הלקוח', 'המוצר המומלץ קיים ובמלאי'])
+P += ex('ex4', '4', '📊 תרחיש 2 מהכיתה: דוח מכירות יומי', meta('15 דקות', 'קל', CLS),
+  'בונים את תרחיש הדוח מהכיתה: מספרי הדאשבורד ← AI ← טלגרם, כל בוקר ב-08:00.',
+  f"""  {pfig('mk-s2-canvas', 'התרחיש מהכיתה: HTTP ← AI ← Telegram', 520)}
+  <ol class="steps">
+    <li>תרחיש חדש ← <b>HTTP · Make a request</b> · GET <code>{API}/stats?days=7</code> · Parse response: <b>No</b></li>
+    <li><b>OpenAI · Simple text prompt</b> · GPT-6 Luna · הפרומפט:</li>
+  </ol>
+  {code(REPORT_PROMPT)}
+  <ol class="steps" start="3">
+    <li><b>Telegram</b> · Text: <code>📊 דוח בוקר</code> + שורה חדשה + <code>{{{{2.result}}}}</code></li>
+    <li>Run once ← בודקים 2 מספרים מול <a href="{API}/stats?days=7" target="_blank" rel="noopener">/api/stats</a> ← שעון: Daily · 08:00</li>
+  </ol>""",
+  ['קיבלתי דוח בטלגרם', 'המספרים תואמים ל-JSON'])
+P += ex('exb', '★', 'תרחיש 3 מהכיתה: מוצר חדש ← תיאור AI ← אישור', meta('25 דקות', 'מתקדם', CLS),
+  'בונים את התרחיש השלישי מהכיתה: מוצרים בלי תיאור ← AI כותב הצעה ← נשמרת בחנות לאישור.',
+  f"""  {pfig('mk-s3-canvas', 'התרחיש מהכיתה: HTTP ← Iterator ← AI ← PATCH ← Telegram', 560)}
+  <ol class="steps">
+    <li>מוסיפים מוצר שלכם: <a href="{SHOP}/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← POST <code>{API}/products</code> · Body: <code>{{"title": "שידה של [השם שלכם]", "category": "חדר שינה", "price": 790}}</code></li>
+    <li><b>HTTP</b> · GET <code>{API}/products?missing_description=1</code> · Parse response: <b>Yes</b> ← Run once</li>
+    <li><b>Iterator</b> · Array: <code>{{{{1.data.products}}}}</code></li>
+    <li>Filter: <code>2. ai_description</code> Does not exist <b>AND</b> <code>2. title</code> Contains השם שלכם</li>
+    <li><b>Simple text prompt</b>: "כתוב תיאור מוצר, 2–3 משפטים, בלי מחיר ובלי להמציא מידות. שם: {{{{2.title}}}}, קטגוריה: {{{{2.category}}}}"</li>
+    <li><b>HTTP</b> · PATCH <code>{API}/products/{{{{2.id}}}}</code> · Body: x-www-form-urlencoded · <code>ai_description</code> = <code>{{{{3.result}}}}</code></li>
+    <li><b>Telegram</b>: "🤖 הצעת תיאור ל-{{{{2.title}}}}" + <code>{{{{3.result}}}}</code> ← Run once</li>
+  </ol>
+  <div class="callout warn"><b>לא להשאיר פעיל</b>כל 15 דקות = כ-190 קרדיטים ביום. מריצים עם Run once.</div>""",
+  ['ההצעה נשמרה ב-ai_description של המוצר שלי', 'הפילטר מנע נגיעה במוצרים של אחרים'])
 P += ex('ex5', '5', '🧭 תוכנית פיילוט לעסק שלכם', meta('20 דקות', 'קל · בלי מחשב', CLS),
   'בזוגות: בוחרים תהליך אמיתי (מהעבודה או מעסק שאתם מכירים) וממלאים את הטבלה.',
   '''  <div class="tbl fill"><table>
@@ -753,23 +800,9 @@ P += ex('exd', '🏗️', 'תרגול מעמיק: החנות על טייס או�
 
 P += '''
 </section>
-<div class="blockhead">בונוס ולבית</div>
+<div class="blockhead">לבית</div>
 <section class="blk" style="padding-top:6px">
 '''
-P += ex('exb', '★', 'בונוס: מוצר חדש ← תיאור AI ← PATCH', meta('25 דקות', 'מתקדם', BON),
-  'מוסיפים מוצר בלי תיאור, וה-AI כותב הצעה שנשמרת בחנות לאישור.',
-  f'''  <ol class="steps">
-    <li>יוצרים מוצר דרך ה-API. תרחיש חדש ← <b>HTTP</b> · POST · <code>{API}/products</code> · Body type: <b>Application/x-www-form-urlencoded</b> · שדות: <code>title</code> = <code>שידה של [השם שלכם]</code>, <code>price</code> = <code>790</code>, <code>category</code> = <code>חדר שינה</code> ← Run once. שומרים את ה-<code>id</code> שחזר</li>
-    <li>מוחקים את המודול ובונים: <b>HTTP</b> GET <code>{API}/products?missing_description=1</code> · Parse response: <b>Yes</b></li>
-    <li>+ <b>Iterator</b> · Array: <code>1. Data › products</code></li>
-    <li>Filter בין ה-Iterator למודול הבא: <code>2. title</code> · Text: Contains · השם שלכם (כדי לא לגעת במוצרים של אחרים)</li>
-    <li>+ <b>Simple text prompt</b>: "כתוב תיאור מוצר לחנות רהיטים, 2–3 משפטים בעברית, בלי מחיר ובלי להמציא מידות. שם: [2. title], קטגוריה: [2. category]"</li>
-    <li>+ <b>HTTP</b> · PATCH · <code>{API}/products/[2. id]</code> · Body type: <b>x-www-form-urlencoded</b> · שדה <code>ai_description</code> = <code>3. Result</code></li>
-    <li>Run once ← פותחים <code>{API}/products/המזהה</code> ← רואים את ההצעה ב-<code>ai_description</code></li>
-  </ol>
-  <div class="callout tip"><b>למה form ולא JSON?</b>בטקסט של AI יש מרכאות ושורות חדשות. ב-JSON הן שוברות את הבקשה. בשדות טופס Make מטפל בהן לבד.</div>
-  {pfig('mk-product-ai', 'התרחיש בהדגמה: מוצרים בלי תיאור ← Iterator ← AI ← PATCH ← Telegram', 520)}''',
-  ['ההצעה נשמרה ב-ai_description של המוצר שלי', 'הסינון מנע נגיעה במוצרים של אחרים'])
 P += ex('exh', '📝', 'לבית: ROI לתהליך אחד', meta('20 דקות', 'קל', HOME),
   'לוקחים את התהליך מתרגיל 5 ומחשבים אם שווה לבנות אותו.',
   '''  <ol class="steps">

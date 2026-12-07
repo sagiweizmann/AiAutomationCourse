@@ -42,15 +42,15 @@
   <ul class="toc">
     <li><a href="#ex1"><span class="n">1</span><span class="t">🛒 סיור בחנות + ההזמנה שלכם ב-API</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex2"><span class="n">2</span><span class="t">⚡ Webhook: הזמנה ← Make</span><span class="pill cls">בכיתה</span></a></li>
-    <li><a href="#ex3"><span class="n">3</span><span class="t">💌 תודה אישית + המלצה ← Telegram</span><span class="pill cls">בכיתה</span></a></li>
-    <li><a href="#ex4"><span class="n">4</span><span class="t">📊 דוח מכירות יומי</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex3"><span class="n">3</span><span class="t">💌 תרחיש 1 מהכיתה: תודה + המלצה ← Telegram</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex4"><span class="n">4</span><span class="t">📊 תרחיש 2 מהכיתה: דוח מכירות יומי</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#exb"><span class="n">★</span><span class="t">תרחיש 3 מהכיתה: מוצר חדש ← תיאור AI ← אישור</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex5"><span class="n">5</span><span class="t">🧭 תוכנית פיילוט לעסק שלכם</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex6"><span class="n">6</span><span class="t">📦 התראת מלאי ← הזמנה מספק</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex7"><span class="n">7</span><span class="t">🚚 עדכון משלוח להזמנות שלכם</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex8"><span class="n">8</span><span class="t">👥 פילוח לקוחות + קמפיין</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex9"><span class="n">9</span><span class="t">📈 קוראים דאשבורד כמו מנהל</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#exd"><span class="n">🏗️</span><span class="t">תרגול מעמיק: החנות על טייס אוטומטי</span><span class="pill">מעמיק</span></a></li>
-    <li><a href="#exb"><span class="n">★</span><span class="t">בונוס: מוצר חדש ← תיאור AI</span><span class="pill">בונוס</span></a></li>
     <li><a href="#exh"><span class="n">📝</span><span class="t">לבית: ROI לתהליך אחד</span><span class="pill home">📝 לבית</span></a></li>
   </ul>
 </section>
@@ -78,81 +78,105 @@
 <div class="card ex" id="ex2">
   <div class="ex-head"><span class="ex-num">2</span><h3>⚡ Webhook: כל הזמנה שלכם מגיעה ל-Make</h3></div>
   <div class="ex-meta"><span class="pill">⏱ 15 דקות</span><span class="pill">קל</span><span class="pill cls">בכיתה</span></div>
-  <p class="goal">החנות שולחת את ההזמנה ל-Make ברגע התשלום. זה הטריגר לכל מה שנבנה אחר כך.</p>
+  <p class="goal">כמו בכיתה: החנות שולחת כל הזמנה ל-Make ברגע התשלום. זה המודול הראשון של תרחיש 1.</p>
   <ol class="steps">
-    <li>Make ← Create a new scenario ← <b>Webhooks · Custom webhook</b> ← Add ← שם: <code>בית ועיצוב · הזמנות</code> ← Save ← <b>Copy address</b></li>
-    <li>בחנות: <a href="https://weizmann.ai/beit-vitzuv/api-docs" target="_blank" rel="noopener">עמוד ה-API</a> ← למטה "Webhook" ← מדביקים ← <b>שמירה</b></li>
-    <li>ב-Make: <b>Run once</b></li>
-    <li>בחנות (באותו דפדפן!): קונים משהו קטן ← תשלום. <b>או בלי לקנות:</b> <a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "📦 הזמנה לדוגמה ← ה-Webhook שלי" ← Send</li>
-    <li>ב-Make: הבועה ← רואים <code>order_number</code>, <code>name</code>, <code>items</code>, <code>total</code></li>
+    <li>Make ← <b>Scenarios</b> ← <b>+ Create a new scenario</b>. שם (למעלה משמאל): <code>בית ועיצוב · הזמנה חדשה ← תודה + המלצה</code></li>
+    <li>לוחצים על ה-<b>+</b> הגדול ← מחפשים <b>Webhooks</b> ← <b>Custom webhook</b></li>
+    <li>ליד Webhook: <b>Add</b> ← Webhook name: <code>בית ועיצוב · הזמנות</code> ← <b>Save</b></li>
+    <li>מופיעה כתובת <code>https://hook.eu1.make.com/…</code> ← <b>Copy address to clipboard</b></li>
+    <li>בחנות: <a href="https://weizmann.ai/beit-vitzuv/api-docs" target="_blank" rel="noopener">עמוד ה-API</a> ← למטה "⚡ Webhook" ← מדביקים ← <b>שמירה</b></li>
+    <li>חוזרים ל-Make ← <b>Run once</b> (למטה). המודול מחכה: "Waiting for data"</li>
+    <li>שולחים הזמנה: <a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "📦 הזמנה לדוגמה ← ה-Webhook שלי" ← <b>Send</b>. או קונים משהו בחנות, <b>באותו דפדפן</b></li>
+    <li>ב-Make: הבועה מציגה 1 ← לוחצים עליה ← רואים <code>order_number</code>, <code>name</code>, <code>city</code>, <code>items</code>, <code>total</code>. במודול כתוב "16 values detected"</li>
   </ol>
-  <div class="callout tip"><b>למה "באותו דפדפן"?</b>כתובת ה-Webhook נשמרת רק אצלכם בדפדפן — כך כל תלמיד מקבל רק את ההזמנות שלו, ולא של כל הכיתה.</div>
-  <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/bv-api-docs.jpg" alt="עמוד ה-API: למטה — שדה ה-Webhook" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">עמוד ה-API: למטה — שדה ה-Webhook</figcaption></figure>
+  <figure style="margin:10px auto 14px;max-width:520px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-s1-webhook.jpg" alt="המודול בכיתה: Custom webhook · 16 שדות זוהו (id, name, items, total…)" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">המודול בכיתה: Custom webhook · 16 שדות זוהו (id, name, items, total…)</figcaption></figure>
+  <div class="callout tip"><b>למה "באותו דפדפן"?</b>כתובת ה-Webhook נשמרת רק אצלכם בדפדפן, כך כל תלמיד מקבל רק את ההזמנות שלו.</div>
   <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/bv-tester.jpg" alt="בודק הבקשות: הזמנה לדוגמה ל-Webhook, בלי לקנות" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">בודק הבקשות: הזמנה לדוגמה ל-Webhook, בלי לקנות</figcaption></figure>
   <h4>איך יודעים שעשיתם טוב</h4>
-  <ul class="check"><li>ה-Webhook קיבל הזמנה</li><li>אני רואה את items כמערך עם title, price, qty</li></ul>
+  <ul class="check"><li>במודול כתוב "values detected"</li><li>אני רואה את items כמערך עם title, price, qty</li></ul>
   <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex2"> סיימתי את התרגיל</label>
 </div>
 </section>
-<div class="blockhead">אוטומציות עם AI</div>
+<div class="blockhead">התרחישים מהכיתה, שלב אחר שלב</div>
 <section class="blk" style="padding-top:6px">
 
 <div class="card ex" id="ex3">
-  <div class="ex-head"><span class="ex-num">3</span><h3>💌 הזמנה ← AI כותב תודה + המלצה ← Telegram</h3></div>
+  <div class="ex-head"><span class="ex-num">3</span><h3>💌 תרחיש 1 מהכיתה: הזמנה ← תודה + המלצה ← Telegram</h3></div>
   <div class="ex-meta"><span class="pill">⏱ 25 דקות</span><span class="pill">בינוני</span><span class="pill cls">בכיתה</span></div>
-  <p class="goal">ממשיכים את התרחיש מתרגיל 2. ה-AI כותב תודה אישית וממליץ על מוצר משלים שבאמת במלאי.</p>
+  <p class="goal">בונים את התרחיש שהרצנו בכיתה. ממשיכים מתרגיל 2 (ה-Webhook כבר קיים).</p>
+  <figure style="margin:10px auto 14px;max-width:560px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-s1-canvas.jpg" alt="התרחיש מהכיתה: Webhook ← HTTP ← AI ← Telegram" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">התרחיש מהכיתה: Webhook ← HTTP ← AI ← Telegram</figcaption></figure>
   <ol class="steps">
-    <li>אחרי ה-Webhook: <b>HTTP · Make a request</b> · URL: <code>https://weizmann.ai/beit-vitzuv/api/products</code> · GET · <b>Parse response: No</b> (רוצים את כל ה-JSON כטקסט)</li>
-    <li>+ <b>OpenAI (ChatGPT, Whisper) · Simple text prompt</b> (לא צריך חיבור) · Model: <code>GPT-6 Luna</code></li>
-    <li>Text prompt — מעתיקים, ובמקום הסוגריים המרובעים בוחרים מחלון המיפוי:
-      <pre style="white-space:pre-wrap">אתה נציג שירות חם של חנות הרהיטים "בית ועיצוב".
+    <li><b>HTTP · Make a request</b> · GET <code>https://weizmann.ai/beit-vitzuv/api/products</code> · Parse response: <b>No</b></li>
+    <li><b>OpenAI · Simple text prompt</b> · GPT-6 Luna · מדביקים את הפרומפט:</li>
+  </ol>
+  <pre style="white-space:pre-wrap" dir="rtl">אתה נציג שירות חם של חנות הרהיטים &quot;בית ועיצוב&quot;.
 כתוב הודעת תודה קצרה ואישית ללקוח על ההזמנה (עד 5 שורות, עברית, פנייה בשם הפרטי).
 בסוף ההודעה המלץ על מוצר אחד נוסף מהקטלוג שמשתלב עם מה שקנה, רק מוצר שיש במלאי (in_stock=true) ושלא נמצא כבר בהזמנה, עם המחיר שלו.
 אל תמציא מבצעים, הנחות או מועדי אספקה.
 
 פרטי ההזמנה:
-לקוח: [1. name] מ[1. city]
-הזמנה: [1. order_number]
-מוצרים: [1. items › title]
-סה״כ: [1. total] ₪
+לקוח: {{1.name}} מ{{1.city}}
+הזמנה: {{1.order_number}}
+מוצרים: {{join(map(1.items; &quot;title&quot;); &quot;, &quot;)}}
+סה״כ: {{1.total}} ₪
+הערת הלקוח: {{1.note}}
 
 קטלוג המוצרים (JSON):
-[2. Data]</pre></li>
-    <li>+ <b>Telegram Bot · Send a Text Message or a Reply</b> · Chat ID: ה-ID שלכם (מפגש 7) · Text: <code>🛒 הזמנה {{1.order_number}} · {{1.name}}</code> ושורה חדשה + <code>3. Result</code></li>
-    <li>Run once ← קונים בחנות מוצר אחד ← מחכים להודעה בטלגרם</li>
+{{2.data}}</pre>
+  <ol class="steps" start="3">
+    <li><b>Telegram Bot · Send a Text Message</b> · Chat ID שלכם · Text: <code>🛒 {{1.order_number}} · {{1.name}}</code> + שורה חדשה + <code>{{3.result}}</code></li>
+    <li>Save ← Run once ← <a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "הזמנה לדוגמה" ← Send</li>
   </ol>
-  <div class="callout tip"><b>"מוצרים" כטקסט</b>ב-items יש כמה מוצרים. בחלון המיפוי: <code>join(map(1.items; title); , )</code> — מחבר את השמות בפסיק.</div>
-  <figure style="margin:10px auto 14px;max-width:520px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-order-scenario.jpg" alt="התרחיש: Webhook ← קטלוג ← AI ← Telegram" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">התרחיש: Webhook ← קטלוג ← AI ← Telegram</figcaption></figure>
-  <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-order-ai-output.jpg" alt="מה ה-AI כתב בהדגמה: שולחן עבודה ← הומלץ כיסא משרדי" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">מה ה-AI כתב בהדגמה: שולחן עבודה ← הומלץ כיסא משרדי</figcaption></figure>
+  <figure style="margin:10px auto 14px;max-width:480px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-order-run.jpg" alt="הריצה בכיתה: 4 מודולים, 4.17 קרדיטים" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">הריצה בכיתה: 4 מודולים, 4.17 קרדיטים</figcaption></figure>
   <h4>איך יודעים שעשיתם טוב</h4>
-  <ul class="check"><li>הגיעה הודעה לטלגרם עם תודה בשם הלקוח</li><li>המוצר המומלץ קיים בקטלוג, במלאי, ועם המחיר הנכון</li><li>ה-AI לא המציא הנחה או מועד אספקה</li></ul>
+  <ul class="check"><li>הגיעה הודעה לטלגרם עם תודה בשם הלקוח</li><li>המוצר המומלץ קיים ובמלאי</li></ul>
   <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex3"> סיימתי את התרגיל</label>
 </div>
 <div class="card ex" id="ex4">
-  <div class="ex-head"><span class="ex-num">4</span><h3>📊 דוח מכירות יומי מהדאשבורד</h3></div>
+  <div class="ex-head"><span class="ex-num">4</span><h3>📊 תרחיש 2 מהכיתה: דוח מכירות יומי</h3></div>
   <div class="ex-meta"><span class="pill">⏱ 15 דקות</span><span class="pill">קל</span><span class="pill cls">בכיתה</span></div>
-  <p class="goal">אותם מספרים של דאשבורד המנהל — מגיעים לטלגרם עם סיכום והמלצה.</p>
+  <p class="goal">בונים את תרחיש הדוח מהכיתה: מספרי הדאשבורד ← AI ← טלגרם, כל בוקר ב-08:00.</p>
+  <figure style="margin:10px auto 14px;max-width:520px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-s2-canvas.jpg" alt="התרחיש מהכיתה: HTTP ← AI ← Telegram" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">התרחיש מהכיתה: HTTP ← AI ← Telegram</figcaption></figure>
   <ol class="steps">
-    <li>תרחיש חדש ← <b>HTTP · Make a request</b> · URL: <code>https://weizmann.ai/beit-vitzuv/api/stats?days=7</code> · GET · Parse response: <b>No</b></li>
-    <li>+ <b>OpenAI · Simple text prompt</b> · GPT-6 Luna · Text prompt:
-      <pre style="white-space:pre-wrap">אתה אנליסט המכירות של חנות הרהיטים "בית ועיצוב".
-לפניך נתוני המכירות מהדאשבורד (JSON, סכומים בשקלים). כתוב דוח בוקר קצר לבעל העסק בעברית, לטלגרם (עד 12 שורות, עם אימוג'י בתחילת שורה):
-1. מכירות היום ו-7 הימים האחרונים (הכנסות, הזמנות, הזמנה ממוצעת).
+    <li>תרחיש חדש ← <b>HTTP · Make a request</b> · GET <code>https://weizmann.ai/beit-vitzuv/api/stats?days=7</code> · Parse response: <b>No</b></li>
+    <li><b>OpenAI · Simple text prompt</b> · GPT-6 Luna · הפרומפט:</li>
+  </ol>
+  <pre style="white-space:pre-wrap" dir="rtl">אתה אנליסט המכירות של חנות הרהיטים &quot;בית ועיצוב&quot;.
+לפניך נתוני המכירות מהדאשבורד (JSON, סכומים בשקלים). כתוב דוח בוקר קצר לבעל העסק בעברית, לטלגרם (עד 12 שורות, עם אימוג&#x27;י בתחילת שורה):
+1. מכירות אתמול/היום ו-7 הימים האחרונים (הכנסות, הזמנות, הזמנה ממוצעת).
 2. שלושת המוצרים הנמכרים.
 3. מלאי שאזל או עומד לאזול.
 4. המלצה אחת מעשית להיום.
 השתמש רק במספרים שבנתונים, אל תמציא. עגל לשקלים שלמים.
 
 נתונים:
-[1. Data]</pre></li>
-    <li>+ <b>Telegram Bot · Send a Text Message or a Reply</b> · Text: <code>📊 דוח בוקר</code> + שורה חדשה + <code>2. Result</code></li>
-    <li>Run once ← בודקים את הדוח מול <a href="https://weizmann.ai/beit-vitzuv/api/stats?days=7" target="_blank" rel="noopener">/api/stats</a></li>
-    <li>שעון בתחתית התרחיש ← <b>Every day</b> ← 08:00 (לא חייבים להפעיל)</li>
+{{1.data}}</pre>
+  <ol class="steps" start="3">
+    <li><b>Telegram</b> · Text: <code>📊 דוח בוקר</code> + שורה חדשה + <code>{{2.result}}</code></li>
+    <li>Run once ← בודקים 2 מספרים מול <a href="https://weizmann.ai/beit-vitzuv/api/stats?days=7" target="_blank" rel="noopener">/api/stats</a> ← שעון: Daily · 08:00</li>
   </ol>
-  <figure style="margin:10px auto 14px;max-width:480px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-daily-report.jpg" alt="התרחיש: stats ← AI ← Telegram" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">התרחיש: stats ← AI ← Telegram</figcaption></figure>
   <h4>איך יודעים שעשיתם טוב</h4>
-  <ul class="check"><li>קיבלתי דוח בטלגרם</li><li>בדקתי לפחות 2 מספרים מול ה-JSON — נכונים</li><li>הדוח כולל המלצה מבוססת נתונים</li></ul>
+  <ul class="check"><li>קיבלתי דוח בטלגרם</li><li>המספרים תואמים ל-JSON</li></ul>
   <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex4"> סיימתי את התרגיל</label>
+</div>
+<div class="card ex" id="exb">
+  <div class="ex-head"><span class="ex-num">★</span><h3>תרחיש 3 מהכיתה: מוצר חדש ← תיאור AI ← אישור</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 25 דקות</span><span class="pill">מתקדם</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">בונים את התרחיש השלישי מהכיתה: מוצרים בלי תיאור ← AI כותב הצעה ← נשמרת בחנות לאישור.</p>
+  <figure style="margin:10px auto 14px;max-width:560px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-s3-canvas.jpg" alt="התרחיש מהכיתה: HTTP ← Iterator ← AI ← PATCH ← Telegram" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">התרחיש מהכיתה: HTTP ← Iterator ← AI ← PATCH ← Telegram</figcaption></figure>
+  <ol class="steps">
+    <li>מוסיפים מוצר שלכם: <a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← POST <code>https://weizmann.ai/beit-vitzuv/api/products</code> · Body: <code>{"title": "שידה של [השם שלכם]", "category": "חדר שינה", "price": 790}</code></li>
+    <li><b>HTTP</b> · GET <code>https://weizmann.ai/beit-vitzuv/api/products?missing_description=1</code> · Parse response: <b>Yes</b> ← Run once</li>
+    <li><b>Iterator</b> · Array: <code>{{1.data.products}}</code></li>
+    <li>Filter: <code>2. ai_description</code> Does not exist <b>AND</b> <code>2. title</code> Contains השם שלכם</li>
+    <li><b>Simple text prompt</b>: "כתוב תיאור מוצר, 2–3 משפטים, בלי מחיר ובלי להמציא מידות. שם: {{2.title}}, קטגוריה: {{2.category}}"</li>
+    <li><b>HTTP</b> · PATCH <code>https://weizmann.ai/beit-vitzuv/api/products/{{2.id}}</code> · Body: x-www-form-urlencoded · <code>ai_description</code> = <code>{{3.result}}</code></li>
+    <li><b>Telegram</b>: "🤖 הצעת תיאור ל-{{2.title}}" + <code>{{3.result}}</code> ← Run once</li>
+  </ol>
+  <div class="callout warn"><b>לא להשאיר פעיל</b>כל 15 דקות = כ-190 קרדיטים ביום. מריצים עם Run once.</div>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>ההצעה נשמרה ב-ai_description של המוצר שלי</li><li>הפילטר מנע נגיעה במוצרים של אחרים</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="exb"> סיימתי את התרגיל</label>
 </div>
 <div class="card ex" id="ex5">
   <div class="ex-head"><span class="ex-num">5</span><h3>🧭 תוכנית פיילוט לעסק שלכם</h3></div>
@@ -311,28 +335,9 @@
   <label class="donebox"><input type="checkbox" class="done-ex" data-ex="exd"> סיימתי את התרגיל</label>
 </div>
 </section>
-<div class="blockhead">בונוס ולבית</div>
+<div class="blockhead">לבית</div>
 <section class="blk" style="padding-top:6px">
 
-<div class="card ex" id="exb">
-  <div class="ex-head"><span class="ex-num">★</span><h3>בונוס: מוצר חדש ← תיאור AI ← PATCH</h3></div>
-  <div class="ex-meta"><span class="pill">⏱ 25 דקות</span><span class="pill">מתקדם</span><span class="pill">בונוס</span></div>
-  <p class="goal">מוסיפים מוצר בלי תיאור, וה-AI כותב הצעה שנשמרת בחנות לאישור.</p>
-  <ol class="steps">
-    <li>יוצרים מוצר דרך ה-API. תרחיש חדש ← <b>HTTP</b> · POST · <code>https://weizmann.ai/beit-vitzuv/api/products</code> · Body type: <b>Application/x-www-form-urlencoded</b> · שדות: <code>title</code> = <code>שידה של [השם שלכם]</code>, <code>price</code> = <code>790</code>, <code>category</code> = <code>חדר שינה</code> ← Run once. שומרים את ה-<code>id</code> שחזר</li>
-    <li>מוחקים את המודול ובונים: <b>HTTP</b> GET <code>https://weizmann.ai/beit-vitzuv/api/products?missing_description=1</code> · Parse response: <b>Yes</b></li>
-    <li>+ <b>Iterator</b> · Array: <code>1. Data › products</code></li>
-    <li>Filter בין ה-Iterator למודול הבא: <code>2. title</code> · Text: Contains · השם שלכם (כדי לא לגעת במוצרים של אחרים)</li>
-    <li>+ <b>Simple text prompt</b>: "כתוב תיאור מוצר לחנות רהיטים, 2–3 משפטים בעברית, בלי מחיר ובלי להמציא מידות. שם: [2. title], קטגוריה: [2. category]"</li>
-    <li>+ <b>HTTP</b> · PATCH · <code>https://weizmann.ai/beit-vitzuv/api/products/[2. id]</code> · Body type: <b>x-www-form-urlencoded</b> · שדה <code>ai_description</code> = <code>3. Result</code></li>
-    <li>Run once ← פותחים <code>https://weizmann.ai/beit-vitzuv/api/products/המזהה</code> ← רואים את ההצעה ב-<code>ai_description</code></li>
-  </ol>
-  <div class="callout tip"><b>למה form ולא JSON?</b>בטקסט של AI יש מרכאות ושורות חדשות. ב-JSON הן שוברות את הבקשה. בשדות טופס Make מטפל בהן לבד.</div>
-  <figure style="margin:10px auto 14px;max-width:520px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-product-ai.jpg" alt="התרחיש בהדגמה: מוצרים בלי תיאור ← Iterator ← AI ← PATCH ← Telegram" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">התרחיש בהדגמה: מוצרים בלי תיאור ← Iterator ← AI ← PATCH ← Telegram</figcaption></figure>
-  <h4>איך יודעים שעשיתם טוב</h4>
-  <ul class="check"><li>ההצעה נשמרה ב-ai_description של המוצר שלי</li><li>הסינון מנע נגיעה במוצרים של אחרים</li></ul>
-  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="exb"> סיימתי את התרגיל</label>
-</div>
 <div class="card ex" id="exh">
   <div class="ex-head"><span class="ex-num">📝</span><h3>לבית: ROI לתהליך אחד</h3></div>
   <div class="ex-meta"><span class="pill">⏱ 20 דקות</span><span class="pill">קל</span><span class="pill home">📝 לבית</span></div>
