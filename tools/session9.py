@@ -441,7 +441,7 @@ P += ex('ex1', '1', '🧹 מייבאים ומנקים את המאגר', meta('15
 P += ex('ex2', '2', '🔍 בונים את עוזר הידע ב-Make', meta('35 דקות', 'בינוני', CLS),
   'שישה מודולים: שאלה ← מילת מפתח ← חיפוש ← איחוד ← תשובה ← החזרה לשואל. בדיוק כמו בהדגמה.',
   f'''  <ol class="steps">
-    <li><b>Webhooks · Custom webhook</b> ← Add ← שם: <b>עוזר ידע</b> ← Copy address. ב-Hoppscotch: POST לכתובת, Body JSON: <code>{{"question": "כמה עולה משלוח לחיפה?"}}</code> ← Send</li>
+    <li><b>Webhooks · Custom webhook</b> ← Add ← שם: <b>עוזר ידע</b> ← Copy address. ב-Hoppscotch (או ב<a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות של בית ועיצוב</a> ← "שאלה לעוזר"): POST לכתובת, Body JSON: <code>{{"question": "כמה עולה משלוח לחיפה?"}}</code> ← Send</li>
     <li><b>Make AI Toolkit · Simple Text Prompt</b> · Model: Claude Haiku 5.5 · Text: הפרומפט 1 למטה. במקום [שאלה] — הבועה <code>question</code></li>
     <li><b>Google Sheets · Search Rows</b> ← הגיליון שלכם ← Sheet: <b>ידע</b> · Table contains headers: Yes<br>
       Filter: <code>keywords (C)</code> · <span class="en">Contains (case insensitive)</span> · הבועה <code>Answer</code> של שלב 2<br>

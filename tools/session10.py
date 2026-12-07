@@ -507,7 +507,7 @@ P += ex('ex1', '1', '🤖 בונים את הסוכן: Webhook, הוראות, ז�
   f'''  <ol class="steps">
     <li>Make ← <b>AI Agents</b> (בסרגל הצד) ← <b>Create agentic scenario</b></li>
     <li>טריגר: <b>Webhooks · Custom webhook</b> ← Add ← שם: <b>סוכן בית ועיצוב</b> ← Copy address</li>
-    <li>Hoppscotch: POST לכתובת, Body ← JSON: <code>{jmsg(*MSGS[0])}</code> ← Send. ב-Make: "4 values detected"? ← Save</li>
+    <li>Hoppscotch (או ב<a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות של בית ועיצוב</a> ← "הודעה לסוכן"): POST לכתובת, Body ← JSON: <code>{jmsg(*MSGS[0])}</code> ← Send. ב-Make: "4 values detected"? ← Save</li>
     <li>פותחים את <b>Make AI Agent</b>: Connection = Make's AI Provider · Model = Recommended: Medium</li>
     <li><b>Instructions</b>: מדביקים את ההוראות למטה (שורה חדשה = Shift+Enter)</li>
     <li><b>Input</b>: <code>לקוח: </code> ← בועה <code>name</code> ← <code> | אימייל: </code> ← <code>email</code> ← <code> | הודעה: </code> ← <code>message</code>. <b>בוחרים מחלון המיפוי</b>, לא מקלידים</li>

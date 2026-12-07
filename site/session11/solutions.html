@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 11 · פתרונות</title>
+<meta name="description" content="פתרונות מפגש 11: הזמנה ב-API, Webhook מהחנות, תודה והמלצה עם AI, דוח מכירות יומי, תוכנית פיילוט, תיאור מוצר עם PATCH ו-ROI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.fill td:last-child{min-width:160px;background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.sol{border-radius:12px;padding:12px 16px;margin:10px 0;background:color-mix(in srgb,var(--good,#16a34a) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--good,#16a34a) 35%,var(--line))}
+.sol>b:first-child{display:block;margin-bottom:4px;color:var(--good,#16a34a)}
+.note{font-size:14.5px;color:var(--ink-2);margin:6px 0 0}
+.fix{display:grid;gap:10px}
+</style>
+</head>
+<body data-page="s11sol">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 11</b><span>›</span><b>פתרונות</b></div>
+  <h1>פתרונות: AI על חנות אמיתית</h1>
+  <p class="sub">מה צריך לצאת בכל תרגיל, עם התוצאות האמיתיות מההדגמה.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html">🛠️ תרגול</a>
+  <a href="slides.html">🎬 מצגת</a>
+  <a href="summary.html">📌 סיכום</a>
+  <a href="solutions.html" class="on">✅ פתרונות</a>
+  <a href="../session10/summary.html">⏪ מפגש 10</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">1</span><h3>ההזמנה ב-API</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ מה רואים</b><code>https://weizmann.ai/beit-vitzuv/api/orders/1080</code> ← <code>order_number</code> "#1080", <code>items</code> (מערך: product_id, title, price, qty), <code>subtotal</code>, <code>shipping</code> (0 מעל 5,000 ₪, 350 לאילת, אחרת 149), <code>total</code>, <code>status</code> "paid".</div>
+    <p class="note">ב-<code>/customers/האימייל</code> רואים את הלקוח עם כל ההזמנות שלו. נרשמתם עם אימייל של לקוח קיים מנתוני הדמו? ההזמנות הקודמות שלו "שלכם".</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">2</span><h3>Webhook</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ מבנה</b>Custom webhook · הכתובת שמורה בעמוד ה-API של החנות · Run once ← הזמנה ← בועה עם כל שדות ההזמנה.</div>
+    <div class="tbl"><table>
+      <tr><th>תקלה</th><th>סיבה</th></tr>
+      <tr><td>לא הגיע כלום</td><td>לא לחצתם Run once, או קניתם בדפדפן אחר (הכתובת שמורה בדפדפן)</td></tr>
+      <tr><td>הגיע, אבל אין שדות</td><td>Make עוד לא "למד" את המבנה — שלחו עוד הזמנה אחת</td></tr>
+    </table></div>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">3</span><h3>תודה + המלצה</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>מודול</th><th>הגדרה</th></tr>
+      <tr><td>1 · Webhook</td><td>מתרגיל 2</td></tr>
+      <tr><td>2 · HTTP</td><td>GET <code>https://weizmann.ai/beit-vitzuv/api/products</code> · Parse response: No</td></tr>
+      <tr><td>3 · Simple text prompt</td><td>GPT-6 Luna · הפרומפט מהתרגיל, עם <code>2. Data</code></td></tr>
+      <tr><td>4 · Telegram</td><td>Chat ID שלכם · Text עם <code>3. Result</code></td></tr>
+    </table></div>
+    <figure style="margin:10px auto 14px;max-width:480px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-order-run.jpg" alt="הריצה בהדגמה: 4 מודולים, 4.17 קרדיטים" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">הריצה בהדגמה: 4 מודולים, 4.17 קרדיטים</figcaption></figure>
+    <div class="sol"><b>✅ התוצאה בהדגמה (הזמנה ‎#1077: ספה פינתית + שולחן עבודה)</b><span style="white-space:pre-line">נועם, תודה רבה על ההזמנה שלך מבית ועיצוב!
+מקווים שתיהנה מהספה הפינתית ומשולחן העבודה מעץ.
+להשלמת פינת העבודה, מומלץ כיסא משרדי ארגונומי — זמין במלאי ב־1,100 ₪.</span></div>
+    <p class="note">הנוסח אצלכם יהיה אחר. בודקים: שם נכון, מוצר מומלץ שקיים, במלאי, לא בהזמנה, ועם מחיר נכון.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">4</span><h3>דוח יומי</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ הדוח בהדגמה</b><span style="white-space:pre-line">📊 אתמול: הכנסות 5,999 ₪ | 2 הזמנות | ממוצע להזמנה 2,999.5 ₪
+📈 היום: הכנסות 25,045 ₪ | 6 הזמנות | ממוצע להזמנה 4,174.17 ₪
+🗓️ 7 הימים האחרונים: הכנסות 81,020 ₪ | 26 הזמנות | ממוצע להזמנה 3,116 ₪
+🏆 המובילים לפי הכנסות: ארון בגדים 3 דלתות — 15,600 ₪ (3 יח׳); מיטה זוגית — 15,600 ₪ (4 יח׳); ספה תלת-מושבית — 9,600 ₪ (2 יח׳)
+🚫 אזל המלאי: כורסה, ארון בגדים 3 דלתות, מנורת רצפה
+⚠️ מלאי נמוך: שולחן אוכל מעץ אלון — 1; ספה פינתית — 2
+💡 להיום: לתעדף חידוש מלאי של הפריטים שאזלו, ובפרט הארון שמוביל בהכנסות.</span></div>
+    <p class="note">בהדגמה ה-AI כתב "4,174.17 ₪" — נכון, אבל לא קריא. לכן בפרומפט בתרגיל נוסף "עגל לשקלים שלמים". זה בדיוק הסוג של תיקון שעושים בשבוע 3 של פיילוט.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">5</span><h3>תוכנית פיילוט · דוגמה מלאה</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>שאלה</th><th>דוגמה: "בית ועיצוב" · תודה אחרי הזמנה</th></tr>
+      <tr><td>תהליך</td><td>הזמנה נכנסת ← מישהו מסתכל ← (לפעמים) שולח תודה ידנית</td></tr>
+      <tr><td>תדירות · זמן</td><td>~300 בחודש · 4 דקות</td></tr>
+      <tr><td>AI</td><td>ניסוח אישי + בחירת מוצר משלים</td></tr>
+      <tr><td>מערכות</td><td>חנות (API + Webhook), Telegram, בהמשך Gmail</td></tr>
+      <tr><td>ריבוע</td><td>ערך גבוה · קל</td></tr>
+      <tr><td>אדם מאשר</td><td>בעל העסק מקבל טיוטה ושולח</td></tr>
+      <tr><td>בעלים · מדד · עצירה</td><td>בעל העסק · % טיוטות שנשלחו בלי שינוי · המלצה על מוצר שלא קיים</td></tr>
+      <tr><td>שבוע 1</td><td>סופרים: כמה הזמנות קיבלו תודה היום, וכמה זמן זה לקח</td></tr>
+    </table></div>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">6</span><h3>התראת מלאי</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>מודול</th><th>הגדרה</th></tr>
+      <tr><td>1 · HTTP</td><td>GET <code>/api/stats?days=30</code> · Parse: Yes</td></tr>
+      <tr><td>Filter</td><td><code>length(1.data.low_stock)</code> &gt; 0</td></tr>
+      <tr><td>2 · AI</td><td>low_stock + top_products בפרומפט</td></tr>
+      <tr><td>3 · Telegram</td><td><code>2. Result</code></td></tr>
+    </table></div>
+    <p class="note">טעות נפוצה: מיפוי <code>low_stock</code> כמערך ישר לפרומפט מציג "[object]". אם זה קורה: Parse response: No, ושולחים את כל ה-JSON (כמו בתרגיל 4).</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">7</span><h3>עדכון משלוח</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ מבנה</b>HTTP GET (עם <code>?email=</code> ו-<code>status=paid</code>) ← Iterator ← HTTP PATCH <code>status=shipped</code> ← AI ← Telegram.</div>
+    <div class="tbl"><table>
+      <tr><th>תקלה</th><th>סיבה</th></tr>
+      <tr><td>400: status must be one of</td><td>שגיאת כתיב. הערכים: paid, shipped, delivered, cancelled</td></tr>
+      <tr><td>0 הזמנות</td><td>האימייל בכתובת לא זהה לזה שנרשמתם איתו, או שכבר סימנתם הכול כ-shipped</td></tr>
+    </table></div>
+    <p class="note">להרצה חוזרת: מחזירים הזמנה ל-paid עם PATCH <code>status=paid</code>.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">8</span><h3>פילוח לקוחות</h3></div>
+  <div class="fix">
+
+    <p class="note">בנתוני הדמו יש 16 לקוחות פיקטיביים, ועוד כל מי שנרשם בכיתה. בערך 6 מהם מעל 20,000 ₪. לקוחות הכיתה החדשים ייפלו כמעט תמיד ב"לחמם".</p>
+    <div class="sol"><b>✅ בודקים</b>כל שם שה-AI שם ב-VIP: <code>total_spent</code> מעל 20,000 ב-JSON. אם ה-AI "עיגל" לקוח של 18,098 ל-VIP, זו בדיוק הטעות שבודקים לפני שמשתמשים בפילוח לקמפיין.</div>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">9</span><h3>קוראים דאשבורד</h3></div>
+  <div class="fix">
+
+    <p class="note">המספרים משתנים כל הזמן (הכיתה קונה). מה שחשוב:</p>
+    <ul>
+      <li><b>הזמנה ממוצעת</b> = <code>period.avg_order</code>. אם ב-7 ימים היא גבוהה מ-30: השבוע קנו מוצרים יקרים יותר (או הזמנה גדולה אחת עיוותה)</li>
+      <li><b>הכנסה ליום</b>: <code>period.revenue ÷ ימים</code>. כך משווים תקופות באורך שונה</li>
+      <li><b>מוביל + מלאי נמוך</b> = הזמנה מספק עכשיו (תרגיל 6)</li>
+      <li><b>רווח</b>: <code>profit.gross_profit</code> ו-<code>margin_pct</code>. המטבח מכניס הכי הרבה אבל במרווח הכי נמוך; כיסא האוכל מרוויח יותר מכל ספה</li>
+      <li><b>previous_period</b> ב-30 יום מנופח, כי נתוני הדמו מתחילים לפני 45 יום. השוואה הוגנת: <code>?days=7</code></li>
+      <li><b>החלטה טובה</b> כוללת מספר: "המטבח הוא 30% מההכנסות ונשארו 2, מזמינים היום"</li>
+    </ul>
+    <p class="note">Claude בדרך כלל מחשב נכון, אבל לפעמים מתבלבל בין <code>today</code> ל-<code>last_7_days</code>. לכן בודקים.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">🏗️</span><h3>תרגול מעמיק · החנות על טייס אוטומטי</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>מסלול</th><th>פילטר</th><th>מודולים</th></tr>
+      <tr><td>1 · VIP</td><td><code>1.total</code> &gt; 5000</td><td>AI (פרומפט VIP) ← Telegram ← Sheets (מסלול=VIP)</td></tr>
+      <tr><td>2 · רגיל</td><td><code>1.total</code> ≤ 5000</td><td>AI (תרגיל 3) ← Telegram ← Sheets (מסלול=רגיל)</td></tr>
+      <tr><td>3 · מלאי</td><td>אין</td><td>Iterator(items) ← HTTP GET product ← Filter stock ≤ 2 ← Telegram</td></tr>
+    </table></div>
+    <div class="sol"><b>✅ למה 3 מסלולים ולא if-else?</b>VIP ורגיל לא יכולים לקרות יחד, אבל בדיקת המלאי צריכה לרוץ <b>בכל</b> הזמנה. Router מריץ את כל המסלולים שהפילטר שלהם עובר.</div>
+    <div class="tbl"><table>
+      <tr><th>בדיקה</th><th>מה בודקים בתוצאה</th></tr>
+      <tr><td>1 · קטן</td><td>שורה בגיליון "רגיל", המוצר המומלץ במלאי</td></tr>
+      <tr><td>2 · מעל 5,000</td><td>"VIP10" מופיע, אין המלצה, אין הטבה מומצאת</td></tr>
+      <tr><td>3 · אילת</td><td><code>shipping</code> = 350 ב-Webhook. אם ה-AI כתב "משלוח חינם" = לחזק בפרומפט "אל תכתוב על משלוח"</td></tr>
+      <tr><td>4 · מלאי</td><td>הגיעה התראה. אם לא: Iterator על <code>items</code> ולא על <code>Data</code></td></tr>
+    </table></div>
+    <div class="sol"><b>✅ 3 משפטים לדוגמה</b>"כל הזמנה מקבלת עכשיו טיוטת תודה אישית בטלגרם, עם מסלול מיוחד ללקוחות מעל 5,000 ₪, ובדיקת מלאי אוטומטית. כל טיוטה נרשמת בגיליון, ואתה מסמן אם שלחת אותה כמו שהיא. כשנגיע ל-80% 'כן' לאורך שבועיים, נעבור לשליחה ישירה ללקוח."</div>
+    <p class="note">עלות: ~5–7 קרדיטים להזמנה (AI + Sheets + בדיקת מלאי לכל מוצר). בתוכנית החינמית ≈ 150 הזמנות בחודש. אחרי זה צריך מנוי, וזו שורה בחישוב ה-ROI.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">★</span><h3>תיאור מוצר</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ התוצאה בהדגמה (P-13 · שידת לילה מעץ אלון)</b>שידת לילה מעץ אלון, שתוסיף לחדר השינה מראה טבעי ונעים. מחירה 590 ₪.</div>
+    <p class="note">שימו לב: בהדגמה ה-AI הכניס מחיר לתיאור — בפרומפט של התרגיל כבר כתוב "בלי מחיר". בלי ה-Filter לפי שם, התרחיש היה כותב הצעות לכל המוצרים בלי תיאור — גם של תלמידים אחרים.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">📝</span><h3>ROI</h3></div>
+  <div class="fix">
+
+    <p class="note">דוגמה: 300 × 4 דקות = 20 שעות × 60 ₪ = 1,200 ₪ בחודש. עלות: ~1,200 קרדיטים (תוכנית Core) + שעה תחזוקה. ובנוסף: 3% קונים את ההמלצה = ~9 מכירות × 1,100 ₪. החלטה: בונים.</p>
+  </div>
+</div>
+</section></main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · מפגש 11 · פתרונות</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

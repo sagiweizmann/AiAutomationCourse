@@ -1,0 +1,21 @@
+{
+  "name": "beit-vitzuv-shop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node --env-file=.env --watch server/index.js",
+    "dev": "vite --config client/vite.config.js",
+    "build": "vite build --config client/vite.config.js",
+    "start": "NODE_ENV=production node server/index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}

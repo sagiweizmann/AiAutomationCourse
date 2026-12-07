@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 11 · מצגת · AI בארגון והטמעה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Secular+One&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===== tokens + components copied from session01_lecture.html ===== */
+:root{
+  --bg:#f6f5fb;--surface:#fff;--surface-2:#f0eef8;--ink:#16142a;--ink-2:#55526e;--line:#e2dfee;
+  --p1:#6d5dfc;--p2:#0ea5a4;--p3:#e2486f;--p4:#f59e0b;--p5:#2563eb;--claude:#d97757;
+  --accent:#6d5dfc;--glow:rgba(109,93,252,.22);--good:#16a34a;--bad:#dc2626;
+  --code-bg:#1b1834;--code-ink:#e9e6ff;
+  --shadow:0 1px 2px rgba(22,20,42,.05),0 8px 28px rgba(22,20,42,.07);--r:18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0c1a;--surface:#16142a;--surface-2:#1e1b38;--ink:#eeecff;--ink-2:#a7a3c7;--line:#2c2950;
+  --p1:#8b7dff;--p2:#2dd4bf;--p3:#fb7194;--p4:#fbbf24;--p5:#60a5fa;--accent:#8b7dff;--glow:rgba(139,125,255,.3);
+  --good:#4ade80;--bad:#f87171;--code-bg:#0a0916;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{
+  --bg:#0d0c1a;--surface:#16142a;--surface-2:#1e1b38;--ink:#eeecff;--ink-2:#a7a3c7;--line:#2c2950;
+  --p1:#8b7dff;--p2:#2dd4bf;--p3:#fb7194;--p4:#fbbf24;--p5:#60a5fa;--accent:#8b7dff;--glow:rgba(139,125,255,.3);
+  --good:#4ade80;--bad:#f87171;--code-bg:#0a0916;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-size:16.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.25;margin:0}
+h4{margin:0 0 6px;font-size:17px}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.en,code,pre{direction:ltr;unicode-bidi:isolate}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;background:var(--surface-2);padding:1px 6px;border-radius:6px}
+pre{font-family:"JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:14px;overflow-x:auto;font-size:14px;line-height:1.65;text-align:left;margin:10px 0;white-space:pre-wrap;word-break:break-word}
+pre.rtl{direction:rtl;unicode-bidi:plaintext;text-align:start;font-family:Heebo,sans-serif;font-size:15px}
+.copybox pre{padding-top:40px}
+/* top */
+.top{background:linear-gradient(135deg,#120f2e,#2a1d6b);color:#f3f1ff;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 300px at 90% -20%,rgba(34,211,238,.25),transparent 60%),radial-gradient(600px 300px at 0% 120%,rgba(226,72,111,.22),transparent 60%)}
+.top .wrap{position:relative;padding-top:26px;padding-bottom:30px}
+.crumbs{font-size:13.5px;color:#bdb7ea;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.crumbs b{color:#fff;font-weight:700}
+.top h1{font-size:clamp(26px,4vw,40px);margin:12px 0 6px}
+.top .sub{color:#cfcaf5;margin:0;max-width:720px}
+.kind-badge{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:700}
+.tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.tabs a{flex:none;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:15px;padding:7px 14px;border-radius:10px}
+.tabs a.on{background:var(--ink);color:var(--bg)}
+.tabs a:not(.on):hover{background:var(--surface-2);color:var(--ink)}
+.tabs .theme{margin-inline-start:auto;flex:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:5px 11px;cursor:pointer;font:inherit;font-size:14px}
+/* layout */
+main{padding-bottom:40px}
+section.blk{padding:44px 0 6px;scroll-margin-top:60px}
+.kicker{font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.4px}
+.blk>h2{font-size:clamp(23px,3vw,31px);margin:4px 0 10px}
+.lead{color:var(--ink-2);margin:0 0 18px;max-width:780px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mt{margin-top:14px}
+.muted{color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--ink-2)}
+.pill.claude{background:color-mix(in srgb,var(--claude) 16%,var(--surface));color:var(--claude)}
+.callout{border-radius:14px;padding:14px 18px;background:var(--surface-2);border-inline-start:4px solid var(--accent);margin:14px 0}
+.callout.tip{border-color:var(--p2)}.callout.warn{border-color:var(--p4)}.callout.claude{border-color:var(--claude);background:color-mix(in srgb,var(--claude) 9%,var(--surface))}
+.callout b:first-child{display:block;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-weight:700}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tbl table th:first-child{border-top-right-radius:14px}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:14.5px;padding:9px 16px;border-radius:11px;background:var(--accent);color:#fff;display:inline-flex;gap:6px;align-items:center;transition:.2s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.sm{padding:6px 11px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* sim */
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.sim-head{display:flex;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface))}
+.sim-head .tag{font-size:12.5px;font-weight:800;color:#fff;background:var(--accent);border-radius:7px;padding:2px 8px}
+.sim-head h3{font-size:19px}
+.sim-body{padding:18px 20px 20px}
+/* agenda */
+.agenda{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ag{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden}
+.ag::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c,var(--accent))}
+.ag .t{font-weight:800;font-size:13px;color:var(--c,var(--accent));direction:ltr;text-align:right}
+.ag b{display:block;margin:4px 0 2px}
+.ag span{font-size:14px;color:var(--ink-2)}
+/* exercises */
+.ex{margin-top:16px}
+.ex-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.ex-num{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p1),var(--p5));color:#fff;font-family:"Secular One";font-size:19px}
+.ex-head h3{font-size:20px}
+.ex-meta{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 10px}
+.deliver{margin-top:12px;padding:10px 14px;border-radius:12px;border:1px dashed var(--accent);font-size:15px}
+.deliver::before{content:"📦 תוצר: ";font-weight:800}
+.copybox{position:relative}
+.copybox .copy{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;font:inherit;font-size:12.5px;padding:2px 9px;cursor:pointer}
+.copybox pre.rtl + .copy,.copybox .copy.dark{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.material{background:var(--surface-2);border-radius:14px;padding:14px 16px;font-size:15px;white-space:pre-wrap}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.check li{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:6px 8px;border-radius:10px}
+.check li:hover{background:var(--surface-2)}
+.check li::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);margin-top:4px}
+.check li.done::before{background:var(--p2);border-color:var(--p2);box-shadow:inset 0 0 0 3px var(--surface)}
+.check li.done{color:var(--ink-2)}
+details.hint{margin-top:10px;background:var(--surface-2);border-radius:12px;padding:8px 14px}
+details.hint summary{cursor:pointer;font-weight:700;color:var(--accent)}
+/* quiz */
+.q{margin-top:12px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q button.opt{text-align:right;font:inherit;background:var(--surface-2);border:2px solid transparent;color:var(--ink);border-radius:12px;padding:9px 14px;cursor:pointer;transition:.2s}
+.q button.opt:hover{border-color:var(--line)}
+.q button.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+.q button.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.q .fb{margin-top:8px;font-size:15px;display:none}
+.q.answered .fb{display:block}
+.next{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px}
+.next a{flex:1;min-width:220px;text-decoration:none;color:inherit}
+.next .card{display:flex;gap:12px;align-items:center}
+.next small{color:var(--ink-2);display:block}
+footer{padding:30px 0;text-align:center;color:var(--ink-2);font-size:13.5px}
+
+/* next-token */
+.nt-text{font-size:20px;line-height:1.9;padding:14px 18px;border-radius:14px;background:var(--surface-2);min-height:64px}
+.nt-text .new{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:6px;padding:0 4px;animation:pop .5s}
+@keyframes pop{from{background:var(--accent);color:#fff}}
+.nt-cands{display:grid;gap:8px;margin-top:14px}
+.cand{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;cursor:pointer;padding:4px 6px;border-radius:10px;border:0;background:none;font:inherit;color:inherit;text-align:right}
+.cand:hover{background:var(--surface-2)}
+.cand .w{font-weight:700}
+.cand .barw{height:22px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+.cand .bar{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--p1),var(--p5));transition:width .45s}
+.cand.weird .bar{background:linear-gradient(90deg,var(--p3),var(--p4))}
+.cand .pc{font-weight:800;font-size:14px;text-align:left;direction:ltr}
+.temp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line)}
+.temp input{width:100%;accent-color:var(--accent)}
+.temp .tv{font-weight:800;direction:ltr;min-width:36px;text-align:center}
+.temp-note{font-size:14px;color:var(--ink-2);margin-top:6px}
+/* tokens */
+.tok-in{width:100%;min-height:84px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;padding:12px 14px;resize:vertical}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;min-height:40px}
+.tk{padding:2px 6px;border-radius:6px;font-size:15px;white-space:pre}
+.tok-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.ts{padding:12px;border-radius:14px;background:var(--surface-2);text-align:center}
+.ts b{display:block;font-family:"Secular One";font-size:26px;line-height:1.2}
+.ts span{font-size:13px;color:var(--ink-2)}
+.ctx{margin-top:14px}
+.ctx-bar{height:18px;border-radius:99px;background:var(--surface-2);overflow:hidden;display:flex;border:1px solid var(--line)}
+.ctx-bar div{height:100%;transition:width .5s}
+.ctx-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:6px}
+.ctx-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+/* capabilities */
+.cap{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.cap .e{font-size:24px}
+.cap b{display:block;margin:4px 0}
+.cap span{font-size:14.5px;color:var(--ink-2)}
+.cap.lim{border-color:color-mix(in srgb,var(--p3) 40%,var(--line))}
+/* hallucination */
+.hal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.bubble{border-radius:16px;padding:14px 16px;font-size:15.5px}
+.bubble.user{background:var(--surface-2)}
+.bubble.bot{background:color-mix(in srgb,var(--claude) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--claude) 35%,transparent)}
+.bubble small{display:block;font-weight:800;font-size:12.5px;color:var(--ink-2);margin-bottom:4px}
+.verdict{margin-top:10px;font-weight:700;font-size:14.5px}
+.verdict.bad{color:var(--bad)}.verdict.good{color:var(--good)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;padding:6px 14px;border-radius:9px;cursor:pointer;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+/* prompt builder */
+.pb{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px}
+.parts{display:grid;gap:8px}
+.part{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:2px solid var(--line);cursor:pointer;background:var(--surface);font:inherit;color:inherit;text-align:right;transition:.2s}
+.part .dot{width:14px;height:14px;border-radius:5px;background:var(--c);flex:none;opacity:.35;transition:.2s}
+.part.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.part.on .dot{opacity:1}
+.part b{font-size:15px}
+.part small{display:block;color:var(--ink-2);font-size:12.5px}
+.pv{border-radius:14px;background:var(--surface-2);padding:14px 16px;font-size:15px;min-height:120px}
+.pv span{display:block;border-inline-start:4px solid var(--c);padding-inline-start:10px;margin-bottom:8px;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.meter{display:flex;gap:4px;margin:12px 0 6px}
+.meter i{flex:1;height:10px;border-radius:4px;background:var(--surface-2);transition:.3s}
+.meter i.on{background:var(--mc)}
+.out-lbl{font-weight:800;font-size:14px;margin-top:10px}
+.outbox{border-radius:14px;padding:14px 16px;font-size:15px;background:color-mix(in srgb,var(--claude) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--claude) 30%,transparent);white-space:pre-wrap;min-height:90px}
+/* json */
+.jx{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:12px;align-items:stretch}
+.mail{background:var(--surface-2);border-radius:14px;padding:14px 16px;font-size:15px}
+.mail mark{background:transparent;color:inherit;border-radius:5px;transition:.35s;padding:0 2px}
+.mail mark.hl{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 0 0 2px var(--c)}
+.arrow{display:grid;place-items:center;font-size:30px;color:var(--accent)}
+.json{background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:14px 16px;font-family:"JetBrains Mono",monospace;font-size:13.5px;direction:ltr;text-align:left;line-height:1.8;min-height:200px}
+.json .ln{white-space:pre;opacity:0;transform:translateX(-6px);transition:.35s}
+.json .ln.show{opacity:1;transform:none}
+.json .k{color:#a5b4fc}.json .s{color:#fcd34d}.json .n{color:#5eead4}
+.sheet{margin-top:14px}
+.sheet table{font-size:14px}
+.sheet tr.newrow td{animation:rowin .7s}
+@keyframes rowin{from{background:color-mix(in srgb,var(--p2) 35%,transparent)}}
+/* claude tiles */
+.ctile{padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.ctile .mock{height:120px;border-radius:12px;background:var(--surface-2);margin-bottom:12px;position:relative;overflow:hidden;padding:10px}
+.mock .l{height:9px;border-radius:5px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:6px 0}
+.mock .b1{width:60%;margin-inline-start:auto;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.mock .b2{width:75%;background:color-mix(in srgb,var(--claude) 35%,transparent)}
+.mock .side{position:absolute;inset:10px auto 10px 10px;width:34%;border-radius:8px;background:var(--surface);border:1px dashed var(--line);padding:6px}
+.mock .doc{height:14px;border-radius:4px;background:color-mix(in srgb,var(--p2) 30%,transparent);margin:5px 0}
+.mock .art{position:absolute;inset:10px 10px 10px auto;width:46%;border-radius:8px;background:var(--surface);border:1px solid var(--line);padding:8px}
+.mock .art .bar{height:10px;border-radius:4px;margin:6px 0;background:linear-gradient(90deg,var(--p1),var(--p5))}
+.ctile b{font-size:17px}
+.ctile p{margin:4px 0 0;font-size:14.5px;color:var(--ink-2)}
+.when{margin-top:10px;font-size:13.5px;font-weight:700;color:var(--claude)}
+/* flow */
+.flow svg{width:100%;height:auto;display:block}
+.flow .lk{stroke-dasharray:6 7;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+
+/* ===================== deck ===================== */
+html,body{height:100%;overflow:hidden;scroll-behavior:auto}
+body{background:color-mix(in srgb,var(--bg) 86%,var(--ink));font-size:20px;line-height:1.6}
+#deck{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%);transform-origin:50% 50%}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:38px 60px 50px;background:var(--bg);overflow:hidden;box-shadow:0 10px 50px rgba(0,0,0,.2)}
+.slide.on{display:flex}
+.slide::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--bc,var(--accent))}
+.slide[data-block="1"]{--bc:var(--p1)}.slide[data-block="2"]{--bc:var(--p2)}.slide[data-block="3"]{--bc:var(--claude)}
+.aside,.notes{display:none}
+.sfoot{position:absolute;bottom:16px;inset-inline:60px;display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);opacity:.75;pointer-events:none}
+.sfoot b{font-weight:700;direction:ltr;visibility:hidden}
+.s-kicker{font-weight:800;color:var(--bc,var(--accent));font-size:16px;letter-spacing:.3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.slide h2{font-size:40px;margin:2px 0 12px}
+.s-lead{font-size:21px;color:var(--ink-2);margin:0 0 16px;max-width:1060px;line-height:1.55}
+.s-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.s-body.mid{justify-content:center}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:16px;font-size:24px;line-height:1.45}
+.pts li{display:flex;gap:14px;align-items:flex-start}
+.pts li::before{content:"";flex:none;width:12px;height:12px;border-radius:4px;background:var(--bc,var(--accent));margin-top:12px}
+.pts.sm{font-size:21px;gap:12px}
+.pts.sm li::before{margin-top:10px}
+.pts small{display:block;color:var(--ink-2);font-size:.78em}
+.big-q{font-family:"Secular One";font-size:30px;line-height:1.35}
+.c2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.c4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.c5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.slide .card{padding:18px 22px}
+.slide .callout{margin:0;font-size:18px}
+.slide .tbl table{font-size:17px}
+.slide th,.slide td{padding:9px 12px}
+.slide pre{font-size:15px;margin:0}
+.slide .material{font-size:16.5px}
+.tag-new{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--bc,var(--accent)) 14%,var(--surface));color:var(--bc,var(--accent))}
+.en-term{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:500;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:2px 10px;margin-inline-start:12px;vertical-align:middle;direction:ltr;unicode-bidi:isolate;display:inline-block}
+/* explainer: definition hero + three stacked rows */
+.xp{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:0;gap:0}
+.xb{--c:var(--accent);position:relative;flex-shrink:0}
+.xb>b{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:800;color:var(--c);line-height:1.3}
+.xb>b i{font-style:normal;font-size:26px}
+.xb p{margin:0;font-size:25px;line-height:1.5}
+.xb.what{background:color-mix(in srgb,var(--c) 9%,transparent);border-inline-start:8px solid var(--c);border-radius:6px 0 0 6px;padding:16px 26px;margin-bottom:14px}
+.xb.what>b{display:none}
+.xb.what p{font-size:35px;line-height:1.42;font-weight:500}
+.xb:not(.what){display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:24px;row-gap:8px;align-items:start;padding:11px 4px;border-top:1px solid var(--line)}
+.xb:not(.what):last-child{border-bottom:1px solid var(--line)}
+.xb:not(.what)>b{grid-column:1;grid-row:1/span 4;padding-top:3px}
+.xb:not(.what)>:not(b){grid-column:2}
+.xb pre{font-size:22px;padding:10px 16px;margin:0;line-height:1.5;justify-self:stretch}
+.xb code{font-size:.9em}
+.xb.what{--c:var(--p1)}.xb.ana{--c:var(--p2)}.xb.exm{--c:var(--p4)}.xb.why{--c:var(--claude)}
+/* opening: goals, roadmap, deal, routine */
+.goals{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.goals>div{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:23px;line-height:1.4}
+.goals i{font-style:normal;flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--bc) 16%,var(--surface));font-size:24px}
+.slide .goals+.callout{font-size:23px}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:stretch}
+.road>div{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:4px}
+.road>div.here{border:2px solid var(--bc);box-shadow:0 0 0 4px var(--glow)}
+.road .rn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bc);color:#fff;font-family:"Secular One";font-size:22px}
+.road b{font-family:"Secular One";font-weight:400;font-size:27px;margin-top:6px}
+.road small{font-size:22px;color:var(--ink-2)}
+.road ul{margin:10px 0 0;padding-inline-start:20px;font-size:23px;line-height:1.45;display:grid;gap:4px}
+.road em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:800;font-size:22px;color:var(--bc)}
+.deal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.dl{border-radius:18px;padding:16px 22px;border:1px solid var(--line);background:var(--surface)}
+.dl.give{border-top:6px solid var(--p5)}.dl.do{border-top:6px solid var(--claude);background:color-mix(in srgb,var(--claude) 7%,var(--surface))}
+.dl>b{font-family:"Secular One";font-weight:400;font-size:26px}
+.dl ul{margin:8px 0 0;padding-inline-start:22px;font-size:22px;line-height:1.45;display:grid;gap:4px}
+.routine{display:grid;gap:12px}
+.routine>div{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.routine .rn{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--bc);color:#fff;font-family:"Secular One";font-size:23px}
+.routine p{margin:0;flex:1;font-size:26px;line-height:1.4}
+.routine .tm{flex:none;font-weight:800;font-size:23px;color:var(--bc);background:color-mix(in srgb,var(--bc) 12%,var(--surface));border-radius:999px;padding:4px 14px}
+/* in-class exercises 8-13: 22px reading size */
+.ex22 .s-lead,.ex22 .material,.ex22 .callout,.ex22 .deliver,.ex22 .tbl table{font-size:22px}
+.ex22 pre{font-size:22px}
+.slide.ex22 .deliver{font-size:22px}
+.ex22 code{font-size:22px}
+.ex22 .steps li{font-size:22px;display:block;position:relative;padding-inline-start:46px;min-height:34px}
+.ex22 .steps li::before{width:34px;height:34px;font-size:18px;position:absolute;inset-inline-start:0;top:0;display:grid}
+.ex22 .s-body>b,.ex22 .s-body b{font-size:22px}
+/* student site link + QR */
+.hw22 .pts.sm{font-size:22px}
+.hw22 .pts.sm li::before{margin-top:11px}
+.sitebox{display:grid;grid-template-columns:400px minmax(0,1fr);gap:40px;align-items:center}
+.qrbig{width:400px;height:400px;background:#fff;border-radius:22px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.qrbig svg,.qrsmall svg{display:block;width:100%;height:100%}
+.siteinfo .scan{font-size:24px;margin:0 0 8px;color:var(--ink-2)}
+.siteurl{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:"JetBrains Mono",monospace;font-weight:500;font-size:30px;color:var(--accent);text-decoration:none;border-bottom:3px solid color-mix(in srgb,var(--accent) 40%,transparent);line-height:1.4;overflow-wrap:anywhere}
+.siteurl.sm{font-size:22px;border-bottom-width:2px}
+.siteline{display:flex;gap:16px;align-items:center;font-size:22px;margin-top:6px}
+.qrsmall{flex:none;width:112px;height:112px;background:#fff;border-radius:12px;padding:5px;border:1px solid var(--line)}
+/* setup section */
+.setup .steps li{font-size:22px;display:block;position:relative;padding-inline-start:46px;min-height:34px}
+.setup .steps li::before{width:34px;height:34px;font-size:18px;position:absolute;inset-inline-start:0;top:0;display:grid}
+.setup .callout{font-size:22px}
+.setup .tbl table{font-size:22px}
+.setup .tbl td:first-child{white-space:nowrap}
+.setup .check li{font-size:22px}
+.appmock{direction:ltr;display:grid;grid-template-columns:170px minmax(0,1fr);height:300px;border:2px dashed var(--line);border-radius:16px;overflow:hidden;background:var(--surface);font-family:Heebo,sans-serif}
+.am-side{position:relative;background:var(--surface-2);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.am-btn{border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:var(--surface);font-weight:700}
+.am-item{font-weight:700;display:flex;align-items:center;gap:6px}
+.am-lbl{font-size:13px;color:var(--ink-2);margin-top:4px}
+.am-l{height:9px;border-radius:5px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.am-l.s{width:60%}
+.am-acct{margin-top:auto;display:flex;align-items:center;gap:6px;font-weight:700}
+.am-main{position:relative;padding:16px;display:flex;flex-direction:column;gap:10px}
+.am-bub{height:30px;border-radius:12px;width:70%}
+.am-bub.u{align-self:flex-end;width:45%;background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.am-bub.c{background:color-mix(in srgb,var(--claude) 22%,transparent)}.am-bub.s{width:50%}
+.am-input{margin-top:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;background:var(--bg)}
+.am-plus{font-weight:800;font-size:20px}.am-ph{flex:1;color:var(--ink-2)}
+.am-model{display:flex;align-items:center;gap:4px;font-weight:700}
+.am-send{width:28px;height:28px;border-radius:8px;background:var(--claude);color:#fff;display:grid;place-items:center;font-weight:800}
+.am-n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--p4);color:#1b1834;font-weight:800;font-size:13px;display:inline-grid;place-items:center}
+.am-side>.am-n{position:absolute;top:6px;right:6px}
+/* JSON parts 2-4: same reading sizes */
+.slide[data-title^="JSON:"] .lbl{font-size:22px;padding:9px 14px}
+.slide[data-title^="JSON:"] .lbl code{font-size:22px;min-width:96px}
+.slide[data-title^="JSON:"] .tbl table{font-size:22px}
+.slide[data-title^="JSON:"] .types td:nth-child(2){font-size:22px}
+.slide[data-title^="JSON:"] th,.slide[data-title^="JSON:"] td{padding:7px 12px}
+.slide[data-title^="JSON:"] .callout{font-size:22px}
+.slide[data-title^="JSON:"] .contact .fld{font-size:22px;padding:7px 2px}
+.slide[data-title^="JSON:"] .anat{font-size:23px}
+/* hero / divider / break */
+.slide.hero,.slide.divider,.slide.brk{background:linear-gradient(135deg,#120f2e,#2a1d6b);color:#f3f1ff;justify-content:center}
+.slide.hero::after,.slide.divider::after,.slide.brk::after{content:"";position:absolute;inset:0;background:radial-gradient(700px 320px at 90% -10%,rgba(34,211,238,.25),transparent 60%),radial-gradient(640px 320px at 0% 115%,rgba(226,72,111,.22),transparent 60%);pointer-events:none}
+.hero>*,.divider>*,.brk>*{position:relative;z-index:1}
+.hero>.sfoot,.divider>.sfoot,.brk>.sfoot,.hero>.hero-keys{position:absolute}
+.slide.hero .sfoot,.slide.divider .sfoot,.slide.brk .sfoot{color:#bdb7ea}
+.hero h1{font-size:72px;margin:16px 0 10px;font-family:"Secular One"}
+.hero .sub{font-size:24px;color:#cfcaf5;max-width:900px;margin:0}
+.hero .crumbs{font-size:18px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.hero .kind-badge,.divider .kind-badge,.brk .kind-badge{font-size:16px;padding:5px 14px}
+.hero-keys{position:absolute;bottom:52px;inset-inline-start:60px;font-size:15px;color:#bdb7ea}
+.divider .num{font-family:"Secular One";font-size:120px;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.5)}
+.divider h2{font-size:56px;margin:8px 0 6px}
+.divider .sub{font-size:22px;color:#cfcaf5;margin:0 0 26px;max-width:900px}
+.blocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:1100px}
+.blocks>div{border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:15px;color:#cfcaf5}
+.blocks>div b{display:block;color:#fff;font-size:17px}
+.blocks div .t{direction:ltr;text-align:right;font-weight:800;font-size:13px;color:#a5b4fc}
+.blocks>div.here{background:rgba(255,255,255,.2);border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.blocks>div.done{opacity:.5}
+.brk{align-items:center;text-align:center}
+.brk h2{font-size:54px;margin:0}
+.brk .timer .tm{font-family:"Secular One";font-size:170px;min-width:0;line-height:1.05;direction:ltr;letter-spacing:2px;margin:6px 0}
+.brk .ret{font-size:26px;color:#cfcaf5}
+.brk .ret b{color:#fff;direction:ltr;unicode-bidi:isolate}
+.brk .btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.brk .nextup{margin-top:24px;font-size:19px;color:#cfcaf5}
+/* timers on exercise slides */
+.timer{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:4px 6px 4px 12px}
+.timer .tm{font-family:"Secular One";font-size:22px;direction:ltr;min-width:66px;text-align:center}
+.timer.over .tm,.brk .timer.over .tm{color:var(--p3)}
+.brk .timer{border:0;background:none;flex-direction:column;padding:0;align-self:center;gap:6px}
+.exh{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.exh .ex-num{width:48px;height:48px;font-size:22px}
+.exh h2{margin:0}
+.exh .grow{flex:1}
+.slide .deliver{margin-top:0;font-size:17px}
+/* reveal (instructor solutions) */
+.reveal{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.reveal:not(.shown) .rv-c{filter:blur(10px);opacity:.55;user-select:none;pointer-events:none}
+.rv-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;font-size:18px;padding:12px 22px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.reveal.shown>.rv-btn{display:none}
+.rv-c{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;transition:filter .3s,opacity .3s}
+.lock{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--p4) 18%,var(--surface));color:color-mix(in srgb,var(--p4) 70%,var(--ink))}
+/* misc slide components */
+.phone{width:340px;border-radius:30px;border:2px solid var(--line);background:var(--surface);padding:18px;box-shadow:var(--shadow)}
+.phone .msg{background:var(--surface-2);border-radius:14px;padding:12px 14px;font-size:20px;min-height:64px}
+.phone .sugg{display:flex;gap:6px;margin-top:12px}
+.phone .sugg span{flex:1;text-align:center;background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-radius:10px;padding:8px 4px;font-weight:700;font-size:17px}
+.phone .sugg span:first-child{background:var(--accent);color:#fff}
+.disc{display:grid;gap:14px}
+.disc div{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 20px;font-size:23px}
+.disc div i{font-style:normal;flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--bc) 16%,var(--surface));font-size:22px}
+.comp{border-radius:16px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden}
+.comp::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.comp b{font-size:22px;display:block}
+.comp span{color:var(--ink-2);font-size:17px}
+.comp .n{font-family:"Secular One";color:var(--c);font-size:16px}
+.mx{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.mx>div{border-radius:14px;padding:14px 16px;font-size:18px}
+.mx .h{background:none;font-weight:800;color:var(--ink-2);display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px}
+.mx .a{background:color-mix(in srgb,var(--good) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 40%,transparent)}
+.mx .b{background:color-mix(in srgb,var(--p4) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--p4) 40%,transparent)}
+.mx .c{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+.mx b{display:block;font-size:20px}
+.ans{font-weight:800}.ans.a{color:var(--good)}.ans.b{color:color-mix(in srgb,var(--p4) 75%,var(--ink))}.ans.c{color:var(--bad)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.why:not(.xb){border-radius:14px;padding:12px 16px;background:color-mix(in srgb,var(--p2) 10%,var(--surface));border-inline-start:4px solid var(--p2);font-size:17px}
+.why:not(.xb)::before{content:"💡 למה זה עובד: ";font-weight:800}
+.mistake{border-radius:14px;padding:12px 16px;background:color-mix(in srgb,var(--bad) 8%,var(--surface));border-inline-start:4px solid var(--bad);font-size:17px}
+.mistake::before{content:"⚠️ טעות נפוצה: ";font-weight:800}
+.anat{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:18px;padding:22px 26px;font-family:"JetBrains Mono",monospace;font-size:24px;line-height:1.9;direction:ltr;text-align:left}
+.anat .k{color:#a5b4fc}.anat .s{color:#fcd34d}.anat .n{color:#5eead4}.anat .p{color:#f472b6;font-weight:700}.anat .b{color:#94a3b8}
+.lbls{display:grid;gap:12px}
+.lbl{display:flex;gap:12px;align-items:center;font-size:19px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.lbl code{font-size:18px;flex:none;min-width:74px;text-align:center}
+.types td:nth-child(2){direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;font-size:16px}
+.contact{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.contact .av{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p5));color:#fff;display:grid;place-items:center;font-family:"Secular One";font-size:30px;margin:0 auto 8px}
+.contact .nm{text-align:center;font-family:"Secular One";font-size:26px}
+.contact .fld{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 2px;font-size:18px}
+.contact .fld span{color:var(--ink-2)}
+.slide .json{font-size:14.5px}
+.pstack{display:flex;flex-direction:column}
+.pstack pre{border-radius:0;margin:0;font-size:16px;line-height:1.55;padding:8px 18px}
+.pstack pre:first-child{border-radius:14px 14px 0 0;padding-top:14px}
+.pstack pre:last-child{border-radius:0 0 14px 14px;padding-bottom:14px}
+.bug{display:grid;gap:10px}
+.bug pre{font-size:17px;padding:12px 16px}
+.bug .fix{font-size:16px;margin-top:4px}
+.gl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gl div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45}
+.gl b{display:block;font-size:17px;color:var(--bc)}
+.gl span{color:var(--ink-2)}
+.slide .q{margin:0;padding:16px 20px}
+.slide .q>b{font-size:19px;display:block}
+.slide .q button.opt{font-size:17px;padding:7px 14px}
+.slide .q .opts{gap:7px}
+.slide .q .fb{font-size:15.5px}
+.qs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.fitl{display:grid;gap:8px}
+.fitl .row{justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 10px 8px 16px;font-size:19px}
+.fitl .seg button{font-size:15px}
+.rule{display:flex;gap:12px;align-items:flex-start;font-size:19px}
+.rule .rn{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--bc);color:#fff;font-family:"Secular One"}
+.take{display:grid;gap:12px}
+.take .card{display:flex;gap:16px;align-items:flex-start;padding:14px 18px}
+.take .n{font-family:"Secular One";font-size:34px;line-height:1;color:var(--c)}
+.take b{display:block;font-size:21px}
+.take span{font-size:16.5px;color:var(--ink-2)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:19px}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--bc);color:#fff;font-family:"Secular One";font-size:16px}
+.flowc{display:flex;align-items:stretch;gap:10px}
+.flowc>div{flex:1;border-radius:16px;padding:16px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.flowc>div.mid{background:linear-gradient(135deg,color-mix(in srgb,var(--p1) 85%,#fff),#22d3ee);color:#0d0c1a;border:0}
+.flowc>div i{font-style:normal;font-size:34px;display:block}
+.flowc>div b{display:block;font-size:20px}
+.flowc>div span{font-size:15px;color:var(--ink-2)}
+.flowc>div.mid span{color:#1b1834}
+.flowc .ar{flex:none;display:grid;place-items:center;font-size:28px;color:var(--accent);background:none;border:0;padding:0}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.legend span{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:16px}
+/* bigger sims on slides */
+.slide .sim-body{padding:14px 20px 16px}
+.slide .sim-head{padding:10px 20px}
+.slide .nt-text{font-size:23px}
+.slide .cand{grid-template-columns:150px minmax(0,1fr) 60px;font-size:19px}
+.slide .tok-in{min-height:70px;font-size:19px}
+.slide .tk{font-size:18px}
+.slide .bubble{font-size:17px}
+.slide .mail{font-size:16.5px}
+.sim.nt[data-slider="1"] .nt-text{font-size:20px;min-height:0;padding:8px 16px}
+.sim.nt[data-slider="1"] .nt-cands{gap:4px;margin-top:10px}
+.sim.nt[data-slider="1"] .temp{margin-top:10px;padding:8px 14px}
+.sim.nt[data-slider="1"] .row.mt{margin-top:10px}
+
+/* ===================== chrome ===================== */
+#prog{position:fixed;top:0;right:0;height:4px;width:0;background:linear-gradient(270deg,var(--p1),var(--p2));z-index:70;transition:width .3s}
+#ctrl{position:fixed;bottom:10px;left:10px;display:flex;gap:4px;align-items:center;z-index:75;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:4px;opacity:.45;transition:opacity .2s}
+#ctrl:hover,#ctrl:focus-within{opacity:1}
+#ctrl button{border:0;background:none;color:var(--ink);font:inherit;font-size:17px;width:38px;height:34px;border-radius:9px;cursor:pointer;display:grid;place-items:center}
+#ctrl button:hover{background:var(--surface-2)}
+#ctrl button.on{background:var(--ink);color:var(--bg)}
+#count{font-weight:700;font-size:14px;padding:0 8px;direction:ltr;color:var(--ink-2);min-width:64px;text-align:center}
+#notes{position:fixed;left:0;right:0;bottom:0;height:34vh;display:none;z-index:72;background:var(--surface);border-top:2px solid var(--accent);box-shadow:0 -10px 30px rgba(0,0,0,.15);padding:12px 22px 54px;overflow:auto;font-size:17px;line-height:1.6}
+body.notes-on #notes{display:block}
+#notes .nh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+#notes .nh b{font-family:"Secular One";font-size:19px;font-weight:400;margin-inline-end:6px}
+#notes ul{margin:4px 0;padding-inline-start:22px}
+#notes li{margin:3px 0}
+#notes .nx{color:var(--ink-2);font-size:14.5px;margin-top:6px}
+#ov{position:fixed;inset:0;display:none;overflow:auto;background:var(--bg);z-index:90;padding:22px 24px 60px}
+body.ov-on #ov{display:block}
+#ov h3{font-size:24px;margin:0 0 14px}
+#ov .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+.ov-cell{cursor:pointer;border-radius:12px;padding:6px;transition:.15s}
+.ov-cell:hover{background:var(--surface-2)}
+.ov-thumb{width:240px;height:135px;position:relative;overflow:hidden;border-radius:8px;border:2px solid var(--line);margin:0 auto}
+.ov-thumb .slide{display:flex;width:1280px;height:720px;right:0;top:0;left:auto;bottom:auto;transform:scale(.1875);transform-origin:top right;pointer-events:none;box-shadow:none}
+.ov-cell.cur .ov-thumb{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.ov-cell small{display:flex;gap:6px;justify-content:space-between;font-size:13px;color:var(--ink-2);padding:4px 6px 0}
+.ov-cell small b{color:var(--ink)}
+.ov-blk{grid-column:1/-1;font-family:"Secular One";font-size:19px;margin-top:8px;color:var(--ink-2)}
+#help{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:95;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 16px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s}
+#help.show{opacity:.92}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===================== print: one slide per page ===================== */
+@page{size:1280px 720px;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  #deck{position:static;overflow:visible}
+  #stage{position:static;transform:none!important;width:1280px;height:auto}
+  .slide{display:flex!important;position:relative;inset:auto;width:1280px;height:720px;box-shadow:none;break-after:page;page-break-after:always;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sfoot b{visibility:visible}
+  #prog,#ctrl,#notes,#ov,#help,.rv-btn,.timer .btn,.brk .btn{display:none!important}
+  .reveal .rv-c{filter:none!important;opacity:1!important}
+  .card,.sim{box-shadow:none}
+}
+</style>
+<style>/* --- session 2 + 3 widget styles (from lecture pages) --- */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;padding:6px 14px;border-radius:9px;cursor:pointer;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+/* agenda */
+.agenda{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ag{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden}
+.ag::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c,var(--accent))}
+.ag .t{font-weight:800;font-size:13px;color:var(--c,var(--accent));direction:ltr;text-align:right}
+.ag b{display:block;margin:4px 0 2px}
+.ag span{font-size:14px;color:var(--ink-2)}
+/* anatomy */
+.anat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.anat-flow{display:flex;flex-direction:column;gap:8px}
+.af{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);cursor:pointer;transition:.2s;font:inherit;color:inherit;text-align:right}
+.af:hover,.af.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.af .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);flex:none}
+.af small{display:block;color:var(--ink-2);font-size:12.5px}
+.anat-info{position:sticky;top:70px;padding:18px;border-radius:16px;background:var(--surface-2);min-height:180px}
+.anat-info .t{font-family:"Secular One";font-size:22px;color:var(--c)}
+/* process sim */
+.ps-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.ps-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.ps-stats div{padding:10px;border-radius:14px;background:var(--surface-2);text-align:center}
+.ps-stats b{display:block;font-family:"Secular One";font-size:26px;line-height:1.2}
+.ps-stats span{font-size:13px;color:var(--ink-2)}
+.steps{display:flex;flex-direction:column;gap:0;position:relative}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);transition:.3s;position:relative}
+.st+.st{margin-top:22px}
+.st+.st::before{content:"";position:absolute;top:-22px;right:35px;width:2px;height:20px;background:var(--line)}
+.st .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.st b{display:block}
+.st small{color:var(--ink-2);font-size:13px}
+.st .min{font-weight:800;font-size:14px;padding:3px 10px;border-radius:999px;background:var(--surface-2);white-space:nowrap}
+.st.active{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);transform:scale(1.01)}
+.st.done{opacity:.55}
+.st.pain::after{content:"⚠️ צוואר בקבוק";position:absolute;top:-11px;left:14px;font-size:11.5px;font-weight:800;background:var(--p3);color:#fff;border-radius:7px;padding:1px 8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.cmp{margin-top:14px;display:grid;gap:8px}
+.cmp .r{display:grid;grid-template-columns:90px minmax(0,1fr) 120px;white-space:nowrap;gap:10px;align-items:center;font-size:14px}
+.cmp .bw{height:16px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.cmp .bw i{display:block;height:100%;border-radius:6px;transition:width .6s}
+/* symbols */
+.syms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sym{padding:12px 8px;border-radius:14px;border:2px solid var(--line);background:var(--surface);text-align:center;cursor:pointer;font:inherit;color:inherit;transition:.2s}
+.sym:hover,.sym.on{border-color:var(--accent)}
+.sym svg{width:100%;height:56px;display:block}
+.sym b{font-size:14px}
+.sym-info{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--surface-2);min-height:70px}
+/* matrix */
+.mx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.mx svg{width:100%;height:auto;display:block}
+.mx .dot{cursor:pointer;transition:.4s}
+.sl{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14.5px;margin-bottom:8px}
+.sl input{width:100%;accent-color:var(--accent)}
+.sl .v{font-weight:800;text-align:center;direction:ltr}
+.verdict{margin-top:10px;padding:12px 14px;border-radius:12px;font-weight:700;background:color-mix(in srgb,var(--vc) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--vc) 40%,transparent)}
+.task-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.task-list button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.task-list button.on{background:var(--ink);color:var(--bg)}
+/* roi */
+.roi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px}
+.roi-in .sl{grid-template-columns:150px minmax(0,1fr) 64px}
+.roi-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.roi-out div{padding:12px;border-radius:14px;background:var(--surface-2)}
+.roi-out b{display:block;font-family:"Secular One";font-size:24px;line-height:1.2;unicode-bidi:plaintext;text-align:right}
+.roi-out span{font-size:13px;color:var(--ink-2)}
+.roi svg{width:100%;height:auto;display:block}
+.formula{direction:ltr;text-align:center;font-family:"JetBrains Mono",monospace;font-size:14px;padding:10px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+/* doc template */
+.doc-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;counter-reset:d}
+.doc-t div{counter-increment:d;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14.5px}
+.doc-t div::before{content:counter(d) ". ";font-weight:800;color:var(--accent)}
+.doc-t b{font-size:15.5px}
+.qs-int{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qs-int div{padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:15px}
+.qs-int div b{display:block;font-size:13px;color:var(--accent)}
+@media (max-width:820px){.anat,.mx,.roi{grid-template-columns:minmax(0,1fr)}.syms{grid-template-columns:repeat(3,minmax(0,1fr))}.doc-t,.qs-int{grid-template-columns:minmax(0,1fr)}.anat-info{position:static}}
+@media (max-width:480px){.roi-in .sl,.sl{grid-template-columns:96px minmax(0,1fr) 52px}.ps-stats b{font-size:21px}.st{grid-template-columns:38px minmax(0,1fr);}.st .min{grid-column:2;justify-self:start}}
+.en-inline{direction:ltr;unicode-bidi:isolate;display:inline-block}
+/* json explorer */
+.jx2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.jtree{background:var(--code-bg);color:var(--code-ink);border-radius:16px;padding:16px 18px;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.85;direction:ltr;text-align:left;overflow-x:auto}
+.jtree .k{color:#a5b4fc;cursor:pointer;border-radius:4px;padding:0 2px}
+.jtree .k:hover{background:rgba(165,180,252,.18)}
+.jtree .k.sel{background:#a5b4fc;color:#16142a}
+.jtree .s{color:#fcd34d}.jtree .n{color:#5eead4}.jtree .b{color:#f9a8d4}.jtree .z{color:#94a3b8}
+.jtree .jr{white-space:pre}
+.jinfo{padding:18px;border-radius:16px;background:var(--surface-2)}
+.jpath{direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0 10px;word-break:break-all}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.types span{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:7px;background:var(--surface);border:1px solid var(--line)}
+.types span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chal{margin-top:12px;padding:12px 14px;border-radius:12px;border:2px dashed var(--accent)}
+.chal .res{font-weight:800;margin-top:4px}
+/* validator */
+.val{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.val textarea{width:100%;min-height:170px;border-radius:14px;border:2px solid var(--line);background:var(--code-bg);color:var(--code-ink);font-family:"JetBrains Mono",monospace;font-size:13.5px;padding:12px 14px;direction:ltr;text-align:left;resize:vertical}
+.val textarea.ok{border-color:var(--good)}.val textarea.bad{border-color:var(--bad)}
+.vres{padding:14px 16px;border-radius:14px;background:var(--surface-2);font-size:15px}
+.vres b.ok{color:var(--good)}.vres b.bad{color:var(--bad)}
+/* playground */
+.pg{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:12px;align-items:stretch}
+.pg-col{display:flex;flex-direction:column;gap:10px}
+.pg label{font-size:13px;font-weight:700;color:var(--ink-2)}
+.pg select,.pg textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:7px 10px}
+.pg textarea{font-family:"JetBrains Mono",monospace;font-size:13px;min-height:96px;direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-ink)}
+.raw{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:10px 12px;font-family:"JetBrains Mono",monospace;font-size:12.5px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;min-height:90px}
+.raw .m{color:#fcd34d;font-weight:700}.raw .h{color:#a5b4fc}
+.wire{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.wire .line{position:absolute;top:50%;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.pkt{position:relative;z-index:1;font-size:26px;transition:transform .7s ease-in-out,opacity .3s;opacity:0}
+.node{font-size:13px;font-weight:800;color:var(--ink-2);text-align:center}
+.status{display:inline-flex;gap:8px;align-items:center;font-weight:800;padding:4px 12px;border-radius:999px;font-size:14px;direction:ltr}
+.status.s2{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.status.s4{background:color-mix(in srgb,var(--p4) 20%,transparent);color:color-mix(in srgb,var(--p4) 70%,var(--ink))}
+.status.s5{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.resp-expl{font-size:14px;color:var(--ink-2)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;cursor:pointer}
+/* status codes */
+.codes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.code{padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c)}
+.code b{font-family:"JetBrains Mono",monospace;font-size:20px;color:var(--c)}
+.code div{font-weight:700;margin:2px 0}
+.code span{font-size:13.5px;color:var(--ink-2)}
+/* oauth */
+.oa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.actor{padding:16px;border-radius:16px;border:2px solid var(--line);text-align:center;transition:.3s;background:var(--surface)}
+.actor .e{font-size:30px}
+.actor.on{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.oa-step{padding:14px 16px;border-radius:14px;background:var(--surface-2);min-height:76px}
+.oa-step b{color:var(--accent)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* polling vs webhook */
+.pw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lane{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.lane h4{display:flex;justify-content:space-between}
+.track{position:relative;height:120px;border-radius:12px;background:var(--surface-2);margin:10px 0;overflow:hidden}
+.track .srv,.track .cli{position:absolute;top:8px;bottom:8px;width:64px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;text-align:center;background:var(--surface);border:1px solid var(--line)}
+.track .srv{right:8px}.track .cli{left:8px}
+.msg{position:absolute;top:50%;font-size:18px;transform:translateY(-50%);transition:left .6s linear}
+.lane .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.lane .st div{padding:8px;border-radius:10px;background:var(--surface-2)}
+.lane .st b{display:block;font-family:"Secular One";font-size:20px}
+.lane .st span{font-size:12px;color:var(--ink-2)}
+/* claude api */
+.ca{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ca label{font-size:13px;font-weight:700;color:var(--ink-2);display:block;margin-top:8px}
+.ca textarea,.ca select{width:100%;font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:8px 10px}
+.ca textarea{min-height:70px;resize:vertical}
+.ca .rq{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:12.5px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;min-height:120px}
+.ca .rq .hl{background:#fcd34d;color:#16142a;border-radius:4px;padding:0 3px}
+@media (max-width:860px){.jx2,.val,.ca,.pw,.keys{grid-template-columns:minmax(0,1fr)}.pg{grid-template-columns:minmax(0,1fr)}.wire{min-height:70px}.wire .line{top:0;bottom:0;left:50%;right:auto;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--line) 0 8px,transparent 8px 14px)}.codes{grid-template-columns:repeat(2,minmax(0,1fr))}.oa{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.codes{grid-template-columns:minmax(0,1fr)}.actor{padding:10px 6px}.actor .e{font-size:22px}}
+/* --- compact interactive widgets so they fit a 720px slide --- */
+.slide.w{padding:14px 44px 18px}
+.slide.w>.s-kicker{margin-bottom:0}
+.slide.w>h2{font-size:21px;margin:2px 0 6px;line-height:1.2}
+.slide.w>.s-body{margin-top:0}
+.slide.w .sim-head{display:none}
+.slide .sim-head{padding:9px 16px}.slide .sim-head h3{font-size:16px}
+.slide .sim-body{padding:10px 16px 12px}
+.slide .anat{gap:14px;color:var(--ink)}.slide .anat *{color:inherit}.slide .anat-flow{gap:3px}.slide .af{padding:3px 11px;gap:8px;color:var(--ink)}.slide .af .ic{width:23px;height:23px}.slide .af b{font-size:13.5px;color:var(--ink)}.slide .af small{font-size:10.5px;color:var(--ink-2)}.slide .anat-info .t{color:var(--c)}
+.slide .ps-top{gap:8px}.slide .ps-stats{margin:6px 0;gap:8px}.slide .ps-stats div{padding:5px}.slide .ps-stats b{font-size:17px}.slide .ps-stats span{font-size:11.5px}
+.slide .steps .st{padding:4px 11px;grid-template-columns:30px minmax(0,1fr) auto}
+.slide .steps .st .ic{width:30px;height:30px;font-size:14px;border-radius:9px}
+.slide .steps .st+.st{margin-top:6px}.slide .steps .st+.st::before{top:-6px;height:5px;right:28px}
+.slide .steps .st b{font-size:13.5px;line-height:1.2}.slide .steps .st small{font-size:11px}.slide .steps .st .min{font-size:11px;padding:2px 7px}.slide .steps .st.pain::after{font-size:10px;top:-8px}
+.slide .legend{margin-top:6px;font-size:11px;gap:9px}.slide .cmp{margin-top:6px}.slide .cmp .r{font-size:12px}
+.slide .syms .sym svg{height:42px}.slide .syms .sym{padding:8px 6px}
+.slide .mx{gap:14px}.slide .mx .sl,.slide .roi-in .sl{margin-bottom:5px;font-size:13px}
+.slide .roi{gap:14px}.slide .roi-out{gap:8px;margin-bottom:8px}.slide .roi-out div{padding:7px 10px}.slide .roi-out b{font-size:19px}
+/* session 3 widgets compaction */
+.slide .jx2{gap:12px}
+.slide .jtree{font-size:11px;line-height:1.55;padding:12px 14px}
+.slide .jinfo{padding:12px 14px}
+.slide .jpath{font-size:13px;padding:6px 10px;margin:4px 0 8px}
+.slide .chal{padding:9px 12px;margin-top:8px}
+.slide .val textarea{min-height:120px;font-size:12px}
+.slide .vres{padding:10px 12px;font-size:13.5px}
+.slide .pg{gap:10px;grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr)}
+.slide .pg textarea{min-height:64px;font-size:12px}
+.slide .pg .raw{min-height:62px;font-size:11.5px;padding:8px 10px}
+.slide .pg label{font-size:12px}
+.slide .pg select{padding:5px 8px}
+.slide .codes{gap:8px}.slide .code{padding:9px 11px}.slide .code b{font-size:17px}.slide .code span{font-size:12px}
+.slide .keys{gap:12px}
+.slide .oa{gap:10px;margin-bottom:10px}.slide .actor{padding:9px}.slide .actor .e{font-size:24px}
+.slide .oa-step{min-height:56px;padding:10px 14px;font-size:14.5px}
+.slide .pw .track{height:84px}.slide .lane{padding:11px}.slide .lane .st b{font-size:16px}
+.slide .ca{gap:14px}
+.slide .ca label{margin-top:5px;font-size:12px}
+.slide .ca textarea{min-height:48px;font-size:13px}
+.slide .ca select{padding:5px 8px}
+.slide .ca .rq{min-height:84px;font-size:11.5px;padding:9px 11px}
+/* keep widget layouts 2-col on the fixed 1280 stage (never collapse by window width) */
+.slide .anat{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.slide .anat-info{position:static}
+.slide .af{background:var(--surface-2)}
+.slide .jx2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.slide .val{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide .pg{grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr)}
+.slide .ca{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide .pw{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide .keys{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide .mx{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.slide .roi{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.slide .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slide .grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.slide .codes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.slide .oa{grid-template-columns:repeat(3,minmax(0,1fr))}
+.slide .shot{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16;box-shadow:var(--shadow)}
+.slide .shot img{display:block;width:100%;height:auto}
+.slide .shot figcaption{padding:5px 12px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border-top:1px solid var(--line)}
+.slide .shot{display:flex;flex-direction:column;max-height:100%}
+.slide .shot img{flex:1 1 auto;min-height:0;object-fit:contain}
+.slide .shot figcaption{flex:none;font-size:14px;line-height:1.45}
+</style>
+<style id="brand-css">.slide:not(.hero)::after{content:"";position:absolute;left:10px;bottom:13px;width:46px;height:25px;background:url(../assets/brand/brand-strip.png) left center/contain no-repeat;opacity:.9;pointer-events:none;z-index:5}</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="deck"><div id="stage">
+
+<section class="slide hero" data-min="2" data-block="1" data-title="פתיחה">
+  <div class="brand-logo" style="position:absolute;top:30px;left:44px;display:flex;align-items:center;gap:16px;direction:ltr"><img src="../assets/brand/leadersapp-logo.png" alt="Leaders App" style="height:118px;width:118px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))"><img src="../assets/brand/taasuka-logo.png" alt="שירות התעסוקה" style="height:118px;width:auto;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18)"></div>
+  <div class="crumbs"><span>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI</span><span>›</span><b>מפגש 11 מתוך 15</b></div>
+  <h1>AI בארגון: מהכיתה לעסק אמיתי</h1>
+  <p class="sub">עד היום בנינו אוטומציות בודדות. היום מסתכלים על עסק שלם — חנות "בית ועיצוב" עם לקוחות, הזמנות ודאשבורד מכירות — ושואלים: איפה AI מביא ערך, איך בוחרים מה לבנות קודם, איך מודדים, ואיך גורמים לאנשים להשתמש בזה.</p>
+  <div class="hero-meta"><span class="kind-badge">🛒 חנות אמיתית + API</span><span class="kind-badge">📊 דאשבורד מכירות</span><span class="kind-badge">⚙️ 3 תרחישי Make</span><span class="kind-badge">🧭 פיילוט וניהול שינוי</span></div>
+  <div class="hero-keys">← / רווח: הבא · →: הקודם · N: הערות · O: סקירה · F: מסך מלא · D: בהיר/כהה · P: מסך מרצה</div>
+  <aside class="notes"><ul><li>המשפט של היום: "AI בארגון זה לא כלי — זה שינוי בתהליך. קודם התהליך, אחר כך הכלי".</li><li>לפני השיעור: לפתוח את החנות weizmann.ai/beit-vitzuv ואת הניהול (מחובר כמנהל). לוודא שבתרחישי Make של ההזמנה והמוצר החדש מופעלים (בחינמי: עד 2 פעילים).</li><li>אם החנות התבלגנה מתרגולים קודמים: דאשבורד ← "איפוס החנות לנתוני ההתחלה".</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="1" data-title="מה נשיג היום">
+  <div class="s-kicker">על המפגש</div>
+  <h2>בסוף המפגש תדעו…</h2>
+  <div class="s-body mid">
+    <div class="goals">
+      <div><i>🗺️</i>למפות תהליך בעסק ולמצוא איפה AI חוסך זמן או מכניס כסף</div>
+      <div><i>📐</i>לתעדף רעיונות לפי ערך מול קושי, ולחשב ROI פשוט</div>
+      <div><i>📊</i>לקרוא דאשבורד מכירות: הכנסות, הזמנה ממוצעת, מוצרים מובילים, מלאי</div>
+      <div><i>⚙️</i>לחבר חנות ל-Make דרך API ו-Webhook — ולבנות 3 אוטומציות עם AI</div>
+      <div><i>🏢</i>לזהות איפה AI נכנס בכל מחלקה בארגון, ומה מטמיעים קודם</div>
+      <div><i>🧭</i>לתכנן פיילוט: בעלים, מדד הצלחה, 4 שבועות, ואדם באמצע</div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>שלושה "לתכנן", שלושה "לבנות". היום יותר עסקים ופחות טכניקה — אבל בונים בעצמנו על חנות אמיתית.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="1" data-title="מה נעשה היום">
+  <div class="s-kicker">מבנה המפגש</div>
+  <h2>מה נעשה היום</h2>
+  <div class="s-body mid">
+    <div class="agenda">
+      <div class="ag" style="--c:var(--p1)"><div class="t">חלק 1</div><b>AI בארגון</b><span>איפה, מה קודם, ROI</span></div>
+      <div class="ag" style="--c:var(--claude)"><div class="t">חלק 2</div><b>החנות והדאשבורד</b><span>סיור + איך קוראים מכירות</span></div>
+      <div class="ag" style="--c:var(--p4)"><div class="t">הפסקה</div><b>הפסקה 1</b><span>10 דקות</span></div>
+      <div class="ag" style="--c:var(--p5)"><div class="t">חלק 3</div><b>3 אוטומציות</b><span>מכירות, ניהול, תוכן</span></div>
+      <div class="ag" style="--c:var(--p2)"><div class="t">חלק 4</div><b>בחירת מערכת והטמעה</b><span>עוד רעיונות, מחלקות, פיילוט</span></div>
+      <div class="ag" style="--c:var(--p4)"><div class="t">הפסקה</div><b>הפסקה 2</b><span>10 דקות</span></div>
+      <div class="ag" style="--c:var(--p3)"><div class="t">חלק 5</div><b>תרגול</b><span>בונים על החנות + תוכנית פיילוט</span></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>אפשר להחליף בין חלק 3 לחלק 4 לפי האנרגיה בכיתה. התרגול בסוף בכל מקרה.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="1" data-title="תזכורת ממפגש 10">
+  <div class="s-kicker">חזרה</div>
+  <h2>עד עכשיו: אבני בניין</h2>
+  <div class="s-body mid">
+    <div class="flowc">
+      <div><i>⚙️</i><b>Workflow</b><span>מפגשים 5–7</span></div><div class="ar">⟵</div>
+      <div class="mid"><i>🤖</i><b>AI בתוך התהליך</b><span>מפגש 8</span></div><div class="ar">⟵</div>
+      <div class="mid"><i>📚</i><b>RAG</b><span>מפגש 9</span></div><div class="ar">⟵</div>
+      <div class="mid"><i>🧰</i><b>סוכנים</b><span>מפגש 10</span></div><div class="ar">⟵</div>
+      <div><i>🏢</i><b>הארגון</b><span>היום</span></div>
+    </div>
+    <div class="callout tip"><b>השאלה של היום</b>יש לכם את כל אבני הבניין. אבל בעסק אמיתי השאלה היא לא "מה אפשר לבנות" — אלא <b>מה כדאי לבנות קודם</b>, ואיך יודעים שזה עבד.</div>
+  </div>
+  <aside class="notes"><ul><li>עד היום כל מפגש לימד יכולת: Workflow, AI, RAG, סוכן.</li><li>בעסק אמיתי יש 50 רעיונות ו-3 שעות בשבוע. מי שמצליח הוא מי שבוחר נכון — לא מי שבונה הכי מתוחכם.</li><li>היום נעבוד על "בית ועיצוב" כמו יועצים: נכיר את העסק, נמצא הזדמנויות, נבנה 3, ונתכנן הטמעה.</li></ul></aside>
+</section>
+
+<section class="slide divider" data-min="1" data-block="2" data-title="בלוק 2 · AI בארגון">
+  <div class="s-kicker">בלוק 2</div>
+  <h1>איפה AI מביא ערך בעסק?</h1>
+  <p class="sub">קודם מסתכלים על התהליכים — רק אחר כך על הכלים.</p>
+  <aside class="notes"><ul><li>עשרים דקות של "איך חושבים". כל דוגמה כאן — על החנות שנראה מיד.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="2" data-title="4 תחומים">
+  <div class="s-kicker">תיאוריה · 1</div>
+  <h2>ארבעה תחומים, ארבע שאלות</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>תחום</th><th>הכאב הנפוץ</th><th>מה AI + אוטומציה עושים</th><th>ב"בית ועיצוב"</th></tr>
+      <tr><td>💰 <b>מכירות</b></td><td>לידים שמתקררים, אין מעקב</td><td>מענה מיידי, סיווג, תזכורות, המלצה על מוצר משלים</td><td>הזמנה ← תודה אישית + המלצה</td></tr>
+      <tr><td>🎧 <b>שירות</b></td><td>אותן שאלות שוב ושוב</td><td>עוזר ידע (RAG), סוכן עם סטטוס הזמנה</td><td>"איפה ההזמנה שלי?" (מפגש 10)</td></tr>
+      <tr><td>📣 <b>שיווק</b></td><td>אין זמן לכתוב תוכן</td><td>טיוטות תיאורים, פוסטים, מיילים — לאישור</td><td>מוצר חדש ← תיאור AI לאישור</td></tr>
+      <tr><td>📦 <b>תפעול וניהול</b></td><td>מגלים בעיות מאוחר</td><td>דוחות יומיים, התראות מלאי, סיכומים</td><td>דוח מכירות בוקר בטלגרם</td></tr>
+    </table></div>
+    <div class="callout tip"><b>שימו לב</b>בכל השורות AI לא מחליף אדם — הוא <b>מכין</b> (טיוטה, סיכום, התראה), ואדם מחליט.</div>
+  </div>
+  <aside class="notes"><ul><li>מבקשים מהכיתה: לכל תחום — דוגמה מהעבודה שלכם. כותבים על הלוח.</li><li>הכי קל להתחיל בתפעול ובשיווק: הסיכון נמוך (טיוטה, דוח פנימי), והתועלת מורגשת מהר.</li><li>שירות ומכירות מול לקוח — רגיש יותר. שם חובה בדיקות ואדם לפני שליחה, כמו שראינו במפגש 10.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="2" data-title="מיפוי תהליך">
+  <div class="s-kicker">תיאוריה · 2</div>
+  <h2>מיפוי תהליך: לפני שבונים, מציירים</h2>
+  <div class="s-body mid">
+    <div class="flowc">
+      <div><i>⚡</i><b>טריגר</b><span>מה מתחיל? (הזמנה נכנסה)</span></div><div class="ar">⟵</div>
+      <div class="mid"><i>👣</i><b>צעדים</b><span>מי עושה מה, כמה זמן</span></div><div class="ar">⟵</div>
+      <div class="mid"><i>🤔</i><b>החלטות</b><span>איפה שופטים? (איזה מוצר להמליץ)</span></div><div class="ar">⟵</div>
+      <div class="mid"><i>🗂️</i><b>מערכות</b><span>איפה המידע? (חנות, גיליון, מייל)</span></div><div class="ar">⟵</div>
+      <div><i>📤</i><b>תוצר</b><span>מה יוצא? (הודעה ללקוח)</span></div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><b>🔁 חוזר הרבה?</b><div style="font-size:15px;margin-top:4px">כל יום / כל הזמנה ← מועמד טוב</div></div>
+      <div class="card"><b>📝 טקסט או החלטה?</b><div style="font-size:15px;margin-top:4px">ניסוח, סיכום, סיווג ← AI. העתק-הדבק ← אוטומציה רגילה</div></div>
+      <div class="card"><b>⚠️ מה קורה בטעות?</b><div style="font-size:15px;margin-top:4px">טיוטה שגויה = זול. החזר כספי שגוי = יקר ← אדם מאשר</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>הכלל: לא בונים אוטומציה לתהליך שלא ציירנו. אחרת מאטמטים בלגן.</li><li>דוגמה חיה: "הזמנה חדשה בחנות". שואלים את הכיתה: מה קורה היום? (מישהו רואה מייל, אולי שולח תודה, אולי לא).</li><li>איפה יש החלטה? איזה מוצר להמליץ. זה בדיוק המקום ל-AI. כל השאר — העברת נתונים — זה Make רגיל.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="2" data-title="ערך מול קושי">
+  <div class="s-kicker">תיאוריה · 3</div>
+  <h2>מה קודם? ערך מול קושי</h2>
+  <div class="s-body mid">
+    <div class="grid2">
+      <div class="card" style="border-color:var(--p2)"><b>🟢 ערך גבוה · קל — מתחילים כאן</b><div style="font-size:15px;margin-top:6px">דוח מכירות יומי · תודה אישית אחרי הזמנה · התראת מלאי</div></div>
+      <div class="card" style="border-color:var(--claude)"><b>🟡 ערך גבוה · קשה — מתכננים</b><div style="font-size:15px;margin-top:6px">סוכן שירות מול לקוחות · חיבור ל-ERP · תמחור דינמי</div></div>
+      <div class="card"><b>⚪ ערך נמוך · קל — אם יש זמן</b><div style="font-size:15px;margin-top:6px">סיכום פגישות פנימי · תיוג אוטומטי של מיילים</div></div>
+      <div class="card" style="border-color:var(--p1)"><b>🔴 ערך נמוך · קשה — לא עושים</b><div style="font-size:15px;margin-top:6px">"צ׳טבוט שיודע הכול" בלי מטרה מוגדרת</div></div>
+    </div>
+    <div class="callout tip"><b>Quick win</b>הפרויקט הראשון צריך להצליח מהר ולהיראות. ככה מקבלים אמון — ותקציב — לפרויקט השני.</div>
+  </div>
+  <aside class="notes"><ul><li>מציירים על הלוח מטריצה 2×2 וממקמים את הרעיונות שהכיתה העלתה בשקף הקודם.</li><li>הטעות הכי נפוצה: להתחיל מהפרויקט הכי מרשים (סוכן שירות מלא). הוא לוקח חודשים, נתקע, ואז "AI לא עובד אצלנו".</li><li>שלושת התרחישים שנבנה היום — כולם בריבוע הירוק.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="2" data-title="ROI">
+  <div class="s-kicker">תיאוריה · 4</div>
+  <h2>ROI בדקה: כמה זה שווה?</h2>
+  <div class="s-body mid">
+    <div class="grid2">
+      <div class="card"><b>🧮 הנוסחה</b><div style="font-size:16px;margin-top:6px">חיסכון בחודש = פעמים בחודש × דקות שנחסכות × עלות דקה<br>פחות: עלות הכלים (Make, AI) + זמן תחזוקה<br><br><b>ולא לשכוח:</b> הכנסה נוספת (המלצה שנמכרה), טעויות שנמנעו, מהירות תגובה.</div></div>
+      <div class="card" style="border-color:var(--claude)"><b>🛒 דוגמה: תודה + המלצה</b><div style="font-size:16px;margin-top:6px">300 הזמנות בחודש × 4 דקות = <b>20 שעות</b><br>20 שעות × 60 ₪ = <b>1,200 ₪</b> חיסכון<br>Make + AI: ~300 קרדיטים ≈ <b>עשרות ₪</b><br><br>ואם רק 3% מהלקוחות קונים את ההמלצה (כיסא ב-1,100 ₪)? <b>~9,900 ₪</b> הכנסה נוספת.</div></div>
+    </div>
+    <div class="callout tip"><b>המספר החשוב</b>לפעמים החיסכון בזמן קטן — אבל ההכנסה הנוספת או השיפור בשירות גדולים. מודדים את מה שמעניין את בעל העסק.</div>
+  </div>
+  <aside class="notes"><ul><li>המספרים כאן להמחשה — בעסק אמיתי מודדים לפני ואחרי.</li><li>עלות AI בפועל בתרחיש שלנו: ריצה אחת ≈ 4 קרדיטים (ראינו ב-History). 300 הזמנות ≈ 1,200 קרדיטים — מעבר לחינמי, תוכנית Core.</li><li>שאלו: מה המדד שבעל "בית ועיצוב" הכי היה רוצה לראות? (הכנסות. לכן ההמלצה על מוצר משלים שווה יותר מהחיסכון בזמן).</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="2" data-title="נתונים ופרטיות">
+  <div class="s-kicker">תיאוריה · 5</div>
+  <h2>נתונים, פרטיות ואחריות</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>שאלה</th><th>למה זה חשוב</th><th>מה עושים</th></tr>
+      <tr><td>איזה מידע עובר ל-AI?</td><td>שמות, טלפונים, כתובות = מידע אישי</td><td>שולחים רק מה שצריך (בתרחיש שלנו: שם פרטי, מוצרים, עיר)</td></tr>
+      <tr><td>מי רואה את ההיסטוריה?</td><td>Make שומר כל ריצה</td><td>תרחיש רגיש ← Confidential. הרשאות בצוות</td></tr>
+      <tr><td>מה אם AI טועה?</td><td>הודעה ללקוח עם מחיר שגוי</td><td>טיוטה + אדם שמאשר. מחיר תמיד מהמערכת, לא מה-AI</td></tr>
+      <tr><td>API פתוח?</td><td>כל מי שיש לו כתובת יכול לקרוא</td><td>בחנות אמיתית: מפתח API והרשאות. החנות שלנו פתוחה רק כי היא לתרגול</td></tr>
+    </table></div>
+  </div>
+  <aside class="notes"><ul><li>חוק הגנת הפרטיות חל גם על אוטומציות. מידע אישי של לקוחות לא שולחים לכל כלי.</li><li>בפרומפטים שלנו כתבנו "אל תמציא מבצעים, הנחות או מועדי אספקה" — כי AI שמבטיח ללקוח משהו = התחייבות של העסק.</li><li>נקודה חשובה: ה-API של החנות פתוח בכוונה, כדי שתוכלו לתרגל בלי מפתחות. בעסק אמיתי — אף פעם.</li></ul></aside>
+</section>
+
+<section class="slide divider" data-min="1" data-block="3" data-title="בלוק 3 · החנות">
+  <div class="s-kicker">בלוק 3</div>
+  <h1>הכירו את "בית ועיצוב"</h1>
+  <p class="sub">חנות אמיתית: React + שרת + מסד נתונים, עם API פתוח לתרגול.</p>
+  <aside class="notes"><ul><li>כל התלמידים יכולים להיכנס עכשיו: weizmann.ai/beit-vitzuv. מבקשים מכולם לפתוח בטלפון או במחשב.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="3" data-title="החנות">
+  <div class="s-kicker">סיור · 1</div>
+  <h2>החנות: 12 מוצרים, מלאי אמיתי</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-shop.jpg" alt="weizmann.ai/beit-vitzuv" style="max-height:430px;object-fit:contain"><figcaption>weizmann.ai/beit-vitzuv</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px">קטלוג עם סינון לפי קטגוריה. מחיר ומלאי מגיעים ממסד הנתונים — מוצר שאזל (כורסה) לא ניתן להוספה.<br><br>זו לא תמונה: זו אפליקציה אמיתית, וכל קנייה כאן משנה את המלאי ואת הדאשבורד.</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>פותחים את החנות בשידור חי. מראים את הסינון לפי קטגוריה.</li><li>מראים שכורסה "אזל" — המלאי אמיתי. אם מישהו בכיתה יקנה את הספה הפינתית האחרונה, גם היא תאזל.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="3" data-title="עגלה והרשמה">
+  <div class="s-kicker">סיור · 2</div>
+  <h2>עגלה, ואז חשבון לקוח</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-cart.jpg" alt="העגלה: משלוח חינם מעל 5,000 ₪" style="max-height:400px;object-fit:contain"><figcaption>העגלה: משלוח חינם מעל 5,000 ₪</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/bv-register.jpg" alt="הרשמה: אימייל מומצא בלבד" style="max-height:400px;object-fit:contain"><figcaption>הרשמה: אימייל מומצא בלבד</figcaption></figure></div>
+    <div class="callout tip"><b>חוצה מפגשים</b>דמי המשלוח מחושבים לפי אותו מאגר ידע שבנינו ב-RAG במפגש 9. ידע עסקי אחד — משמש גם את הבוט וגם את הקופה.</div>
+  </div>
+  <aside class="notes"><ul><li>המשלוח מחושב לפי מאגר הידע ממפגש 9: 149 ₪, חינם מעל 5,000, ואילת 350.</li><li>הרשמה עם אימייל מומצא (you@example.com) וסיסמה שלא משמשת בשום מקום אחר — זה אתר תרגול.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="3" data-title="תשלום ותודה">
+  <div class="s-kicker">סיור · 3</div>
+  <h2>תשלום מדומה ← הזמנה נכנסת</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-checkout.jpg" alt="פרטי משלוח מתמלאים מהחשבון" style="max-height:400px;object-fit:contain"><figcaption>פרטי משלוח מתמלאים מהחשבון</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/bv-thanks.jpg" alt="הזמנה ‎#1080 התקבלה" style="max-height:400px;object-fit:contain"><figcaption>הזמנה ‎#1080 התקבלה</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>התשלום מדומה: לא מזינים כרטיס. ההזמנה נשמרת עם סטטוס "שולמה" והמלאי יורד.</li><li>בדף התודה: "רוצים שכל הזמנה תגיע ל-Make? הגדירו Webhook". זה החיבור לבלוק הבא.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="3" data-title="ההזמנות שלי">
+  <div class="s-kicker">סיור · 4</div>
+  <h2>הלקוח רואה את ההיסטוריה שלו</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-my-orders.jpg" alt="שירה דוד: 4 הזמנות" style="max-height:430px;object-fit:contain"><figcaption>שירה דוד: 4 הזמנות</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px">שירה היא לקוחה קיימת מנתוני הדמו. נרשמנו עם האימייל שלה — והחשבון "התחבר" להזמנות הקודמות.<br><br>סטטוסים: שולמה ← נשלחה ← נמסרה.</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>זה גם מה שסוכן שירות היה עונה: "איפה ההזמנה שלי?" ← מחפש לפי אימייל ב-/api/orders?email=…</li></ul></aside>
+</section>
+
+<section class="slide divider" data-min="1" data-block="3" data-title="הדאשבורד">
+  <div class="s-kicker">בלוק 3</div>
+  <h1>הדאשבורד: איך קוראים מכירות</h1>
+  <p class="sub">חמישה מספרים שכל בעל עסק צריך לראות כל בוקר.</p>
+  <aside class="notes"><ul><li>כאן ההסבר על המכירות. מתחברים כמנהל ופותחים את הדאשבורד.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="3" data-title="דאשבורד">
+  <div class="s-kicker">מכירות · 1</div>
+  <h2>דאשבורד המכירות של בית ועיצוב</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-dashboard.jpg" alt="ניהול ← דאשבורד" style="max-height:380px;object-fit:contain"><figcaption>ניהול ← דאשבורד</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>הכנסות היום / 7 / 30 ימים</b> — כמה כסף נכנס (בלי הזמנות מבוטלות).<br><b>הזמנה ממוצעת (AOV)</b> — הכנסות ÷ הזמנות. מעלים אותה עם המלצות.<br><b>לקוחות חדשים</b> — האם העסק גדל או חי מלקוחות קיימים.<br><b>הכנסות לפי יום</b> — מגמה, ימים חזקים וחלשים.</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>עוברים על כל מספר ושואלים: איזו החלטה הייתי מקבל לפיו?</li><li>הזמנה ממוצעת של ~3,400 ₪ — רהיטים זה סל גבוה. המלצה על מוצר משלים של 450–1,100 ₪ מעלה את הממוצע ב-15–30%.</li><li>הגרף: רואים ימים חזקים (כנראה סופ״ש/אחרי קמפיין). שאלה לכיתה: מה הייתם עושים ביום חלש?</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="3" data-title="מוצרים ומלאי">
+  <div class="s-kicker">מכירות · 2</div>
+  <h2>מה נמכר, מה נגמר, ואיפה</h2>
+  <div class="s-body mid">
+    <div class="grid3">
+      <div class="card"><b>🏆 המוצרים הנמכרים</b><div style="font-size:15px;margin-top:6px">לפי הכנסות, לא לפי כמות. כיסא אוכל נמכר הכי הרבה יחידות — אבל ספה פינתית מכניסה יותר.<br><br><b>החלטה:</b> על מה לפרסם, מה להזמין מהספק.</div></div>
+      <div class="card" style="border-color:var(--p1)"><b>⚠️ מלאי נמוך</b><div style="font-size:15px;margin-top:6px">כורסה, ארון ומנורה — אזלו. ספה פינתית — נשארו 2.<br><br><b>החלטה:</b> להזמין מלאי, או להפסיק לפרסם מוצר שאזל.<br><br>מוצר שאזל ונמכר טוב = כסף שהולך למתחרים.</div></div>
+      <div class="card" style="border-color:var(--claude)"><b>🗺️ לפי עיר וסטטוס</b><div style="font-size:15px;margin-top:6px">איפה הלקוחות (משלוחים, תצוגה, קמפיין מקומי).<br>כמה הזמנות עוד לא נשלחו ("שולמה") — עומס בתפעול.<br><br><b>החלטה:</b> לתעדף משלוחים.</div></div>
+    </div>
+    <div class="callout tip"><b>מדאשבורד לאוטומציה</b>בעל עסק לא נכנס לדאשבורד כל בוקר. אז <b>מביאים את הדאשבורד אליו</b>: אותם מספרים בדיוק מגיעים מ-<code>GET /api/stats</code> — ו-Make שולח אותם עם סיכום AI לטלגרם.</div>
+  </div>
+  <aside class="notes"><ul><li>המספרים בדאשבורד ובדוח הטלגרם זהים — אותו API. זה עיקרון חשוב: מקור אמת אחד.</li><li>שאלו: איזה מספר הכי חשוב לבעל החנות? אין תשובה אחת — תלוי במטרה (צמיחה? רווחיות? תזרים?).</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="3" data-title="רווחיות">
+  <div class="s-kicker">מכירות · רווח 1</div>
+  <h2>מהכנסות לרווח: כמה באמת נשאר?</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-profit.jpg" alt="דאשבורד הרווחיות · 30 יום" style="max-height:400px;object-fit:contain"><figcaption>דאשבורד הרווחיות · 30 יום</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px">הכנסות זה לא רווח. מכל ₪100 שנכנסו:<br><b>− ₪55</b> עלות הסחורה (מה ששילמנו לספק)<br><b>− ₪3</b> משלוח (מה שחברת ההובלה גובה מאיתנו)<br><b>− ₪1.5</b> עמלות סליקה<br><b>= ₪40.5 רווח גולמי</b> · מרווח 40.5%<br><br>בגרף: כתום = הכנסות, ירוק = הרווח מתוכן.</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>הדאשבורד הורחב: מעבר למכירות, עכשיו רואים רווח. נוסחה: רווח גולמי = הכנסות − עלות סחורה − משלוח − עמלות.</li><li>מרווח (margin) = רווח ÷ הכנסות. 40% ברהיטים זה סביר. מתחת ל-30%, כל הנחה או החזרה אוכלת את הרווח.</li><li>שימו לב ל"מול התקופה הקודמת": +211%. נשמע מעולה, אבל זה מטעה: נתוני הדמו מתחילים לפני 45 יום, אז ב-30 הימים הקודמים יש רק חצי מהנתונים. בוחרים "7 ימים" ומקבלים השוואה הוגנת. זה בדיוק מה שבודקים לפני ששולחים מספר לבעל העסק (ולפני שנותנים ל-AI לסכם).</li><li>וגם "ביטולים": 2 הזמנות, ₪12,749 שלא נכנסו. ששווה שאלה: למה בוטלו?</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="3" data-title="רווח לפי מוצר">
+  <div class="s-kicker">מכירות · רווח 2</div>
+  <h2>מי מכניס ומי מרוויח? לא אותו מוצר</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-profit-products.jpg" alt="רווחיות לפי מוצר: מרווח מתחת ל-40% באדום" style="max-height:400px;object-fit:contain"><figcaption>רווחיות לפי מוצר: מרווח מתחת ל-40% באדום</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>המטבח</b>: הכי הרבה הכנסות (₪76,000), אבל המרווח הכי נמוך (36.8%).<br><b>כיסא אוכל</b>: מוצר "קטן" (₪450) שנמכר 62 פעם, ומרוויח ₪14,880 במרווח 53%. יותר מכל ספה.<br><br><b>החלטות שיוצאות מזה:</b><br>• לדחוף כיסאות כהמלצה בכל הזמנת שולחן<br>• לבדוק מחיר ספק למטבחים<br>• מבצע? רק על מוצרים עם מרווח גבוה</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>זה הסלייד שמנהלים אוהבים: המוצר שמכניס הכי הרבה הוא לא תמיד המוצר שמרוויח הכי הרבה.</li><li>קשר לתרחיש 1: ה-AI ממליץ על מוצר משלים. אפשר להנחות אותו להעדיף מוצרים עם מרווח גבוה (יש cost ב-API).</li><li>גם ב-API: /api/stats מחזיר profit, margin_pct, profit_by_category ו-previous_period. אפשר להכניס לדוח היומי.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="3" data-title="ניהול הזמנות ולקוחות">
+  <div class="s-kicker">מכירות · 3</div>
+  <h2>הזמנות ולקוחות</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-admin-orders.jpg" alt="הזמנות: לוחצים על שורה לפרטים, משנים סטטוס" style="max-height:400px;object-fit:contain"><figcaption>הזמנות: לוחצים על שורה לפרטים, משנים סטטוס</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/bv-admin-customers.jpg" alt="לקוחות: מספר הזמנות וסך קניות" style="max-height:400px;object-fit:contain"><figcaption>לקוחות: מספר הזמנות וסך קניות</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>בהזמנות: לחיצה על שורה פותחת פרטים — כתובת, פריטים, משלוח. הסטטוס משתנה בבחירה.</li><li>בלקוחות: "סה״כ קניות" ותגיות (VIP, מעצבת פנים, עסקי) — הבסיס לסגמנטציה ולשיווק ממוקד.</li><li>רעיון לאוטומציה: לקוח שעבר 20,000 ₪ ← תגית VIP אוטומטית + הודעה אישית מהבעלים.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="3" data-title="מוצרים ו-API">
+  <div class="s-kicker">מכירות · 4</div>
+  <h2>מוצרים, וה-API שמחבר הכול</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-admin-products.jpg" alt="מוצרים: מלאי, מחיר, תיאור" style="max-height:400px;object-fit:contain"><figcaption>מוצרים: מלאי, מחיר, תיאור</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/bv-api-docs.jpg" alt="עמוד ה-API: כל כתובת, עם דוגמה" style="max-height:400px;object-fit:contain"><figcaption>עמוד ה-API: כל כתובת, עם דוגמה</figcaption></figure></div>
+    <div class="callout tip"><b>API פתוח</b><code>https://weizmann.ai/beit-vitzuv/api</code> · <code>/products</code> · <code>/orders</code> · <code>/customers</code> · <code>/stats</code>. כל כתובת GET אפשר לפתוח בדפדפן ולראות JSON.</div>
+  </div>
+  <aside class="notes"><ul><li>במסך המוצרים מוסיפים מוצר חדש — ואם משאירים תיאור ריק, תרחיש ה-AI כותב הצעה. נראה בבלוק הבא.</li><li>עמוד ה-API: 11 כתובות. GET לקריאה, POST ליצירה, PATCH לעדכון. הכול JSON, בלי מפתח.</li><li>למטה בעמוד ה-API: שדה Webhook — כל תלמיד מדביק את הכתובת שלו מ-Make, וההזמנות שלו נשלחות אליו.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="3" data-title="בודק בקשות">
+  <div class="s-kicker">מכירות · 5</div>
+  <h2>בודק בקשות: במקום Hoppscotch, בתוך האתר</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/bv-tester.jpg" alt="דוגמאות מוכנות: הזמנה לדוגמה, שאלה לעוזר, הודעה לסוכן" style="max-height:400px;object-fit:contain"><figcaption>דוגמאות מוכנות: הזמנה לדוגמה, שאלה לעוזר, הודעה לסוכן</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/bv-tester-result.jpg" alt="Send ← Make ענה 200 Accepted" style="max-height:400px;object-fit:contain"><figcaption>Send ← Make ענה 200 Accepted</figcaption></figure></div>
+    <div class="callout tip"><b>"Accepted"</b>זו התשובה של Make כשאין בתרחיש מודול Webhook response. בתרחיש עם Webhook response (כמו העוזר ממפגש 9), התשובה של ה-AI חוזרת לכאן.</div>
+  </div>
+  <aside class="notes"><ul><li>בעמוד "בודק בקשות" בחנות: בוחרים דוגמה, מדביקים כתובת Webhook של Make ← Send. רואים סטטוס, זמן ותשובה.</li><li>הכי שימושי: "הזמנה לדוגמה ← ה-Webhook שלי". שולח את ההזמנה האחרונה בחנות, כך Make לומד את המבנה בלי שתקנו כלום.</li><li>עובד גם לתרחישים של מפגש 9 (שאלה לעוזר) ומפגש 10 (הודעה לסוכן). בהדגמה: התרחיש רץ, 4 מודולים, וההודעה הגיעה לטלגרם.</li><li>מטעמי אבטחה הבודק שולח רק לכתובות hook.….make.com ול-API של החנות.</li></ul></aside>
+</section>
+
+<section class="slide divider" data-min="1" data-block="4" data-title="בלוק 4 · אוטומציות">
+  <div class="s-kicker">בלוק 4</div>
+  <h1>3 אוטומציות על החנות</h1>
+  <p class="sub">מכירות, ניהול ותוכן — שלושה תרחישי Make אמיתיים, עם התוצאות.</p>
+  <aside class="notes"><ul><li>כל שלושת התרחישים רצו באמת. ההודעות הגיעו לטלגרם של המרצה.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="4" data-title="המודול של ה-AI">
+  <div class="s-kicker">Make · 0</div>
+  <h2>AI בלי חיבור: Simple text prompt</h2>
+  <div class="s-body mid">
+    <div class="grid2">
+      <div class="card"><b>🧩 OpenAI · Simple text prompt</b><div style="font-size:16px;margin-top:6px">מודול שלא דורש חשבון OpenAI ולא מפתח — עובד גם בתוכנית החינמית של Make.<br><br>Model: <code>GPT-6 Luna</code> (המודל החינמי)<br>Text prompt: ההוראות + הנתונים</div></div>
+      <div class="card" style="border-color:var(--claude)"><b>📥 איך מכניסים נתונים</b><div style="font-size:16px;margin-top:6px">HTTP עם <b>Parse response = No</b> ← כל ה-JSON כטקסט אחד (<code>Data</code>)<br>ומדביקים אותו בפרומפט.<br><br>AI קורא JSON מצוין — לא צריך לפרק כל שדה.</div></div>
+    </div>
+    <div class="callout tip"><b>למה זה חשוב</b>עד היום השתמשנו ב-Make AI Tools / Agent עם קרדיטי AI. כאן — מודול פשוט שכל תלמיד יכול להשתמש בו בחינם.</div>
+  </div>
+  <aside class="notes"><ul><li>בכל שלושת התרחישים: אותו מודול, פרומפט אחר. פרומפט טוב = תפקיד + משימה + גבולות ("אל תמציא") + נתונים.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="4" data-title="תרחיש 1">
+  <div class="s-kicker">מכירות · תרחיש 1</div>
+  <h2>הזמנה חדשה ← תודה אישית + המלצה</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-order-scenario.jpg" alt="4 מודולים" style="max-height:430px;object-fit:contain"><figcaption>4 מודולים</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>1. Webhook</b> — החנות שולחת את ההזמנה (מוגדר בעמוד ה-API).<br><b>2. HTTP GET</b> <code>/api/products</code> — הקטלוג, כדי שה-AI ימליץ רק על מה שבמלאי.<br><b>3. AI</b> — כותב תודה + ממליץ על מוצר משלים.<br><b>4. Telegram</b> — הטיוטה מגיעה לבעל העסק לבדיקה.</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>למה טיוטה לבעלים ולא ישר ללקוח? כי זו הפעם הראשונה. אחרי שבועיים של טיוטות טובות — אפשר לשלוח ישר (Gmail).</li><li>הפרומפט: "המלץ על מוצר אחד נוסף מהקטלוג שמשתלב עם מה שקנה, רק מוצר שיש במלאי ושלא נמצא כבר בהזמנה, עם המחיר שלו. אל תמציא מבצעים".</li><li>שימו לב: ה-AI לא ממציא מחיר — המחיר מגיע מהקטלוג שהבאנו ב-HTTP.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="4" data-title="תרחיש 1 · הריצה">
+  <div class="s-kicker">מכירות · תרחיש 1</div>
+  <h2>הריצה: נועם קנה ספה ושולחן עבודה</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-order-run.jpg" alt="History: 4 מודולים, שנייה אחת, 4.17 קרדיטים" style="max-height:290px;object-fit:contain"><figcaption>History: 4 מודולים, שנייה אחת, 4.17 קרדיטים</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s11/mk-order-ai-output.jpg" alt="מה ה-AI כתב" style="max-height:290px;object-fit:contain"><figcaption>מה ה-AI כתב</figcaption></figure></div>
+    <div class="card" style="margin-top:8px"><b>📱 מה הגיע לטלגרם (טיוטה ללקוח)</b><div style="font-size:15px;margin-top:6px;white-space:pre-line;color:var(--ink-2)">נועם, תודה רבה על ההזמנה שלך מבית ועיצוב!
+מקווים שתיהנה מהספה הפינתית ומשולחן העבודה מעץ.
+להשלמת פינת העבודה, מומלץ כיסא משרדי ארגונומי — זמין במלאי ב־1,100 ₪.</div></div>
+  </div>
+  <aside class="notes"><ul><li>ב-History לוחצים על הריצה ← על הבועה של ה-AI ← Output ← Result.</li><li>ההמלצה הגיונית: קנה שולחן עבודה ← הומלץ כיסא משרדי. המחיר נכון (1,100 ₪) והוא באמת במלאי.</li><li>עלות: ~4 קרדיטים לריצה. בתוכנית החינמית (1,000 קרדיטים) = ~250 הזמנות בחודש.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="4" data-title="תרחיש 2">
+  <div class="s-kicker">ניהול · תרחיש 2</div>
+  <h2>דוח מכירות יומי בטלגרם</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-daily-report.jpg" alt="כל בוקר ב-08:00" style="max-height:430px;object-fit:contain"><figcaption>כל בוקר ב-08:00</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>1. HTTP GET</b> <code>/api/stats?days=7</code> — אותם מספרים של הדאשבורד.<br><b>2. AI</b> — "כתוב דוח בוקר קצר לבעל העסק: מכירות, 3 מובילים, מלאי, המלצה אחת. רק מספרים מהנתונים".<br><b>3. Telegram</b> — לבעל העסק.<br><br>תזמון: Schedule ← Every day 08:00.</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>זה "להביא את הדאשבורד לבעל העסק". הוא לא צריך להיכנס לשום מערכת.</li><li>הכלל "השתמש רק במספרים שבנתונים, אל תמציא" קריטי — אחרת AI "מעגל" ומוסיף מגמות שלא קיימות.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="4" data-title="תרחיש 2 · הדוח">
+  <div class="s-kicker">ניהול · תרחיש 2</div>
+  <h2>מה הגיע לטלגרם</h2>
+  <div class="s-body mid">
+<div class="card" style="margin-top:8px"><b>📊 דוח בוקר · בית ועיצוב</b><div style="font-size:15px;margin-top:6px;white-space:pre-line;color:var(--ink-2)">📊 אתמול: הכנסות 5,999 ₪ | 2 הזמנות | ממוצע להזמנה 2,999.5 ₪
+📈 היום: הכנסות 25,045 ₪ | 6 הזמנות | ממוצע להזמנה 4,174.17 ₪
+🗓️ 7 הימים האחרונים: הכנסות 81,020 ₪ | 26 הזמנות | ממוצע להזמנה 3,116 ₪
+🏆 המובילים לפי הכנסות: ארון בגדים 3 דלתות — 15,600 ₪ (3 יח׳); מיטה זוגית — 15,600 ₪ (4 יח׳); ספה תלת-מושבית — 9,600 ₪ (2 יח׳)
+🚫 אזל המלאי: כורסה, ארון בגדים 3 דלתות, מנורת רצפה
+⚠️ מלאי נמוך: שולחן אוכל מעץ אלון — 1; ספה פינתית — 2
+💡 להיום: לתעדף חידוש מלאי של הפריטים שאזלו, ובפרט הארון שמוביל בהכנסות.</div></div>
+    <div class="callout warn"><b>לבדוק את ה-AI</b>השוו לדאשבורד: 81,020 ₪ ב-7 ימים ✅, 26 הזמנות ✅, מלאי שאזל ✅. ו"ממוצע 4,174.17 ₪"? חישוב נכון — אבל אף אחד לא כותב אגורות בדוח. שיפור לפרומפט: "עגל לשקלים".</div>
+  </div>
+  <aside class="notes"><ul><li>קוראים יחד את הדוח ובודקים מול הדאשבורד. זה הרגל חשוב: לא סומכים על AI עם מספרים בלי לבדוק בהתחלה.</li><li>ההמלצה "לתעדף חידוש מלאי של הארון שמוביל בהכנסות" — הגיונית ומבוססת על הנתונים. זה הערך: לא רק מספרים, גם "מה לעשות".</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="4" data-title="תרחיש 3">
+  <div class="s-kicker">תוכן · תרחיש 3</div>
+  <h2>מוצר חדש ← תיאור AI ← אישור אדם</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s11/mk-product-ai.jpg" alt="5 מודולים, כל 15 דקות" style="max-height:430px;object-fit:contain"><figcaption>5 מודולים, כל 15 דקות</figcaption></figure>
+      <div class="card"><b>מה רואים כאן</b><div style="font-size:16px;margin-top:6px"><b>1. HTTP GET</b> <code>/products?missing_description=1</code><br><b>2. Iterator</b> — מוצר אחרי מוצר.<br>Filter: רק אם אין עדיין הצעה.<br><b>3. AI</b> — תיאור של 2–3 משפטים, בלי להמציא מידות.<br><b>4. HTTP PATCH</b> — שומר ב-<code>ai_description</code> (לא בתיאור עצמו!).<br><b>5. Telegram</b> — "הצעה מחכה לאישור".</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>זה Human in the loop בצורה הכי פשוטה: ה-AI כותב לשדה "הצעה", והמנהל לוחץ אישור או דחייה במסך המוצרים.</li><li>למה Body type = form (urlEncoded) ולא JSON? כי טקסט של AI מכיל מרכאות ושורות חדשות שמשבשים JSON. בשדות טופס Make מטפל בזה לבד.</li><li>הוספנו "שידת לילה מעץ אלון" בלי תיאור, הרצנו — והתוצאה למטה.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="4" data-title="תרחיש 3 · התוצאה">
+  <div class="s-kicker">תוכן · תרחיש 3</div>
+  <h2>ההצעה מחכה לאישור</h2>
+  <div class="s-body mid">
+<div class="card" style="margin-top:8px"><b>🤖 ai_description של P-13 · שידת לילה מעץ אלון</b><div style="font-size:15px;margin-top:6px;white-space:pre-line;color:var(--ink-2)">שידת לילה מעץ אלון, שתוסיף לחדר השינה מראה טבעי ונעים. מחירה 590 ₪.</div></div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="card"><b>✅ מה טוב</b><div style="font-size:15px;margin-top:4px">קצר, חם, לא המציא מידות או חומרים שלא נתנו לו.</div></div>
+      <div class="card" style="border-color:var(--p1)"><b>✏️ מה הייתי משפר</b><div style="font-size:15px;margin-top:4px">המחיר לא צריך להיות בתיאור (הוא כבר מוצג). מוסיפים לפרומפט: "בלי מחיר". זו בדיוק הסיבה שיש אישור.</div></div>
+    </div>
+    <div class="callout tip"><b>מסך האישור</b>ניהול ← מוצרים: מתחת לתיאור מופיע "🤖 הצעת AI" עם כפתורי <b>אישור</b> (מעתיק לתיאור) ו<b>דחייה</b>.</div>
+  </div>
+  <aside class="notes"><ul><li>מראים בשידור חי את מסך המוצרים עם ההצעה, ולוחצים אישור. התיאור מופיע מיד בחנות.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="4" data-title="שלושה תרחישים">
+  <div class="s-kicker">סיכום הבלוק</div>
+  <h2>מה משותף לשלושה?</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th></th><th>טריגר</th><th>מה AI עושה</th><th>אדם באמצע?</th><th>מדד הצלחה</th></tr>
+      <tr><td>🛒 תודה + המלצה</td><td>Webhook (מיידי)</td><td>ניסוח + בחירת מוצר</td><td>✅ טיוטה בטלגרם</td><td>% המלצות שנקנו</td></tr>
+      <tr><td>📊 דוח יומי</td><td>Schedule 08:00</td><td>סיכום + המלצה</td><td>— (פנימי)</td><td>האם הבעלים פעל לפיו</td></tr>
+      <tr><td>✍️ תיאור מוצר</td><td>בדיקה כל 15 דק׳</td><td>כתיבת תוכן</td><td>✅ אישור במסך</td><td>% הצעות שאושרו בלי שינוי</td></tr>
+    </table></div>
+    <div class="callout warn"><b>Make חינמי: 2 תרחישים פעילים</b>בתוכנית החינמית אפשר להפעיל רק 2 תרחישים בו-זמנית. לבדיקות — Run once. זה עוד שיקול כשמתכננים הטמעה: עלות כלים.</div>
+  </div>
+  <aside class="notes"><ul><li>בכל תרחיש: AI עושה את החלק ה"שיפוטי" (ניסוח, בחירה, סיכום), ו-Make עושה את ההעברה.</li><li>לכל תרחיש יש מדד הצלחה שאפשר למדוד. בלי מדד — אין דרך לדעת אם להמשיך.</li></ul></aside>
+</section>
+
+<section class="slide divider" data-min="1" data-block="5" data-title="בלוק 5 · הטמעה">
+  <div class="s-kicker">בלוק 5</div>
+  <h1>מה עוד אפשר לבנות, ואיך מטמיעים</h1>
+  <p class="sub">עוד אוטומציות לבית ועיצוב, AI בכל מחלקה בארגון, מפת דרכים, פיילוט ואנשים.</p>
+  <aside class="notes"><ul><li>עד עכשיו 3 תרחישים. עכשיו מרימים את הראש: מה עוד אפשר לעשות עם אותה חנות, ואיך זה נראה בארגון אמיתי.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="עוד אוטומציות · מכירות ושירות">
+  <div class="s-kicker">בית ועיצוב · עוד רעיונות 1</div>
+  <h2>עוד 6 אוטומציות: מכירות ושירות</h2>
+  <div class="s-body mid">
+    <div class="grid3"><div class="card"><b>👑 לקוח VIP</b><div style="font-size:14px;margin-top:4px">הזמנה מעל 5,000 ₪ ← Router ← הודעה אישית מבעל העסק + קופון לפעם הבאה</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">Webhook · total</div></div><div class="card"><b>🔁 לקוח חוזר</b><div style="font-size:14px;margin-top:4px">הזמנה ← בודקים כמה הזמנות היו ללקוח ← "תודה שחזרת" במקום "ברוך הבא"</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">GET /customers/אימייל · orders</div></div><div class="card"><b>😴 לקוחות רדומים</b><div style="font-size:14px;margin-top:4px">פעם בחודש ← מי שלא קנה 60 יום ← AI כותב הודעת "התגעגענו" אישית לפי מה שקנה</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">GET /customers · GET /orders?email=</div></div><div class="card"><b>🚚 עדכון משלוח</b><div style="font-size:14px;margin-top:4px">מסמנים "נשלח" ← הודעה ללקוח עם פירוט המוצרים וזמן הגעה משוער</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">PATCH /orders/:id status=shipped</div></div><div class="card"><b>⭐ בקשת חוות דעת</b><div style="font-size:14px;margin-top:4px">3 ימים אחרי "נמסר" ← בקשה קצרה לביקורת. ביקורת שלילית ← לבעל העסק מיד</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">GET /orders?status=delivered</div></div><div class="card"><b>💬 בוט "איפה ההזמנה שלי?"</b><div style="font-size:14px;margin-top:4px">לקוח כותב בטלגרם/וואטסאפ ← סוכן AI עם כלי שמושך הזמנה ← עונה</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">סוכן (מפגש 9) + GET /orders/:id</div></div></div>
+    <div class="callout tip"><b>הכול על אותו API</b>אף אחד מהרעיונות לא דורש שינוי בחנות: Webhook + 5 כתובות API מספיקים. זה הכוח של מערכת עם API פתוח.</div>
+  </div>
+  <aside class="notes"><ul><li>עוברים מהר על הכרטיסים. שואלים: איזה מהם הייתם בונים ראשון? למה?</li><li>רוב הכיתה תבחר VIP או עדכון משלוח: קלים, ערך גבוה, סיכון נמוך. בדיוק הריבוע הנכון.</li><li>הבוט "איפה ההזמנה" הוא הכי מרשים, אבל גם הכי מסוכן: מדבר ישר עם לקוחות. פרויקט שני, לא ראשון.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="עוד אוטומציות · תפעול ותוכן">
+  <div class="s-kicker">בית ועיצוב · עוד רעיונות 2</div>
+  <h2>עוד 6 אוטומציות: תפעול, תוכן וכספים</h2>
+  <div class="s-body mid">
+    <div class="grid3"><div class="card"><b>📦 הזמנה מספק</b><div style="font-size:14px;margin-top:4px">מלאי ≤ 2 ← AI מנסח הזמנת רכש לספק ← טלגרם לאישור ← Gmail לספק</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">GET /stats · low_stock</div></div><div class="card"><b>📈 מגמות שבועיות</b><div style="font-size:14px;margin-top:4px">כל ראשון: השבוע מול השבוע שעבר ← AI מסביר מה השתנה ולמה כדאי לשים לב</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">GET /stats?days=7 + days=14</div></div><div class="card"><b>🏷️ מבצע חכם</b><div style="font-size:14px;margin-top:4px">מוצר שלא נמכר 30 יום ← AI מציע מבצע ונוסח ← אדם מאשר ← PATCH מחיר</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">top_products · PATCH /products/:id</div></div><div class="card"><b>📸 פוסט למוצר חדש</b><div style="font-size:14px;margin-top:4px">מוצר חדש ← AI כותב פוסט לאינסטגרם/פייסבוק + האשטגים ← גיליון לאישור</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">GET /products · Google Sheets</div></div><div class="card"><b>🧾 הנהלת חשבונות</b><div style="font-size:14px;margin-top:4px">כל הזמנה ← שורה בגיליון הכנסות (או חשבונית במערכת חשבוניות) ← סיכום חודשי לרו״ח</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">Webhook · Sheets</div></div><div class="card"><b>🧠 שאלו את הנתונים</b><div style="font-size:14px;margin-top:4px">בעל העסק שואל את Claude "מה נמכר הכי טוב באילת?" ← Claude קורא את ה-API ועונה</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">Claude + /api/stats · /api/orders</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>כאן ה-AI כבר לא רק כותב, אלא עוזר להחליט: מה להזמין, מה למכור במבצע, מה השתנה.</li><li>שימו לב שבכל רעיון שמשנה משהו אמיתי (מחיר, הזמנה מספק) יש אדם שמאשר.</li><li>"שאלו את הנתונים" = בלי Make בכלל. Claude עם גישה ל-API. זה כיוון שארגונים מאמצים מהר.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="AI בכל מחלקה">
+  <div class="s-kicker">הטמעה בארגון · 1</div>
+  <h2>AI בכל מחלקה: איפה מתחילים</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>מחלקה</th><th>תהליך לדוגמה</th><th>מה ה-AI עושה</th><th>מי מאשר</th></tr>
+      <tr><td>💼 מכירות</td><td>ליד חדש מטופס באתר</td><td>מסווג חם/קר, מנסח מענה ראשון</td><td>איש המכירות</td></tr>
+      <tr><td>🎧 שירות</td><td>מייל או פנייה נכנסת</td><td>מסווג נושא ודחיפות, טיוטת תשובה ממאגר הידע (RAG)</td><td>נציג</td></tr>
+      <tr><td>📦 תפעול ורכש</td><td>חשבונית ספק ב-PDF</td><td>מחלץ ספק, סכום ותאריך לגיליון</td><td>מנהל רכש</td></tr>
+      <tr><td>💰 כספים</td><td>לקוחות שלא שילמו</td><td>תזכורת מנומסת ומדורגת, סיכום חובות שבועי</td><td>חשב/ת</td></tr>
+      <tr><td>👥 משאבי אנוש</td><td>קורות חיים למשרה</td><td>תקציר מול דרישות המשרה (לא מחליט!)</td><td>מגייס/ת</td></tr>
+      <tr><td>📣 שיווק</td><td>ביקורות ותגובות</td><td>מסכם מה אומרים, מנסח תגובה לכל ביקורת</td><td>מנהל/ת שיווק</td></tr>
+      <tr><td>🧭 הנהלה</td><td>פגישות ונתונים</td><td>דוח בוקר, סיכום פגישה ומשימות</td><td>המנהל/ת</td></tr>
+    </table></div>
+    <div class="callout tip"><b>אותו דפוס בכל מקום</b>טריגר ← נתונים ← AI (מסווג / מחלץ / כותב / מסכם) ← אדם מאשר ← פעולה. מה שבניתם היום על החנות עובד בכל מחלקה.</div>
+  </div>
+  <aside class="notes"><ul><li>זה הסלייד שמחבר את הקורס לעבודה שלהם. כל שורה = משהו שכבר בנינו בקורס בצורה כזו או אחרת.</li><li>מכירות = טופס הלידים ממפגש 8. שירות = RAG ממפגש 9. חשבוניות = OCR. הנהלה = הדוח היומי מהיום.</li><li>משאבי אנוש: להדגיש. AI מסכם, לא מסנן ולא מחליט על אנשים. גם חוקית וגם אתית.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="5" data-title="לפי סוג העסק">
+  <div class="s-kicker">הטמעה בארגון · 2</div>
+  <h2>Quick win לפי סוג העסק</h2>
+  <div class="s-body mid">
+    <div class="grid3"><div class="card"><b>🛍️ חנות / מסחר</b><div style="font-size:14px;margin-top:4px">דוח מכירות יומי, תודה + המלצה, התראת מלאי</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">מה שבנינו היום</div></div><div class="card"><b>⚖️ משרד עו״ד / רו״ח</b><div style="font-size:14px;margin-top:4px">מייל לקוח ← סיווג + תיקייה + תזכורת מועד. מסמך ← תקציר</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">Gmail · Drive · Calendar</div></div><div class="card"><b>🩺 קליניקה / מרפאה</b><div style="font-size:14px;margin-top:4px">תזכורת תור + אישור הגעה, שאלות נפוצות לבוט. בלי מידע רפואי ל-AI</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">יומן · WhatsApp · פרטיות!</div></div><div class="card"><b>🔧 טכנאים / שירות שטח</b><div style="font-size:14px;margin-top:4px">קריאה נכנסת ← סיווג דחיפות ← שיבוץ ← סיכום ביקור ללקוח</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">טופס · Sheets · Telegram</div></div><div class="card"><b>🏛️ עמותה / רשות</b><div style="font-size:14px;margin-top:4px">פניות ציבור ← סיווג לפי מחלקה ← תשובה ראשונית ← מעקב טיפול</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">טופס · RAG על נהלים</div></div><div class="card"><b>💻 הייטק / SaaS</b><div style="font-size:14px;margin-top:4px">טיקט ← סיווג + הצעת פתרון מהתיעוד. לקוח שעזב ← סיבה וסיכום</div><div style="font-size:12px;margin-top:6px;color:var(--ink-2)">Zendesk/Jira · RAG</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>שאלו כל אחד: באיזה סוג עסק אתם עובדים? מה ה-Quick win שלכם?</li><li>קליניקה: להדגיש פרטיות. תזכורות כן, מידע רפואי לכלי AI חיצוני לא.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="מפת דרכים">
+  <div class="s-kicker">הטמעה בארגון · 3</div>
+  <h2>מפת דרכים: 4 שלבים</h2>
+  <div class="s-body mid">
+    <div class="agenda">
+      <div class="ag" style="--c:var(--p1)"><div class="t">שלב 1 · חודש 1</div><b>Quick wins</b><span>דוחות, התראות, טיוטות. AI כותב, אדם שולח</span></div>
+      <div class="ag" style="--c:var(--claude)"><div class="t">שלב 2 · חודשים 2–3</div><b>AI בתוך תהליכים</b><span>סיווג, חילוץ מ-PDF, המלצות. עם בדיקות</span></div>
+      <div class="ag" style="--c:var(--p5)"><div class="t">שלב 3 · חודשים 3–6</div><b>ידע ארגוני</b><span>RAG על נהלים ומסמכים, בוט שאלות לעובדים</span></div>
+      <div class="ag" style="--c:var(--p2)"><div class="t">שלב 4 · אחרי חצי שנה</div><b>סוכנים עם כלים</b><span>פועלים במערכות (עדכון, הזמנה), באישור ובגבולות</span></div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><b>⬆️ עולים שלב כש…</b><div style="font-size:15px;margin-top:4px">השלב הקודם עובד חודש בלי תקלות, ויש מדד שמוכיח ערך</div></div>
+      <div class="card"><b>🧱 בכל שלב צריך</b><div style="font-size:15px;margin-top:4px">בעלים, תיעוד (מה בנינו, איפה, אילו חיבורים), ניטור עלויות</div></div>
+      <div class="card"><b>⚠️ הטעות הנפוצה</b><div style="font-size:15px;margin-top:4px">לקפוץ ישר לשלב 4: "סוכן שעושה הכול". נכשל ומרסק אמון</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>בית ועיצוב לפי המפה: הדוח היומי = שלב 1. תיאור מוצר עם אישור = שלב 2. בוט שאלות = שלב 3. סוכן שמזמין מספק = שלב 4.</li><li>מנהלים רוצים את שלב 4 מיד. התפקיד שלכם כמיישמים: להראות ערך בשלב 1 תוך חודש.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="5" data-title="ארגון גדול: המפה">
+  <div class="s-kicker">ארגונים גדולים · 1</div>
+  <h2>בארגון גדול: הרבה מערכות, שכבת חיבור אחת</h2>
+  <div class="s-body mid">
+    <div class="agenda">
+      <div class="ag" style="--c:var(--p1)"><div class="t">מערכות ליבה</div><b>CRM · ERP · שירות</b><span>Salesforce, Dynamics 365, HubSpot · SAP, Priority, NetSuite · ServiceNow, Zendesk</span></div>
+      <div class="ag" style="--c:var(--claude)"><div class="t">שכבת חיבור</div><b>אינטגרציה</b><span>Make, Power Automate, Workato · ובגדולים: MuleSoft, SAP Integration Suite</span></div>
+      <div class="ag" style="--c:var(--p5)"><div class="t">AI</div><b>מודלים + ידע</b><span>Claude/ChatGPT בחשבון ארגוני, RAG על מסמכי הארגון, סוכנים עם כלים</span></div>
+      <div class="ag" style="--c:var(--p2)"><div class="t">אנשים</div><b>איפה עובדים</b><span>Teams, Slack, מייל, ה-CRM עצמו. האוטומציה מגיעה אליהם</span></div>
+    </div>
+    <div class="callout tip"><b>אותו דבר כמו בית ועיצוב, רק גדול</b>בחנות שלנו: API אחד, Webhook אחד, Telegram. בארגון: 10–50 מערכות, צוות IT, ואבטחת מידע. הדפוס זהה: טריגר ← נתונים ← AI ← אדם ← פעולה.</div>
+  </div>
+  <aside class="notes"><ul><li>המטרה: שהתלמידים יבינו שמה שבנו היום לא "צעצוע". אותו דפוס בדיוק רץ בארגונים, רק עם יותר מערכות ויותר תהליכי אישור.</li><li>ארגון שכבר עובד עם Microsoft 365 ייטה ל-Power Automate. ארגון גדול מאוד יחזיק שכבת אינטגרציה של IT (MuleSoft, SAP Integration Suite), ואתם תתחברו דרכה.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="חיבור ל-CRM">
+  <div class="s-kicker">ארגונים גדולים · 2</div>
+  <h2>מכירות ולקוחות: חיבור ל-CRM</h2>
+  <div class="s-body mid">
+    <div class="grid3">
+      <div class="card"><b>📥 ליד נכנס</b><div style="font-size:14px;margin-top:4px">טופס באתר ← AI מסווג (חם/קר, תחום, גודל) ← ליד חדש ב-CRM עם ציון ← משימה לאיש המכירות</div></div>
+      <div class="card"><b>📞 אחרי שיחה</b><div style="font-size:14px;margin-top:4px">תמלול שיחה ← AI מסכם: צרכים, התנגדויות, צעד הבא ← פעילות ב-CRM + עדכון שלב בעסקה</div></div>
+      <div class="card"><b>📄 הצעת מחיר</b><div style="font-size:14px;margin-top:4px">עסקה עוברת לשלב "הצעה" ← AI מנסח טיוטה מתוך נתוני הלקוח והמוצרים ← לאישור המנהל</div></div>
+      <div class="card"><b>🔁 לקוח בסיכון</b><div style="font-size:14px;margin-top:4px">כל שבוע: לקוחות בלי פעילות 60 יום / ירידה בהזמנות ← AI מסביר למה ← רשימה למנהל לקוח</div></div>
+      <div class="card"><b>🧹 ניקוי נתונים</b><div style="font-size:14px;margin-top:4px">כפילויות, שמות לא אחידים, שדות ריקים ← AI מציע תיקון ← אדם מאשר (לא מוחקים אוטומטית!)</div></div>
+      <div class="card"><b>🔌 איך מתחברים</b><div style="font-size:14px;margin-top:4px">ב-Make יש מודולים מוכנים ל-Salesforce, HubSpot, Dynamics 365, Pipedrive. משתמש שירות עם הרשאות מינימליות</div></div>
+    </div>
+    <div class="callout warn"><b>לבדוק לפני</b>לא כל מנוי CRM כולל גישת API. ב-Salesforce, למשל, גישת API מגיעה בחבילות המתקדמות, ובחבילות בסיסיות היא תוספת. זו שאלה 2 בצ׳קליסט: "מה צריך כדי להתחבר?"</div>
+  </div>
+  <aside class="notes"><ul><li>בית ועיצוב = CRM קטן: לקוחות, הזמנות, תגיות. ב-CRM אמיתי יש גם לידים, עסקאות ושלבים.</li><li>הכי נפוץ ומהיר להטמעה: ליד נכנס + סיכום אחרי שיחה. חוסך לאנשי מכירות את "עבודת ההקלדה" שהם שונאים.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="חיבור ל-SAP / ERP">
+  <div class="s-kicker">ארגונים גדולים · 3</div>
+  <h2>כסף ותפעול: חיבור ל-ERP ו-SAP</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start">
+      <div class="card"><b>🔌 איך מתחברים</b><div style="font-size:15px;margin-top:6px;line-height:1.7">
+        <b>SAP S/4HANA</b>: ממשקי OData/REST מתועדים (SAP Business Accelerator Hub). ב-Make: מודול HTTP, כמו בחנות שלנו<br>
+        <b>SAP ישן (ECC)</b>: BAPI / IDoc. בדרך כלל דרך שכבת האינטגרציה של IT<br>
+        <b>Priority</b>: REST API (OData) מובנה<br>
+        <b>NetSuite</b>: REST / SuiteTalk. יש מודול ב-Make<br><br>
+        כמעט תמיד: <b>משתמש טכני</b> ייעודי, הרשאות לקריאה בלבד בהתחלה, וסביבת בדיקות (Sandbox / QA).</div></div>
+      <div class="card"><b>💡 מה בונים</b><div style="font-size:15px;margin-top:6px;line-height:1.7">
+        🧾 חשבונית ספק ב-PDF ← AI מחלץ ← <b>טיוטת</b> חשבונית רכש ב-ERP ← הנה״ח מאשרת<br>
+        📦 "יש במלאי?" ← הסוכן שואל את ה-ERP ועונה לנציג המכירות<br>
+        💳 לפני הזמנה גדולה: מסגרת אשראי + חובות פתוחים ← AI מסכם סיכון<br>
+        📊 דוח בוקר: מכירות, מלאי, גבייה מה-ERP ← כמו הדוח שבנינו היום<br>
+        🔍 "למה הרווח ירד?" ← Claude מנתח נתוני ERP ומסביר</div></div>
+    </div>
+    <div class="callout warn"><b>הכלל ב-ERP</b>מתחילים בקריאה (דוחות, שאלות, התראות). כתיבה ל-ERP (חשבוניות, הזמנות) רק כטיוטה, ורק אחרי חודש שהקריאה עובדת. טעות ב-ERP = טעות בהנהלת החשבונות.</div>
+  </div>
+  <aside class="notes"><ul><li>ERP זה "המערכת של הכסף": מלאי, רכש, חשבוניות, הנהלת חשבונות. הכי רגיש בארגון.</li><li>החדשות הטובות: S/4HANA ו-Priority חושפים API כמו ה-API של בית ועיצוב. GET לקריאה, POST ליצירה. מה שלמדנו היום עובד.</li><li>בפועל: אתם לא מקבלים גישה ל-SAP ביום הראשון. מגישים בקשה ל-IT: איזה נתונים, למה, קריאה או כתיבה, ומי הבעלים.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="דוגמה מקצה לקצה">
+  <div class="s-kicker">ארגונים גדולים · 4</div>
+  <h2>אם בית ועיצוב הייתה רשת של 30 סניפים</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>#</th><th>שלב</th><th>מערכת</th><th>מי עושה</th></tr>
+      <tr><td>1</td><td>הזמנה עסקית מעל ₪20,000 נכנסת (משרד, מלון)</td><td>אתר / Webhook</td><td>אוטומטי</td></tr>
+      <tr><td>2</td><td>מושכים את הלקוח והעסקה</td><td>CRM (Salesforce)</td><td>אוטומטי</td></tr>
+      <tr><td>3</td><td>בודקים מלאי בסניפים ומסגרת אשראי</td><td>ERP (SAP, OData)</td><td>אוטומטי</td></tr>
+      <tr><td>4</td><td>AI מסכם: "מלאי חלקי, הלקוח בחוב ₪8,000, ממליץ מקדמה"</td><td>Claude / OpenAI</td><td>AI</td></tr>
+      <tr><td>5</td><td>מנהל מכירות מאשר או משנה בכפתור</td><td>Teams / Slack</td><td>אדם ✋</td></tr>
+      <tr><td>6</td><td>הזמנת מכירה + עדכון העסקה + מייל ללקוח</td><td>ERP + CRM + Gmail</td><td>אוטומטי</td></tr>
+    </table></div>
+    <div class="callout tip"><b>מה השתנה מהחנות שלנו?</b>רק המערכות. אותם 4 מודולים: Webhook ← HTTP (שליפת נתונים) ← AI ← הודעה לאדם. ההבדל: הרשאות, אישורים, ותיעוד.</div>
+  </div>
+  <aside class="notes"><ul><li>זה הסלייד לחבר את כל הקורס: Webhook (מפגש 7), HTTP ו-API (מפגש 8), AI עם נתונים (מפגש 9), סוכן (מפגש 10), והטמעה (היום).</li><li>שאלו: איפה כאן הכי מסוכן? (שלב 6: כתיבה ל-ERP וללקוח. לכן יש אדם בשלב 5.)</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="מה שונה בארגון גדול">
+  <div class="s-kicker">ארגונים גדולים · 5</div>
+  <h2>עסק קטן מול ארגון גדול: מה משתנה</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>נושא</th><th>עסק קטן (כמו בית ועיצוב)</th><th>ארגון גדול</th></tr>
+      <tr><td>🔑 חשבונות</td><td>החשבון של בעל העסק</td><td>משתמש שירות ייעודי, הרשאות מינימליות, SSO</td></tr>
+      <tr><td>✅ אישור</td><td>בעל העסק אומר "יאללה"</td><td>IT + אבטחת מידע + בעל התהליך + לפעמים משפטי</td></tr>
+      <tr><td>🧪 סביבות</td><td>בודקים על החנות עצמה</td><td>Sandbox ← QA ← ייצור. לא בונים ישר על ייצור</td></tr>
+      <tr><td>🔒 נתונים</td><td>לא מכניסים פרטים רגישים</td><td>סיווג מידע, AI ארגוני שלא מאמן על הנתונים, הסכם עיבוד נתונים</td></tr>
+      <tr><td>📈 נפחים</td><td>עשרות בחודש</td><td>אלפים ביום: מגבלות API, תורים, עלויות</td></tr>
+      <tr><td>📝 תיעוד</td><td>"זה אצלי ב-Make"</td><td>תיעוד, בעלים, יומן שינויים, ניטור והתראות</td></tr>
+    </table></div>
+    <div class="callout tip"><b>איך נכנסים לארגון גדול כמיישמים</b>מתחילים ממחלקה אחת ו-Quick win אחד שלא נוגע במערכות הליבה (דוח, סיכום, טיוטות). אחרי שיש מדד והצלחה, IT פותח את הדלת ל-CRM ול-ERP.</div>
+  </div>
+  <aside class="notes"><ul><li>זה מה שמבדיל "יודע Make" ממיישם אוטומציה בארגון: לדעת לדבר עם IT ואבטחת מידע.</li><li>נרחיב על אבטחה, לוגים ותחזוקה במפגש הבא.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="5" data-title="מדיניות AI">
+  <div class="s-kicker">הטמעה בארגון · 4</div>
+  <h2>מדיניות AI: 6 החלטות לפני שמתרחבים</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>#</th><th>החלטה</th><th>דוגמה</th></tr>
+      <tr><td>1</td><td>אילו כלים מותרים</td><td>Claude/ChatGPT בחשבון ארגוני, Make של החברה. לא חשבונות אישיים</td></tr>
+      <tr><td>2</td><td>מה אסור להכניס ל-AI</td><td>תעודות זהות, כרטיסי אשראי, מידע רפואי, סיסמאות</td></tr>
+      <tr><td>3</td><td>מתי חייב אדם באמצע</td><td>כל דבר שיוצא ללקוח, כסף, החלטה על עובד</td></tr>
+      <tr><td>4</td><td>מי מאשר אוטומציה חדשה</td><td>הבעלים של התהליך + מי שאחראי על המערכות</td></tr>
+      <tr><td>5</td><td>תיעוד</td><td>רשימה: שם התרחיש, מה עושה, בעלים, חיבורים, עלות בחודש</td></tr>
+      <tr><td>6</td><td>מה קורה כשמשהו נשבר</td><td>התראה לבעלים, דרך לחזור לעבודה ידנית</td></tr>
+    </table></div>
+    <div class="callout warn"><b>למה זה חשוב</b>בלי מדיניות כל עובד פותח חשבון Make פרטי עם הסיסמה של החברה. כשהוא עוזב, האוטומציות נשברות ואף אחד לא יודע למה.</div>
+  </div>
+  <aside class="notes"><ul><li>זה מה שהופך "ניסויים של עובד אחד" להטמעה ארגונית.</li><li>נרחיב על תחזוקה, לוגים ואבטחה במפגש הבא.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="5" data-title="צ׳קליסט לבחירת מערכת">
+  <div class="s-kicker">לקחים</div>
+  <h2>לפני שבוחרים מערכת: 6 שאלות</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>#</th><th>שאלה</th><th>בחנות "בית ועיצוב"</th></tr>
+      <tr><td>1</td><td>יש API? יש מודול מוכן ב-Make?</td><td>✅ API פתוח, עובדים עם HTTP</td></tr>
+      <tr><td>2</td><td>מה צריך כדי להתחבר? (מנוי, אפליקציה, אימות)</td><td>✅ כלום, כתובת אחת</td></tr>
+      <tr><td>3</td><td>מה עולה, ומה בדיוק מוגבל בחינמי/בניסיון?</td><td>✅ חינם, בלי הגבלה</td></tr>
+      <tr><td>4</td><td>יש Webhook (המערכת דוחפת אירועים)?</td><td>✅ על כל הזמנה</td></tr>
+      <tr><td>5</td><td>יש סביבת בדיקות?</td><td>✅ כפתור "איפוס החנות"</td></tr>
+      <tr><td>6</td><td>מי בעל החשבון והנתונים?</td><td>⚠️ חנות משותפת לכל הכיתה</td></tr>
+    </table></div>
+    <div class="callout tip"><b>הכלל</b>עושים "בדיקת חיבור" של שעה לפני שמתחייבים: יוצרים רשומה אחת, מושכים אותה ל-Make, ושולחים חזרה. אם זה לא עובד בשעה, יש בעיה.</div>
+  </div>
+  <aside class="notes"><ul><li>זה הלקח הכי פרקטי של היום. בעסק אמיתי, בעל העסק כבר בחר מערכת, ואתם צריכים לדעת לבדוק מה אפשר איתה.</li><li>מערכות גדולות לפעמים דורשות מנוי בתשלום או אימות כדי להתחבר. שואלים את זה בשבוע הראשון, לא אחרי חודש של הקמה.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="פיילוט">
+  <div class="s-kicker">הטמעה · 1</div>
+  <h2>פיילוט ב-4 שבועות</h2>
+  <div class="s-body mid">
+    <div class="agenda">
+      <div class="ag" style="--c:var(--p1)"><div class="t">שבוע 1</div><b>מדידת בסיס</b><span>כמה זמן לוקח היום? כמה טעויות?</span></div>
+      <div class="ag" style="--c:var(--claude)"><div class="t">שבוע 2</div><b>בנייה + טיוטות</b><span>AI מכין, אדם שולח ומתקן</span></div>
+      <div class="ag" style="--c:var(--p5)"><div class="t">שבוע 3</div><b>שיפור</b><span>מתקנים פרומפט לפי הטעויות</span></div>
+      <div class="ag" style="--c:var(--p2)"><div class="t">שבוע 4</div><b>החלטה</b><span>מרחיבים / משנים / עוצרים</span></div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><b>👤 בעלים</b><div style="font-size:15px;margin-top:4px">אדם אחד שאחראי. לא "הצוות".</div></div>
+      <div class="card"><b>🎯 מדד אחד</b><div style="font-size:15px;margin-top:4px">"% טיוטות שנשלחו בלי שינוי" / "דקות לכל הזמנה"</div></div>
+      <div class="card"><b>🛑 תנאי עצירה</b><div style="font-size:15px;margin-top:4px">מה יגרום לנו להפסיק? (טעות מול לקוח, עלות)</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>פיילוט = ניסוי קטן עם מדד. לא "נפעיל ונראה".</li><li>שבוע 1 הכי חשוב ושוכחים אותו: בלי מדידה לפני, אי אפשר להוכיח שיפור.</li><li>בתרחיש התודה של בית ועיצוב: מדד = כמה טיוטות הבעלים שלח בלי לשנות. מעל 80% אחרי שבועיים ← עוברים לשליחה אוטומטית.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="5" data-title="ניהול שינוי">
+  <div class="s-kicker">הטמעה · 2</div>
+  <h2>החלק הקשה: אנשים</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table>
+      <tr><th>מה שומעים</th><th>מה באמת מפחיד</th><th>מה עושים</th></tr>
+      <tr><td>"AI יחליף אותי"</td><td>אובדן עבודה</td><td>מציגים כ"עוזר": AI מכין, אתם מחליטים. משחררים זמן לעבודה מעניינת</td></tr>
+      <tr><td>"זה לא מדויק"</td><td>אחריות על טעויות</td><td>טיוטות + אישור. מראים את הבדיקות. מתחילים במשימות פנימיות</td></tr>
+      <tr><td>"אין לי זמן ללמוד"</td><td>עומס</td><td>הדרכה של 15 דקות, דף עזר, ואלוף אחד בצוות שעוזר</td></tr>
+      <tr><td>"עבד פעם אחת ונשבר"</td><td>חוסר אמון</td><td>בעלים שמתחזק, התראה על תקלות, ערוץ לדווח</td></tr>
+    </table></div>
+    <div class="callout tip"><b>הכלל</b>משתפים את מי שעושה את העבודה היום <b>כבר בשלב המיפוי</b>. הם יודעים איפה הכאב — והם יהיו אלה שישתמשו.</div>
+  </div>
+  <aside class="notes"><ul><li>רוב פרויקטי ה-AI בארגונים לא נכשלים בגלל הטכנולוגיה — אלא בגלל שאף אחד לא משתמש.</li><li>שאלו את הכיתה: מי ניסה להכניס כלי חדש בעבודה? מה עבד ומה לא?</li></ul></aside>
+</section>
+
+<section class="slide divider" data-min="1" data-block="6" data-title="בלוק 6 · תרגול">
+  <div class="s-kicker">בלוק 6</div>
+  <h1>אתם בונים על החנות</h1>
+  <p class="sub">Webhook, תודה + המלצה, דוח יומי, ותוכנית פיילוט לעסק שלכם.</p>
+  <aside class="notes"><ul><li>בזוגות. כולם עובדים על אותה חנות — ההזמנות שלכם יופיעו בדאשבורד של המרצה בזמן אמת.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="6" data-title="התרגילים">
+  <div class="s-kicker">תרגול</div>
+  <h2>התרגילים של היום</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start">
+      <div class="card"><b>🎯 הבסיס (בכיתה)</b><div style="font-size:15px;margin-top:6px;line-height:1.9">1 · 🛒 סיור בחנות + ההזמנה ב-API<br>2 · ⚡ Webhook: הזמנה ← Make<br>3 · 💌 תודה + המלצה ← Telegram<br>4 · 📊 דוח מכירות יומי<br>5 · 🧭 תוכנית פיילוט (בלי מחשב)</div></div>
+      <div class="card"><b>➕ עוד תרגילים</b><div style="font-size:15px;margin-top:6px;line-height:1.9">6 · 📦 התראת מלאי ← הזמנה מספק<br>7 · 🚚 עדכון משלוח (PATCH)<br>8 · 👥 פילוח לקוחות + קמפיין<br>9 · 📈 קוראים דאשבורד כמו מנהל<br>⭐ מוצר חדש ← תיאור AI · 📝 ROI לבית</div></div>
+    </div>
+    <div class="callout claude"><b>🏗️ תרגול מעמיק: החנות על טייס אוטומטי</b>Router (VIP / רגיל / מלאי) ← Google Sheets ← טיפול בתקלות ← 4 בדיקות ← 3 משפטים לבעל העסק. 60–90 דקות, אפשר להמשיך בבית.</div>
+  </div>
+  <aside class="notes"><ul><li>דף התרגול: מפגש 11 ← תרגול. Make חינמי = 2 תרחישים פעילים, אז עובדים עם Run once.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="45" data-block="6" data-title="זמן תרגול">
+  <div class="s-kicker">תרגול</div>
+  <h2>בונים בעצמכם</h2>
+  <div class="s-body mid">
+    <div class="grid2">
+      <div class="card"><b>🎯 בכיתה</b><div style="font-size:16px;margin-top:6px">תרגילים 1–3 על המחשב, ואז 5 בזוגות.</div></div>
+      <div class="card" style="border-color:var(--p2)"><b>⚡ סיימתם?</b><div style="font-size:16px;margin-top:6px">תרגילים 6–9 לפי מה שמעניין, ואז התרגול המעמיק.</div></div>
+    </div>
+    <div class="timer" data-sec="2700"></div>
+    <div class="callout tip"><b>כשנתקעים</b>Webhook לא מקבל? שמרתם את הכתובת בעמוד ה-API, ובאותו דפדפן קניתם? · Run once לפני ההזמנה · בועות חיוורות = מספר מודול לא נכון · AI ממציא מוצר? הדביקו את Data של הקטלוג בפרומפט.</div>
+  </div>
+  <aside class="notes"><ul><li>מסתובבים בין הזוגות. כל כמה דקות מציגים את הדאשבורד על המסך — רואים את ההזמנות של הכיתה נכנסות.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="2" data-block="6" data-title="מה למדנו">
+  <div class="s-kicker">סיכום</div>
+  <h2>מה לקחנו מהיום</h2>
+  <div class="s-body mid">
+    <div class="goals">
+      <div><i>🗺️</i>קודם תהליך, אחר כך כלי. מציירים: טריגר ← צעדים ← החלטות ← תוצר</div>
+      <div><i>📐</i>מתחילים בערך גבוה + קל. Quick win בונה אמון</div>
+      <div><i>📊</i>דאשבורד = החלטות. ומביאים אותו לבעל העסק (דוח בטלגרם)</div>
+      <div><i>⚙️</i>API + Webhook = כל מערכת מתחברת ל-Make</div>
+      <div><i>🏢</i>אותו דפוס בכל מחלקה. מתחילים ב-Quick win, עולים שלב רק כשיש מדד</div>
+      <div><i>🧭</i>פיילוט: בעלים, מדד, 4 שבועות. ואנשים לפני טכנולוגיה</div>
+    </div>
+    <div class="callout claude"><b>במפגש הבא</b>בדיקות ותחזוקה: תרחישי בדיקה, לוגים והתראות, עלויות, פרטיות ואבטחה — כדי שהאוטומציות שבניתם ימשיכו לעבוד גם בעוד חצי שנה.</div>
+  </div>
+  <aside class="notes"><ul><li>שאלו: איזה תהליך בעבודה שלכם הייתם מתחילים איתו מחר בבוקר?</li></ul></aside>
+</section>
+
+<section class="slide hero" data-min="1" data-block="6" data-title="שאלות וסיום">
+  <div class="crumbs"><span>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI</span><span>›</span><b>מפגש 11</b></div>
+  <h1>שאלות?</h1>
+  <p class="sub">תודה! מהיום — לא רק בונים אוטומציה, אלא יודעים לבחור מה לבנות, למדוד, ולהטמיע.</p>
+  <div class="hero-meta"><span class="kind-badge">🗺️ מיפוי</span><span class="kind-badge">📊 דאשבורד</span><span class="kind-badge">⚙️ אוטומציות</span><span class="kind-badge">🧭 פיילוט</span></div>
+  <aside class="notes"><ul><li>תזכורת: תרחישים כבויים (Inactive). אחרי השיעור — לשקול "איפוס החנות" בדאשבורד.</li></ul></aside>
+</section>
+</div></div>
+<div id="ctrl" role="toolbar" aria-label="ניווט במצגת">
+  <button id="bPrev" title="הקודם (→)" aria-label="הקודם">→</button>
+  <span id="count">1 / 1</span>
+  <button id="bNext" title="הבא (← / רווח)" aria-label="הבא">←</button>
+  <button id="bNotes" title="הערות מרצה (N)" aria-label="הערות מרצה">📝</button>
+  <button id="bOv" title="סקירה (O)" aria-label="סקירה">▦</button>
+  <button id="bFs" title="מסך מלא (F)" aria-label="מסך מלא">⛶</button>
+  <button id="bTheme" title="מצב בהיר/כהה (D)" aria-label="מצב תצוגה">🌓</button>
+  <button id="bPv" title="מסך מרצה בחלון נפרד (P)" aria-label="מסך מרצה">🖥</button>
+</div>
+<aside id="notes" aria-live="polite"></aside>
+<div id="ov" aria-label="סקירת שקפים"><h3>סקירת שקפים</h3><div class="ovg" id="ovg"></div></div>
+<div id="help"></div>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('#stage'), deck=$('#deck'), notesEl=$('#notes');
+const slides=$$('#stage > .slide');
+const N=slides.length;
+const fmt=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const BLK={0:'הפסקה',1:'בלוק 1 · פתיחה',2:'בלוק 2 · AI בארגון',3:'בלוק 3 · החנות והדאשבורד',4:'בלוק 4 · 3 אוטומציות',5:'בלוק 5 · הטמעה',6:'בלוק 6 · תרגול'};
+
+/* ---------- per-slide metadata ---------- */
+let acc=0;
+slides.forEach((s,i)=>{
+  s.dataset.idx=i;
+  const m=+s.dataset.min||0; s._start=acc; acc+=m;
+  if(!s.dataset.title){const h=s.querySelector('h1,h2');s.dataset.title=h?h.textContent.trim():'שקף '+(i+1);}
+  const f=document.createElement('div');f.className='sfoot';
+  f.innerHTML=`<span>מפגש 11 · AI בארגון</span><b>${i+1} / ${N}</b>`;s.appendChild(f);
+});
+const TOTAL=acc;
+const blockTot={};slides.forEach(s=>{const b=s.dataset.block;blockTot[b]=(blockTot[b]||0)+(+s.dataset.min||0);});
+console.info('[deck] slides:',N,'total minutes:',TOTAL,'per block:',JSON.stringify(blockTot));
+
+/* ---------- scaling ---------- */
+function fit(){
+  const nh=document.body.classList.contains('notes-on')?notesEl.offsetHeight:0;
+  deck.style.bottom=nh+'px';
+  const W=deck.clientWidth,H=deck.clientHeight;
+  const s=Math.min(W/1280,H/720);
+  stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize',fit);
+
+/* ---------- navigation ---------- */
+let cur=-1;
+const help=$('#help');let helpT;
+function toast(t,ms){help.textContent=t;help.classList.add('show');clearTimeout(helpT);helpT=setTimeout(()=>help.classList.remove('show'),ms||1400);}
+function go(i){
+  i=Math.max(0,Math.min(N-1,i|0));
+  if(i===cur)return;
+  if(cur>=0)slides[cur].classList.remove('on');
+  cur=i;const s=slides[cur];s.classList.add('on');
+  $('#prog').style.width=((cur+1)/N*100)+'%';
+  $('#count').textContent=(cur+1)+' / '+N;
+  const h='#'+(cur+1);
+  if(location.hash!==h){try{history.replaceState(null,'',h)}catch(e){location.hash=h}}
+  renderNotes();
+  pvState();
+  s.dispatchEvent(new CustomEvent('enter'));
+  if(document.activeElement&&document.activeElement!==document.body&&!s.contains(document.activeElement)&&!$('#ctrl').contains(document.activeElement))document.activeElement.blur();
+}
+const next=()=>go(cur+1), prev=()=>go(cur-1);
+function fromHash(){const n=parseInt((location.hash||'').replace(/[^0-9]/g,''),10);return n>=1&&n<=N?n-1:0;}
+addEventListener('hashchange',()=>go(fromHash()));
+
+/* ---------- notes ---------- */
+function renderNotes(){
+  const s=slides[cur];const m=+s.dataset.min||0;const n=s.querySelector('.notes');
+  const nx=slides[cur+1];
+  notesEl.innerHTML=`<div class="nh"><b>${s.dataset.title}</b><span class="pill">שקף ${cur+1}/${N}</span><span class="pill">${BLK[s.dataset.block]||''}</span><span class="pill claude">⏱ ${m} דק'</span><span class="pill">מתוכנן: ${fmt(s._start)}–${fmt(s._start+m)}</span><span class="pill">סה"כ מפגש: ${TOTAL} דק'</span></div>`+
+    (n?n.innerHTML:'<p class="muted">אין הערות לשקף הזה.</p>')+
+    (nx?`<div class="nx">השקף הבא: ${nx.dataset.title} (${nx.dataset.min} דק')</div>`:'<div class="nx">זה השקף האחרון.</div>');
+}
+function toggleNotes(){document.body.classList.toggle('notes-on');$('#bNotes').classList.toggle('on',document.body.classList.contains('notes-on'));fit();}
+
+/* ---------- overview ---------- */
+const ovg=$('#ovg');let ovOn=false;
+function openOv(){
+  if(ovOn)return;ovOn=true;ovg.innerHTML='';let lastB=null;
+  slides.forEach((s,i)=>{
+    const b=s.dataset.block;
+    if(b!==lastB&&b!=='0'){const h=document.createElement('div');h.className='ov-blk';h.textContent=BLK[b];ovg.appendChild(h);}
+    if(b!=='0')lastB=b;
+    const c=document.createElement('div');c.className='ov-cell'+(i===cur?' cur':'');c.tabIndex=0;
+    const t=document.createElement('div');t.className='ov-thumb';t.appendChild(s);c.appendChild(t);
+    const l=document.createElement('small');l.innerHTML=`<b>${i+1}. ${s.dataset.title}</b><span>${s.dataset.min} דק'</span>`;c.appendChild(l);
+    c.onclick=()=>{closeOv();go(i);};
+    c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();c.onclick();}};
+    ovg.appendChild(c);
+  });
+  document.body.classList.add('ov-on');$('#bOv').classList.add('on');
+  const cc=ovg.querySelector('.ov-cell.cur');if(cc)cc.scrollIntoView({block:'center'});
+}
+function closeOv(){
+  if(!ovOn)return;ovOn=false;
+  slides.forEach(s=>stage.appendChild(s));
+  ovg.innerHTML='';document.body.classList.remove('ov-on');$('#bOv').classList.remove('on');fit();
+}
+const toggleOv=()=>ovOn?closeOv():openOv();
+
+/* ---------- theme + fullscreen ---------- */
+const root=document.documentElement;
+try{const t=localStorage.getItem('s11deck-theme');if(t)root.dataset.theme=t;}catch(e){}
+function toggleTheme(){const d=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=d?'light':'dark';try{localStorage.setItem('s11deck-theme',root.dataset.theme)}catch(e){}toast(d?'מצב בהיר':'מצב כהה');}
+function toggleFs(){try{if(document.fullscreenElement)document.exitFullscreen();else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);}catch(e){toast('מסך מלא לא זמין בדפדפן הזה');}}
+document.addEventListener('fullscreenchange',()=>{$('#bFs').classList.toggle('on',!!document.fullscreenElement);setTimeout(fit,50);});
+
+/* ---------- controls ---------- */
+$('#bPrev').onclick=prev;$('#bNext').onclick=next;$('#bNotes').onclick=toggleNotes;$('#bOv').onclick=toggleOv;$('#bFs').onclick=toggleFs;$('#bTheme').onclick=toggleTheme;$('#bPv').onclick=openPresenter;
+
+/* ---------- keyboard (RTL: left = forward) ---------- */
+addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.closest&&t.closest('input,textarea,select,[contenteditable="true"]')){if(e.key==='Escape')t.blur();return;}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(ovOn){
+    if(e.key==='Escape'||e.code==='KeyO'){e.preventDefault();closeOv();}
+    return;
+  }
+  const onBtn=t.tagName==='BUTTON'&&!$('#ctrl').contains(t);
+  switch(e.key){
+    case 'ArrowLeft':case 'PageDown':e.preventDefault();next();return;
+    case ' ':if(onBtn)return;e.preventDefault();e.shiftKey?prev():next();return;
+    case 'ArrowRight':case 'PageUp':e.preventDefault();prev();return;
+    case 'Home':e.preventDefault();go(0);return;
+    case 'End':e.preventDefault();go(N-1);return;
+  }
+  switch(e.code){
+    case 'KeyN':e.preventDefault();toggleNotes();return;
+    case 'KeyO':e.preventDefault();toggleOv();return;
+    case 'KeyF':e.preventDefault();toggleFs();return;
+    case 'KeyD':case 'KeyT':e.preventDefault();toggleTheme();return;
+    case 'KeyP':e.preventDefault();openPresenter();return;
+  }
+});
+
+/* ---------- click / tap zones + swipe ---------- */
+const INTERACTIVE='button,a,input,textarea,select,label,summary,details,.sim,.q,.reveal,.copybox,.timer,.fitl,.material,pre';
+deck.addEventListener('click',e=>{
+  if(ovOn||e.target.closest(INTERACTIVE))return;
+  if(getSelection&&String(getSelection()).length)return;
+  const x=e.clientX/innerWidth;
+  if(x<0.3)next();else if(x>0.7)prev();
+});
+let tx=null,ty=null;
+deck.addEventListener('touchstart',e=>{const p=e.changedTouches[0];tx=p.clientX;ty=p.clientY;},{passive:true});
+deck.addEventListener('touchend',e=>{if(tx===null)return;const p=e.changedTouches[0];const dx=p.clientX-tx,dy=p.clientY-ty;tx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!e.target.closest('input,textarea,.sim'))(dx>0?next:prev)();},{passive:true});
+
+/* ---------- timers ---------- */
+$$('.timer').forEach(el=>{
+  const total=+el.dataset.sec;let left=total,iv=null,started=false;
+  const isBrk=!!el.closest('.brk');
+  el.innerHTML=`<span class="tm"></span>${isBrk?'<div class="ret"></div>':''}<div class="row" style="gap:6px;justify-content:center"><button class="btn sm ghost t-go">▶ התחלה</button><button class="btn sm ghost t-rs" title="איפוס">↺</button></div>`;
+  const tm=el.querySelector('.tm'),go_=el.querySelector('.t-go'),ret=el.querySelector('.ret');
+  const draw=()=>{const a=Math.abs(left);tm.textContent=(left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');el.classList.toggle('over',left<0);go_.textContent=iv?'⏸ עצירה':(started?'▶ המשך':'▶ התחלה');};
+  const setRet=()=>{if(!ret)return;const d=new Date(Date.now()+Math.max(left,0)*1000);ret.innerHTML=`חוזרים בשעה <b>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</b>`;};
+  const start=()=>{if(iv)return;started=true;setRet();iv=setInterval(()=>{left--;draw();},1000);draw();};
+  const stop=()=>{clearInterval(iv);iv=null;draw();};
+  go_.onclick=()=>iv?stop():start();
+  el.querySelector('.t-rs').onclick=()=>{stop();left=total;started=false;if(ret)ret.textContent='';draw();};
+  if(ret)ret.textContent='';
+  draw();
+  if(el.dataset.auto){const s=el.closest('.slide');s.addEventListener('enter',()=>{if(!started)start();});}
+});
+
+/* ---------- reveal toggles ---------- */
+$$('.reveal').forEach(r=>{const b=r.querySelector('.rv-btn');if(b)b.onclick=()=>r.classList.add('shown');});
+/* ---------- presenter view (popup for a second screen) ----------
+   The deck opens a blank named window, writes its document once, and from then on
+   both sides talk only through postMessage. That keeps working on file:// URLs,
+   where every page load gets its own opaque origin, and lets a reloaded deck
+   re-adopt the existing popup from its heartbeat (e.source). */
+const PV_NAME='session11-presenter';
+const DECK_ID=Math.random().toString(36).slice(2);
+let pw=null;
+function pvMark(){const b=$('#bPv');if(b)b.classList.toggle('on',!!pw);}
+function pvPost(m){
+  if(!pw)return;
+  try{if(pw.closed){pw=null;pvMark();return;}pw.postMessage(m,'*');}catch(e){pw=null;pvMark();}
+}
+function pvClone(el){const c=el.cloneNode(true);c.classList.add('on');c.querySelectorAll('.notes').forEach(x=>x.remove());return c.outerHTML;}
+function pvState(){
+  if(!pw||cur<0)return;
+  const s=slides[cur],nx=slides[cur+1],m=+s.dataset.min||0,n=s.querySelector('.notes');
+  pvPost({s11d:'state',deck:DECK_ID,idx:cur,n:N,title:s.dataset.title,min:m,start:s._start,total:TOTAL,
+    block:BLK[s.dataset.block]||'',notes:n?n.innerHTML:'',cur:pvClone(s),next:nx?pvClone(nx):'',
+    nextTitle:nx?nx.dataset.title:'',nextMin:nx?(+nx.dataset.min||0):0,hidden:!!s.querySelector('.reveal:not(.shown)')});
+  pvMark();
+}
+const PV_CSS=`
+.pv [hidden]{display:none!important}
+#pv-root{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:14px 18px;background:var(--bg);color:var(--ink)}
+.pv-top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pv-tt{display:flex;gap:12px;align-items:center;min-width:0;flex:1 1 320px}
+#pv-title{font-family:"Secular One";font-weight:400;font-size:30px;line-height:1.2}
+#pv-count{font-size:20px;direction:ltr;flex:none}
+.pv-clocks{display:flex;gap:10px;flex-wrap:wrap}
+.pv-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 14px;text-align:center;min-width:120px}
+.pv-box small{display:block;font-size:15px;color:var(--ink-2)}
+.pv-box b{display:block;font-family:"Secular One";font-weight:400;font-size:32px;direction:ltr;line-height:1.2}
+.pv-box.warn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--surface))}
+.pv-box.warn b{color:var(--bad)}
+.pv-box.ok b{color:var(--good)}
+.pv-tbtn{display:flex;gap:4px;justify-content:center;margin-top:2px}
+.pv button{font:inherit;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:3px 12px;cursor:pointer}
+.pv button:hover{border-color:var(--accent)}
+.pv-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:16px;min-height:0}
+.pv-notes-wrap{display:flex;flex-direction:column;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 24px}
+.pv-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:17px;color:var(--ink-2);margin-bottom:8px}
+#pv-notes{flex:1;min-height:0;overflow:auto;font-size:var(--nfs,30px);line-height:1.5;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#pv-pace{direction:rtl;unicode-bidi:plaintext;font-size:26px}
+#pv-notes ul{margin:0;padding-inline-start:1.1em;display:grid;gap:.5em}
+#pv-notes b{color:var(--accent)}
+.pv-side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.pv-side small{font-size:16px;color:var(--ink-2)}
+.pv-side small b{color:var(--ink)}
+.pv-thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;border:2px solid var(--accent);background:var(--bg);flex:none}
+.pv-thumb.nx{border-color:var(--line);width:78%}
+.pv-stage{position:absolute;top:0;right:0;width:1280px;height:720px;transform-origin:top right;pointer-events:none}
+.pv-stage .slide{box-shadow:none}
+.pv-bot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pv-bot .sp{flex:1}
+.pv-bot .lbl2{font-size:16px;color:var(--ink-2)}
+#pv-prev,#pv-nextb{font-size:22px;padding:8px 22px}
+#pv-fs{font-weight:800;direction:ltr;min-width:2.2em;text-align:center}
+#pv-disc{position:fixed;inset:0;background:rgba(10,9,22,.88);display:grid;place-items:center;z-index:9;color:#fff;text-align:center;padding:20px}
+#pv-disc b{font-family:"Secular One";font-size:42px;font-weight:400}
+#pv-disc p{font-size:24px;margin:8px 0 0}
+@media (max-width:900px){.pv-main{grid-template-columns:minmax(0,1fr)}.pv-side{display:none}}
+`;
+/* Runs inside the popup (serialized with toString). Only talks to the deck via postMessage. */
+function pvMain(){
+  const $=s=>document.querySelector(s);
+  let deckId=null,lastAck=0,curIdx=-1,slideT0=Date.now(),st=null,talk={run:false,acc:0,t0:0},fs=30;
+  try{const v=+localStorage.getItem('s11pv-font');if(v>=18&&v<=60)fs=v;}catch(e){}
+  const pad=n=>String(n).padStart(2,'0');
+  const fmtS=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+pad(m):m)+':'+pad(x);};
+  const fmtM=m=>Math.floor(m/60)+':'+pad(m%60);
+  const send=m=>{try{if(window.opener&&!window.opener.closed)window.opener.postMessage(m,'*');}catch(e){}};
+  const cmd=c=>send({s11p:'cmd',cmd:c});
+  function setFont(v){fs=Math.max(18,Math.min(60,v));document.documentElement.style.setProperty('--nfs',fs+'px');$('#pv-fs').textContent=fs;try{localStorage.setItem('s11pv-font',String(fs));}catch(e){}}
+  const talkSec=()=>(talk.acc+(talk.run?Date.now()-talk.t0:0))/1000;
+  function fitThumbs(){document.querySelectorAll('.pv-thumb').forEach(t=>{const s=t.querySelector('.pv-stage');if(s)s.style.transform='scale('+(t.clientWidth/1280)+')';});}
+  function thumb(el,html){el.innerHTML=html?'<div class="pv-stage">'+html+'</div>':'';fitThumbs();}
+  function render(d){
+    if(d.idx!==curIdx){curIdx=d.idx;slideT0=Date.now();$('#pv-notes').scrollTop=0;}
+    st=d;deckId=d.deck;
+    document.title='מסך מרצה · '+(d.idx+1)+'/'+d.n;
+    $('#pv-title').textContent=d.title;
+    $('#pv-count').textContent=(d.idx+1)+' / '+d.n;
+    $('#pv-plan').textContent=d.block+' · מתוכנן '+fmtM(d.start)+'–'+fmtM(d.start+d.min)+' · סה"כ '+d.total+' דק\'';
+    $('#pv-notes').innerHTML=d.notes||'<p class="muted">אין הערות לשקף הזה.</p>';
+    $('#pv-hidden').hidden=!d.hidden;
+    thumb($('#pv-cur'),d.cur);
+    thumb($('#pv-next'),d.next);
+    $('#pv-nexttitle').textContent=d.next?d.nextTitle+' ('+d.nextMin+' דק\')':'זה השקף האחרון';
+    $('#pv-next').hidden=!d.next;
+    tick();
+  }
+  function tick(){
+    const now=new Date();
+    $('#pv-clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes());
+    const ts=talkSec();
+    $('#pv-talk').textContent=fmtS(ts);
+    $('#pv-tgo').textContent=talk.run?'⏸':'▶';
+    if(st){
+      const el=(Date.now()-slideT0)/1000,plan=st.min*60;
+      $('#pv-slide').textContent=fmtS(el);
+      $('#pv-slideplan').textContent='מתוך '+st.min+' דק\'';
+      $('#pv-slidebox').classList.toggle('warn',plan>0&&el>plan);
+      const pb=$('#pv-pacebox');
+      if(talk.run||talk.acc>0){
+        const diff=Math.round(ts/60-st.start);
+        $('#pv-pace').textContent=diff===0?'בזמן':(diff>0?'באיחור '+diff+' דק\'':'לפני הזמן '+(-diff)+' דק\'');
+        pb.classList.toggle('warn',diff>=3);pb.classList.toggle('ok',diff<=0);
+      }else{$('#pv-pace').textContent='—';pb.classList.remove('warn','ok');}
+    }
+    const disc=!window.opener||window.opener.closed||Date.now()-lastAck>3000;
+    $('#pv-disc').hidden=!disc;
+  }
+  addEventListener('message',e=>{
+    if(!window.opener||e.source!==window.opener)return;
+    const d=e.data;if(!d||!d.s11d)return;
+    if(d.s11d==='bye'){lastAck=0;tick();return;}
+    lastAck=Date.now();
+    if(d.s11d==='state')render(d);else tick();
+  });
+  addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key;
+    if(k==='ArrowLeft'||k==='PageDown'||k===' '){e.preventDefault();if(e.shiftKey&&k===' ')cmd('prev');else cmd('next');}
+    else if(k==='ArrowRight'||k==='PageUp'){e.preventDefault();cmd('prev');}
+    else if(k==='Home'){e.preventDefault();cmd('home');}
+    else if(k==='End'){e.preventDefault();cmd('end');}
+    else if(k==='+'||k==='='){e.preventDefault();setFont(fs+2);}
+    else if(k==='-'||k==='_'){e.preventDefault();setFont(fs-2);}
+  });
+  $('#pv-prev').onclick=()=>cmd('prev');
+  $('#pv-nextb').onclick=()=>cmd('next');
+  $('#pv-fup').onclick=()=>setFont(fs+2);
+  $('#pv-fdn').onclick=()=>setFont(fs-2);
+  $('#pv-tgo').onclick=()=>{if(talk.run){talk.acc+=Date.now()-talk.t0;talk.run=false;}else{talk.t0=Date.now();talk.run=true;}tick();};
+  $('#pv-trs').onclick=()=>{talk={run:false,acc:0,t0:0};tick();};
+  addEventListener('resize',fitThumbs);
+  setFont(fs);
+  window.__pvTest={talkSec:()=>talkSec(),fs:()=>fs,idx:()=>curIdx,connected:()=>!$('#pv-disc').hidden?false:true};
+  const hello=()=>send({s11p:'hello',idx:curIdx,deck:deckId});
+  hello();
+  setInterval(()=>{hello();tick();},1000);
+  tick();
+}
+function pvDoc(){
+  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+  const fl=document.querySelector('link[href*="fonts.googleapis.com/css2"]');
+  return '<!DOCTYPE html><html lang="he" dir="rtl" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>מסך מרצה · מפגש 11</title>'+
+  (fl?'<link rel="stylesheet" href="'+fl.href+'">':'')+'<style>'+css+'</style><style>'+PV_CSS+'</style></head><body class="pv">'+
+  '<div id="pv-root"><header class="pv-top"><div class="pv-tt"><span id="pv-count" class="pill"></span><b id="pv-title">מתחבר…</b></div>'+
+  '<div class="pv-clocks"><div class="pv-box"><small>השעה</small><b id="pv-clock"></b></div>'+
+  '<div class="pv-box" id="pv-slidebox"><small>בשקף הזה</small><b id="pv-slide">0:00</b><small id="pv-slideplan"></small></div>'+
+  '<div class="pv-box"><small>זמן ההרצאה</small><b id="pv-talk">0:00</b><div class="pv-tbtn"><button id="pv-tgo" title="התחלה/עצירה">▶</button><button id="pv-trs" title="איפוס">↺</button></div></div>'+
+  '<div class="pv-box" id="pv-pacebox"><small>מול התכנון</small><b id="pv-pace">—</b></div></div></header>'+
+  '<main class="pv-main"><section class="pv-notes-wrap"><div class="pv-meta"><span id="pv-plan"></span><span id="pv-hidden" class="lock" hidden>🔒 פתרון מוסתר בשקף</span></div><div id="pv-notes"></div></section>'+
+  '<aside class="pv-side"><small>עכשיו על המסך</small><div class="pv-thumb" id="pv-cur"></div><small>השקף הבא: <b id="pv-nexttitle"></b></small><div class="pv-thumb nx" id="pv-next"></div></aside></main>'+
+  '<footer class="pv-bot"><button id="pv-prev">→ הקודם</button><button id="pv-nextb">הבא ←</button><span class="sp"></span><span class="lbl2">גודל הטקסט</span><button id="pv-fdn" title="הקטנה (-)">A−</button><span id="pv-fs"></span><button id="pv-fup" title="הגדלה (+)">A+</button></footer>'+
+  '<div id="pv-disc" hidden><div><b>המצגת מנותקת</b><p>לחצו P בחלון המצגת כדי להתחבר מחדש.</p></div></div></div>'+
+  '<script>('+pvMain.toString()+')();<\/script></body></html>';
+}
+function openPresenter(){
+  if(pw&&!pw.closed){try{pw.focus();}catch(e){}pvState();return;}
+  let w=null;
+  try{w=window.open('',PV_NAME,'width=1280,height=800');}catch(e){}
+  if(!w){toast('הדפדפן חסם את החלון. אפשרו חלונות קופצים לקובץ הזה ולחצו P שוב',5000);return;}
+  let fresh=false;
+  try{fresh=!w.document.getElementById('pv-root');}catch(e){fresh=false;}
+  if(fresh){w.document.open();w.document.write(pvDoc());w.document.close();}
+  pw=w;pvState();
+  try{w.focus();}catch(e){}
+}
+addEventListener('message',e=>{
+  const d=e.data;if(!d||!d.s11p||!e.source)return;
+  if(e.source!==pw){pw=e.source;pvMark();}
+  if(d.s11p==='hello'){if(d.deck!==DECK_ID||d.idx!==cur)pvState();else pvPost({s11d:'ack'});}
+  else if(d.s11p==='cmd'){
+    if(d.cmd==='next')next();else if(d.cmd==='prev')prev();else if(d.cmd==='home')go(0);else if(d.cmd==='end')go(N-1);
+    pvState();
+  }
+});
+addEventListener('pagehide',()=>pvPost({s11d:'bye'}));
+/* ---------- boot ---------- */
+go(fromHash());
+fit();
+addEventListener('load',fit);
+})();
+</script>
+</body>
+</html>
