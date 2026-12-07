@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { call, ils, dt, shipping, ICON, useStore } from './main.jsx';
+import { call, ils, dt, shipping, ICON, Pic, BASE, useStore } from './main.jsx';
 
 const stockText = p => p.stock === null ? 'לפי הזמנה' : p.stock > 0 ? `במלאי: ${p.stock}` : 'אזל מהמלאי';
 
@@ -11,18 +11,25 @@ export function Shop() {
   if (!products) return <p className="sub">טוען מוצרים…</p>;
   const cats = [...new Set(products.map(p => p.category))];
   return <>
-    <div className="hero"><h1>רהיטים שעושים בית.</h1><p>ספות, שולחנות, מטבחים ותאורה. משלוח לכל הארץ, חינם בהזמנה מעל 5,000 ₪.</p></div>
-    <div className="chips">
+    <section className="hero" style={{ backgroundImage: `url(${BASE}/img/hero.jpg)` }}>
+      <div>
+        <h1>בית ועיצוב<br />רהיטים שהופכים חלל לבית.</h1>
+        <p>ספות, שולחנות, מטבחים ותאורה. משלוח לכל הארץ, חינם בהזמנה מעל 5,000 ₪.</p>
+        <a className="btn" href="#products">לכל הרהיטים</a>
+      </div>
+    </section>
+    <h2 className="sec" id="products">הרהיטים שלנו</h2>
+    <div className="chips center">
       <button className={cat ? 'ghost' : ''} onClick={() => setCat('')}>הכול</button>
       {cats.map(c => <button key={c} className={cat === c ? '' : 'ghost'} onClick={() => setCat(c)}>{ICON[c] || '📦'} {c}</button>)}
     </div>
     <div className="products">
       {products.filter(p => !cat || p.category === cat).map(p => <div className="prod" key={p.id}>
-        <Link to={`/p/${p.id}`} className="tile">{ICON[p.category] || '📦'}</Link>
+        <Link to={`/p/${p.id}`} className="ph"><Pic p={p} />{!p.in_stock && <span className="sold">אזל מהמלאי</span>}</Link>
         <Link to={`/p/${p.id}`}><b>{p.title}</b></Link>
         <span className="p">{ils(p.price)}</span>
         <div className={'s' + (p.in_stock ? '' : ' out')}>{stockText(p)}</div>
-        <button disabled={!p.in_stock} onClick={() => add(p)}>{p.in_stock ? 'הוספה לעגלה' : 'אזל'}</button>
+        <button className="ghost" disabled={!p.in_stock} onClick={() => add(p)}>{p.in_stock ? 'הוספה' : 'אזל מהמלאי'}</button>
       </div>)}
     </div>
   </>;
@@ -35,7 +42,7 @@ export function ProductPage() {
   if (p === null) return <p className="sub">טוען…</p>;
   if (!p) return <p className="sub">המוצר לא נמצא. <Link to="/">לחנות</Link></p>;
   return <div className="card pp">
-    <div className="tile big">{ICON[p.category] || '📦'}</div>
+    <Pic p={p} className="tile big" />
     <div>
       <p className="sub"><Link to="/">חנות</Link> / {p.category} · מק״ט {p.id}</p>
       <h1>{p.title}</h1>
@@ -72,7 +79,7 @@ export function Cart() {
     <div className="card">
       <h2>העגלה</h2>
       <table><tbody>{cart.map(x => <tr key={x.id}>
-        <td>{ICON[x.category] || '📦'} {x.title}</td>
+        <td><Pic p={x} className="tile mini" /> {x.title}</td>
         <td className="n"><input type="number" min="0" value={x.qty} onChange={e => setQty(x.id, +e.target.value)} style={{ width: 70 }} /></td>
         <td className="n">{ils(x.price * x.qty)}</td>
       </tr>)}</tbody></table>

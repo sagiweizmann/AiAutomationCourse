@@ -25,6 +25,10 @@ export const ils = n => '₪' + Number(n || 0).toLocaleString('he-IL');
 export const dt = s => new Date(s).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
 export const shipping = (subtotal, city) => /אילת|eilat/i.test(city || '') ? 350 : subtotal > 5000 ? 0 : 149;
 export const ICON = { 'סלון': '🛋️', 'פינת אוכל': '🍽️', 'משרד': '💼', 'חדר שינה': '🛏️', 'תאורה': '💡', 'מטבחים': '🍳' };
+// Photos exist for the 12 seed products; products added later fall back to the category emoji.
+export const Pic = ({ p, className = 'tile' }) => /^P-(0[1-9]|1[0-2])$/.test(p.id)
+  ? <img className={className + ' img'} src={`${BASE}/img/${p.id}.jpg`} alt={p.title} loading="lazy" />
+  : <div className={className}>{ICON[p.category] || '📦'}</div>;
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -49,9 +53,10 @@ function Layout({ children }) {
   const count = cart.reduce((s, x) => s + x.qty, 0);
   return <>
     <div className="demo">🎓 חנות הדגמה לתרגול בקורס אוטומציה עם AI · העסק פיקטיבי · התשלום מדומה · אל תזינו פרטים אמיתיים</div>
+    <div className="announce">בית ועיצוב — ריהוט לחללים שנעים לחיות בהם</div>
     <div className="wrap">
       <header>
-        <Link to="/" className="logo">בית <span>ו</span>עיצוב</Link>
+        <Link to="/" className="logo">בית ועיצוב</Link>
         <nav>
           <NavLink to="/" end>חנות</NavLink>
           <NavLink to="/cart">עגלה{count > 0 && <b className="badge">{count}</b>}</NavLink>
