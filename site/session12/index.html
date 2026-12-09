@@ -38,9 +38,10 @@
 <section class="blk" id="toc">
   <div class="kicker">תוכן העניינים</div>
   <h2>מה יש בדף</h2>
-  <div class="callout claude" style="border-color:var(--claude)"><b>מה צריך מראש</b>חשבון Make · Claude · <a href="spec.html">דף מסמך האפיון</a> (נשמר בדפדפן שלכם) · רשימה של משימות שחוזרות אצלכם כל שבוע.</div>
+  <div class="callout claude" style="border-color:var(--claude)"><b>מה צריך מראש</b>חשבון Make · Claude (מומלץ: Project אחד לפרויקט הגמר, ראו תרגיל 4) · <a href="spec.html">דף מסמך האפיון</a> (או Artifact ב-Claude) · רשימה של משימות שחוזרות אצלכם כל שבוע.</div>
   <ul class="toc">
     <li><a href="#req"><span class="n">📋</span><span class="t">דרישות הפרויקט והציון</span><span class="pill">לקרוא קודם</span></a></li>
+    <li><a href="#example"><span class="n">💤</span><span class="t">דוגמה מלאה: רעיון ומימוש (החזרת לקוחות רדומים)</span><span class="pill">דוגמה</span></a></li>
     <li><a href="#ex1"><span class="n">1</span><span class="t">🧠 3 רעיונות לפרויקט</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex2"><span class="n">2</span><span class="t">📐 טבלת ניקוד: בוחרים אחד</span><span class="pill cls">בכיתה</span></a></li>
     <li><a href="#ex3"><span class="n">3</span><span class="t">✂️ MVP: מה בפנים ומה בחוץ</span><span class="pill cls">בכיתה</span></a></li>
@@ -68,6 +69,56 @@
     <tr><td><b>מפגש 14</b></td><td>לוגיקה, Error handler, 5 בדיקות, חזרה גנרלית על ההצגה</td></tr>
     <tr><td><b>מפגש 15</b></td><td>הצגה: 7 דקות + דמו חי + שאלות</td></tr>
   </table></div>
+</section>
+<section class="blk" id="example">
+  <div class="kicker">דוגמה מלאה</div>
+  <h2>💤 רעיון ומימוש: החזרת לקוחות רדומים</h2>
+  <p>פרויקט לדוגמה על חנות הדמו, מהרעיון ועד התרחיש. אפשר לבנות אותו בעצמכם כחימום, או להשתמש בו כתבנית לפרויקט שלכם.</p>
+  <div class="tbl"><table>
+    <tr><th>שלב</th><th>בפרויקט לדוגמה</th></tr>
+    <tr><td>💡 הרעיון</td><td>לקוחות שקנו פעם ונעלמו. אף אחד לא פונה אליהם</td></tr>
+    <tr><td>➡️ חץ אחד</td><td>כל יום ראשון ← לקוחות שלא קנו 14 יום ← AI כותב הודעה אישית ← טיוטה בטלגרם</td></tr>
+    <tr><td>📐 ניקוד</td><td>כאב 4 · AI מוסיף 4 · קל לחבר 5 · יש נתונים 5 = 18</td></tr>
+    <tr><td>📏 מדד</td><td>% מהלקוחות שקיבלו הודעה וקנו שוב תוך 30 יום</td></tr>
+  </table></div>
+  <h4>המימוש ב-Make</h4>
+  <div class="tbl"><table><tr><th>#</th><th>מודול</th><th>הגדרה</th></tr><tr><td>1</td><td>HTTP · Make a request</td><td>GET <code>/api/customers</code> · Parse response: Yes · תזמון: כל יום ראשון 09:00</td></tr><tr><td>2</td><td>Iterator</td><td>Array: <code>1. Data › customers</code> ← לקוח אחד בכל פעם</td></tr><tr><td>Filter</td><td>"לא קנה 14 יום"</td><td><code>2. orders_count</code> ≥ 1 <b>וגם</b> <code>2. last_order_at</code> לפני <code>addDays(now; -14)</code></td></tr><tr><td>3</td><td>HTTP · Make a request</td><td>GET <code>/api/customers/[2. email]</code> · Parse: No ← כל ההזמנות שלו</td></tr><tr><td>4</td><td>HTTP · Make a request</td><td>GET <code>/api/products</code> · Parse: No ← הקטלוג</td></tr><tr><td>5</td><td>OpenAI · Simple text prompt</td><td>הודעה אישית: מזכירה מה קנה + מוצר משלים שבמלאי</td></tr><tr><td>6</td><td>Telegram · Send a text message</td><td>טיוטה לבעל העסק: שם, הזמנות, סכום, תאריך אחרון + הטיוטה</td></tr></table></div>
+  <figure style="margin:10px auto 14px;max-width:520px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s12/wb-canvas.jpg" alt="התרחיש ב-Make: 6 מודולים" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">התרחיש ב-Make: 6 מודולים</figcaption></figure>
+  <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s12/wb-filter.jpg" alt="הפילטר "לא קנה 14 יום"" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">הפילטר "לא קנה 14 יום"</figcaption></figure>
+  <h4>הפרומפט (מודול 5)</h4>
+  <pre style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">אתה מנהל קשרי הלקוחות של חנות הרהיטים &quot;בית ועיצוב&quot;.
+הלקוח {{2.name}} מ{{2.city}} קנה אצלנו {{2.orders_count}} פעמים, בסך {{2.total_spent}} ₪, אבל לא קנה בשבועיים האחרונים.
+כתוב הודעה קצרה וחמה ללקוח (עד 4 שורות, עברית, בשם הפרטי):
+1. מזכירה מוצר אחד שקנה (מההזמנות למטה)
+2. מציעה מוצר אחד משלים מהקטלוג, שבמלאי (in_stock=true) ושהוא עוד לא קנה, עם המחיר
+3. לא לוחצת, בלי &quot;התגעגענו&quot;
+אל תמציא הנחות, מבצעים או מועדי אספקה.
+
+ההזמנות של הלקוח (JSON):
+{{3.data}}
+
+קטלוג (JSON):
+{{4.data}}</pre>
+  <h4>הטקסט בטלגרם (מודול 6)</h4>
+  <pre style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">💤 לקוח רדום: {{2.name}} · {{2.orders_count}} הזמנות · {{2.total_spent}} ₪
+קנייה אחרונה: {{formatDate(2.last_order_at; &quot;DD/MM/YYYY&quot;)}} · {{2.email}}
+
+טיוטה:
+{{5.result}}</pre>
+  <h4>מה יצא בריצה האמיתית (9/12)</h4>
+  <figure style="margin:10px auto 14px;max-width:520px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s12/wb-run.jpg" alt="יומן הריצה: 23 לקוחות נכנסו, 2 עברו את הפילטר, 10.61 קרדיטים" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">יומן הריצה: 23 לקוחות נכנסו, 2 עברו את הפילטר, 10.61 קרדיטים</figcaption></figure>
+  <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s12/wb-telegram.png" alt="מה הגיע לטלגרם" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">מה הגיע לטלגרם</figcaption></figure>
+  <div class="tbl"><table>
+    <tr><th>לקוח</th><th>הטיוטה של ה-AI</th></tr>
+    <tr><td>דנה לוי · 4 הזמנות · 12,697 ₪</td><td style="white-space:pre-line">היי דנה, מקווה שאת נהנית מהמיטה הזוגית שרכשת אצלנו 😊
+שידת לילה מעץ אלון יכולה להשתלב נהדר לצד המיטה, והיא זמינה במלאי ב־590 ₪.
+אם זה מתאים לך, נשמח לעזור בפרטים.</td></tr>
+    <tr><td>חאלד מנסור · 2 הזמנות · 13,050 ₪</td><td style="white-space:pre-line">חאלד, שמחנו שבחרת במדף הספרים שלנו לביתך.
+אולי תתאים לו מנורת לילה לסלון, שנמצאת במלאי, במחיר 20 ₪ — בלי לחץ, אם זה מעניין אותך.</td></tr>
+  </table></div>
+  <div class="callout warn"><b>מה הבדיקה תפסה</b>"מנורת לילה ב-20 ₪" היא מוצר בדיקה שמישהו בכיתה הוסיף לחנות. ה-AI צדק לפי הנתונים, אבל הנתונים שגויים. תיקון: Filter על הקטלוג (מחיר מעל 100 ₪), ובעל העסק מאשר לפני שליחה. בדיוק בשביל זה יש בדיקות ואדם באמצע.</div>
+  <div class="callout tip"><b>איך מגדירים את הפילטר</b>בין מודול 2 ל-3 ← קליק על הקו ← <b>Set up a filter</b>. תנאי 1: <code>orders_count</code> · Numeric: Greater than or equal to · <code>1</code>. <b>And</b> תנאי 2: <code>last_order_at</code> · Datetime: Earlier than · <code>addDays(now; -14)</code>.</div>
+  <div class="callout warn"><b>קרדיטים</b>Run once אחד ≈ 10 קרדיטים (בריצה שלנו: 23 לקוחות, 2 עברו את הפילטר, 10.6 קרדיטים). בונים, מריצים פעם אחת, ומשאירים כבוי.</div>
 </section>
 <div class="blockhead">רעיון ו-MVP</div>
 <section class="blk" style="padding-top:6px">
@@ -148,6 +199,49 @@
     <li>בכל סעיף: מספרים במקום מילים ("300 בחודש, 4 דקות" ולא "הרבה")</li>
     <li>סעיפים 9–18: שורה אחת בכל אחד. משלימים בבית</li>
     <li><b>📋 העתקה כטקסט</b> ← שומרים גיבוי (פתק, מייל לעצמכם). השמירה באתר היא רק בדפדפן הזה</li>
+  </ol>
+  <h4>דרך אחרת: Project ב-Claude + מסמך כ-Artifact</h4>
+  <div class="callout claude"><b>לא חובה להשתמש בדף האפיון</b>לא חובה להשתמש בדף הזה. אפשר להכין את המסמך גם <b>ב-Claude</b>: פותחים <b>Project</b> לפרויקט הגמר, וכל השיחות (רעיונות, אפיון, פרומפטים, בדיקות) מסודרות תחתיו. את מסמך האפיון Claude יוצר כ-<b>Artifact</b>: מסמך שנפתח ליד השיחה, מתעדכן בכל הודעה, ובסוף מורידים אותו או משתפים קישור. כל פורמט מתקבל, העיקר ש-18 הסעיפים שם.</div>
+  <ol class="steps">
+    <li>ב-Claude: <b>Projects ← New project</b> ← שם: <code>פרויקט גמר · [שם הפרויקט]</code></li>
+    <li>ב-<b>Instructions</b> של ה-Project מדביקים (עם הפרטים שלכם):</li>
+  </ol>
+  <pre style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">זה הפרויקט שלי לגמר בקורס אוטומציה עסקית עם AI.
+הפרויקט: [חץ אחד: טריגר ← מה ה-AI עושה ← תוצר]
+הכלים: Make, OpenAI/Claude בתוך Make, [Gmail / Sheets / monday / Telegram ...]
+תעזור לי לאפיין, לכתוב פרומפטים ולבדוק, אבל אל תמציא מספרים או עובדות על העסק. כשחסר מידע, תשאל.
+כתוב בעברית, קצר וברור.</pre>
+  <ol class="steps" start="3">
+    <li>ב-<b>Files</b> של ה-Project: דוגמת JSON מתרגיל 5, צילומי מסך, ודרישות הפרויקט מראש הדף</li>
+    <li>שיחה חדשה <b>בתוך ה-Project</b> ← מדביקים:</li>
+  </ol>
+  <pre style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">צור לי Artifact: מסמך אפיון לפרויקט הגמר, בעברית, מימין לשמאל, עם 18 הסעיפים האלה:
+1. שם הפרויקט ומשפט אחד
+2. הבעיה
+3. משתמשים ובעלי עניין
+4. התהליך היום (As-Is)
+5. התהליך עם המערכת (To-Be)
+6. טריגר
+7. מערכות וחיבורים
+8. הנתונים (חוזה JSON)
+9. תפקיד ה-AI + טיוטת פרומפט
+10. אדם באמצע
+11. לוגיקה ומקרים מיוחדים
+12. טיפול בשגיאות
+13. מדד הצלחה ומדידת בסיס
+14. תוכנית בדיקות (5)
+15. עלויות
+16. פרטיות ואבטחה
+17. מה לא בפרויקט (Out of scope)
+18. לוח זמנים עד ההצגה
+
+פרטים על הפרויקט: [2–3 משפטים: למי זה, כמה פעמים זה קורה, כמה זמן זה לוקח היום]
+
+מלא מה שאפשר מהתיאור ומהוראות הפרויקט. בכל מקום שחסר מידע כתוב [להשלים: השאלה], ואל תמציא מספרים.</pre>
+  <ol class="steps" start="5">
+    <li>Claude פותח מסמך בצד. בכל <code>[להשלים: …]</code> עונים בשיחה, למשל: <i>"סעיף 2: זה קורה 40 פעמים בשבוע, 6 דקות כל פעם. סעיף 7: הטופס ב-Google Forms, הלידים ב-monday"</i></li>
+    <li>Claude מעדכן את אותו מסמך. בסוף: מורידים או משתפים קישור ← זה מה שנשלח לאישור</li>
+    <li>גם תרגילים 1, 7 ו-9 (רעיונות, פרומפט, ביקורת): כל אחד בשיחה משלו, באותו Project</li>
   </ol>
   <h4>איך יודעים שעשיתם טוב</h4>
   <ul class="check"><li>8 הסעיפים הראשונים מלאים, עם מספרים</li><li>ב-To-Be אפשר לזהות כל מודול</li><li>שמרתי גיבוי של הטקסט</li></ul>
@@ -249,9 +343,16 @@
   <ol class="steps">
     <li>משלימים את כל 18 הסעיפים במסמך האפיון</li>
     <li>מדידת בסיס: עושים את התהליך ידנית 5 פעמים עם שעון. רושמים בסעיף "מדד"</li>
-    <li>אוספים 10 דוגמאות נתונים (אמיתיות, או ריאליסטיות עם שמות מומצאים)</li>
+    <li>אוספים 10 דוגמאות נתונים (אמיתיות, או ריאליסטיות עם שמות מומצאים). אין? Claude מייצר:</li>
+  </ol>
+  <pre style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">צור 30 [לידים / פניות / הזמנות] מומצאים וריאליסטיים ל[סוג העסק], בעברית.
+פורמט: CSV עם העמודות [שם, email, טלפון, עיר, הודעה, תאריך].
+אימיילים רק @example.com, טלפונים 050-0000000.
+כלול 6 מקרי קצה: שדה ריק, הודעה ארוכה מאוד, הודעה באנגלית, אימוג׳י, כפילות, ערך גבולי.</pre>
+  <ol class="steps" start="4">
+    <li>מכניסים את הנתונים למערכת: ייבוא CSV ל-Sheets או monday, או בחנות הדמו תרחיש עם Iterator ששולח <code>POST /api/orders</code> לכל שורה</li>
     <li>מחברים ב-Make את כל החיבורים שצריך (Connections)</li>
-    <li><b>🖨️ הדפסה / PDF</b> ← שולחים לאישור עד יומיים לפני מפגש 13</li>
+    <li><b>🖨️ הדפסה / PDF</b> (או קישור ל-Artifact מה-Project ב-Claude) ← שולחים לאישור עד יומיים לפני מפגש 13</li>
   </ol>
   <h4>איך יודעים שעשיתם טוב</h4>
   <ul class="check"><li>18 סעיפים מלאים</li><li>יש מספר בסיס אמיתי</li><li>כל החיבורים ב-Make ירוקים</li><li>שלחתי את המסמך</li></ul>

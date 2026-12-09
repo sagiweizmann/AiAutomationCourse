@@ -186,7 +186,8 @@ api.get('/customers', (req, res) => {
   const like = `%${req.query.q || ''}%`;
   const customers = all(`SELECT ${CUST_COLS},
     (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id AND status != 'cancelled') AS orders_count,
-    (SELECT COALESCE(SUM(total),0) FROM orders o WHERE o.customer_id = c.id AND status != 'cancelled') AS total_spent
+    (SELECT COALESCE(SUM(total),0) FROM orders o WHERE o.customer_id = c.id AND status != 'cancelled') AS total_spent,
+    (SELECT MAX(created_at) FROM orders o WHERE o.customer_id = c.id AND status != 'cancelled') AS last_order_at
     FROM customers c WHERE name LIKE ? OR email LIKE ? OR city LIKE ? ORDER BY id`, like, like, like);
   res.json({ count: customers.length, customers });
 });
@@ -225,7 +226,7 @@ const apiIndex = o => ({
     'GET /api/products/{id}': 'one product',
     'POST /api/products': '{title, price, category?, stock?, description?}',
     'PATCH /api/products/{id}': '{description?, ai_description?, price?, stock?, title?, category?}',
-    'GET /api/customers': 'all customers with orders_count, total_spent (?q=)',
+    'GET /api/customers': 'all customers with orders_count, total_spent, last_order_at (?q=)',
     'GET /api/customers/{id|email}': 'one customer with their orders',
     'GET /api/orders': 'latest orders (?status=paid|shipped|delivered|cancelled, ?email=, ?since=ISO, ?after_id=, ?limit=)',
     'GET /api/orders/{id}': 'one order',

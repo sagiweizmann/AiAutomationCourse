@@ -8,8 +8,14 @@ OUT = os.path.join(ROOT, 'session12')
 os.makedirs(OUT, exist_ok=True)
 SHOP = 'https://weizmann.ai/beit-vitzuv'
 
-def src(img):  # session 12 reuses the session 11 Make screenshots
-    return f'../assets/s11/{img if "." in img else img + ".jpg"}'
+def src(img):  # wb-* = session 12's own worked example, everything else reuses session 11's Make screenshots
+    return f'../assets/{"s12" if img.startswith("wb-") else "s11"}/{img if "." in img else img + ".jpg"}'
+TG_SHOT = os.path.exists(os.path.join(ROOT, 'assets', 's12', 'wb-telegram.png'))  # the 2 drafts as they arrived in Telegram
+
+def pfig(img, cap, w=520):
+    return (f'<figure style="margin:10px auto 14px;max-width:{w}px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16">'
+            f'<img src="{src(img)}" alt="{cap}" style="display:block;width:100%;height:auto" loading="lazy">'
+            f'<figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">{cap}</figcaption></figure>')
 
 # ------------------------------------------------------------------ deck helpers (same as session 11)
 def fig(img, cap, mh=430):
@@ -30,6 +36,10 @@ def slide(block, title, kicker, h2, body, note, mins=2, cls='slide'):
   <aside class="notes"><ul><li>{note}</li></ul></aside>
 </section>'''
 
+def two(block, title, kicker, h2, a, ca, b, cb, note, mins=2, callout='', mh=380):
+    return slide(block, title, kicker, h2,
+        f'    <div class="grid2" style="align-items:start">{fig(a, ca, mh)}{fig(b, cb, mh)}</div>{callout}', note, mins)
+
 def divider(block, title, h1, sub, note):
     return f'''
 <section class="slide divider" data-min="1" data-block="{block}" data-title="{title}">
@@ -48,6 +58,10 @@ def brk(n, h, sub, note):
   <div class="timer" data-sec="600" data-auto></div>
   <aside class="notes"><ul><li>{note}</li></ul></aside>
 </section>'''
+
+def msg(title, text):
+    return (f'<div class="card" style="margin-top:8px"><b>{title}</b>'
+            f'<div style="font-size:15px;margin-top:6px;white-space:pre-line;color:var(--ink-2)">{text}</div></div>')
 
 def tip(t, body, kind='tip'):
     return f'\n    <div class="callout {kind}"><b>{t}</b>{body}</div>'
@@ -147,6 +161,54 @@ SPEC = [
      'מפגש 13: שלד + Happy path עובד.\nמפגש 14: Router, Error handler, 5 בדיקות.\nמפגש 15: הצגה + דמו חי.'),
 ]
 
+DATA_PROMPT = '''צור 30 [לידים / פניות / הזמנות] מומצאים וריאליסטיים ל[סוג העסק], בעברית.
+פורמט: CSV עם העמודות [שם, email, טלפון, עיר, הודעה, תאריך].
+אימיילים רק @example.com, טלפונים 050-0000000.
+כלול 6 מקרי קצה: שדה ריק, הודעה ארוכה מאוד, הודעה באנגלית, אימוג׳י, כפילות, ערך גבולי.'''
+
+# Worked example: a NEW scenario on the demo shop (built in Make as scenario 9074099, inactive)
+WB_MODULES = [
+    ('1', 'HTTP · Make a request', 'GET <code>/api/customers</code> · Parse response: Yes · תזמון: כל יום ראשון 09:00'),
+    ('2', 'Iterator', 'Array: <code>1. Data › customers</code> ← לקוח אחד בכל פעם'),
+    ('Filter', '"לא קנה 14 יום"', '<code>2. orders_count</code> ≥ 1 <b>וגם</b> <code>2. last_order_at</code> לפני <code>addDays(now; -14)</code>'),
+    ('3', 'HTTP · Make a request', 'GET <code>/api/customers/[2. email]</code> · Parse: No ← כל ההזמנות שלו'),
+    ('4', 'HTTP · Make a request', 'GET <code>/api/products</code> · Parse: No ← הקטלוג'),
+    ('5', 'OpenAI · Simple text prompt', 'הודעה אישית: מזכירה מה קנה + מוצר משלים שבמלאי'),
+    ('6', 'Telegram · Send a text message', 'טיוטה לבעל העסק: שם, הזמנות, סכום, תאריך אחרון + הטיוטה'),
+]
+# real run 2026-12-09 (execution f509f51a…): 23 customers -> 2 passed the filter, 10 operations, 10.61 credits, 4.9 s
+WB_OUT1 = 'היי דנה, מקווה שאת נהנית מהמיטה הזוגית שרכשת אצלנו 😊\nשידת לילה מעץ אלון יכולה להשתלב נהדר לצד המיטה, והיא זמינה במלאי ב־590 ₪.\nאם זה מתאים לך, נשמח לעזור בפרטים.'
+WB_OUT2 = 'חאלד, שמחנו שבחרת במדף הספרים שלנו לביתך.\nאולי תתאים לו מנורת לילה לסלון, שנמצאת במלאי, במחיר 20 ₪ — בלי לחץ, אם זה מעניין אותך.'
+WB_TG = '💤 לקוח רדום: {{2.name}} · {{2.orders_count}} הזמנות · {{2.total_spent}} ₪\nקנייה אחרונה: {{formatDate(2.last_order_at; "DD/MM/YYYY")}} · {{2.email}}\n\nטיוטה:\n{{5.result}}'
+WB_ROWS = ''.join(f'<tr><td>{a_}</td><td>{b_}</td><td>{c_}</td></tr>' for a_, b_, c_ in WB_MODULES)
+WB_PROMPT = """אתה מנהל קשרי הלקוחות של חנות הרהיטים "בית ועיצוב".
+הלקוח {{2.name}} מ{{2.city}} קנה אצלנו {{2.orders_count}} פעמים, בסך {{2.total_spent}} ₪, אבל לא קנה בשבועיים האחרונים.
+כתוב הודעה קצרה וחמה ללקוח (עד 4 שורות, עברית, בשם הפרטי):
+1. מזכירה מוצר אחד שקנה (מההזמנות למטה)
+2. מציעה מוצר אחד משלים מהקטלוג, שבמלאי (in_stock=true) ושהוא עוד לא קנה, עם המחיר
+3. לא לוחצת, בלי "התגעגענו"
+אל תמציא הנחות, מבצעים או מועדי אספקה.
+
+ההזמנות של הלקוח (JSON):
+{{3.data}}
+
+קטלוג (JSON):
+{{4.data}}"""
+
+# The spec does not have to live in spec.html: a Claude Project + Artifact works just as well.
+PROJECT_INSTR = '''זה הפרויקט שלי לגמר בקורס אוטומציה עסקית עם AI.
+הפרויקט: [חץ אחד: טריגר ← מה ה-AI עושה ← תוצר]
+הכלים: Make, OpenAI/Claude בתוך Make, [Gmail / Sheets / monday / Telegram ...]
+תעזור לי לאפיין, לכתוב פרומפטים ולבדוק, אבל אל תמציא מספרים או עובדות על העסק. כשחסר מידע, תשאל.
+כתוב בעברית, קצר וברור.'''
+ARTIFACT_PROMPT = ('צור לי Artifact: מסמך אפיון לפרויקט הגמר, בעברית, מימין לשמאל, עם 18 הסעיפים האלה:\n'
+    + '\n'.join(f'{i}. {t}' for i, (_, t, _, _) in enumerate(SPEC, 1))
+    + '\n\nפרטים על הפרויקט: [2–3 משפטים: למי זה, כמה פעמים זה קורה, כמה זמן זה לוקח היום]\n\n'
+    + 'מלא מה שאפשר מהתיאור ומהוראות הפרויקט. בכל מקום שחסר מידע כתוב [להשלים: השאלה], ואל תמציא מספרים.')
+ARTIFACT_NOTE = ('לא חובה להשתמש בדף הזה. אפשר להכין את המסמך גם <b>ב-Claude</b>: פותחים <b>Project</b> לפרויקט הגמר, '
+    'וכל השיחות (רעיונות, אפיון, פרומפטים, בדיקות) מסודרות תחתיו. את מסמך האפיון Claude יוצר כ-<b>Artifact</b>: '
+    'מסמך שנפתח ליד השיחה, מתעדכן בכל הודעה, ובסוף מורידים אותו או משתפים קישור. כל פורמט מתקבל, העיקר ש-18 הסעיפים שם.')
+
 B = []
 # ================================================================== BLOCK 1 · פתיחה
 B.append('''
@@ -222,6 +284,21 @@ B.append(slide(2, '5 מבחנים', 'רעיון · 2', 'חמישה מבחנים 
 B.append(slide(2, 'בנק רעיונות', 'רעיון · 3', '12 רעיונות שכבר עבדו', '    <div class="grid4">' + ''.join(
     f'<div class="card"><b>{i} {t}</b><div style="font-size:13px;margin-top:4px">{d}</div></div>' for i, t, d in IDEAS) + '</div>',
     'לא להעתיק כמו שזה. לקחו רעיון ושימו אותו בעסק שלכם: "ליד מטופס" אצל מאמן כושר שונה מאצל משרד עורכי דין.', 5))
+B.append(slide(2, 'על מה בונים', 'רעיון · 3ב', 'אין עסק משלכם? שלוש מערכות לבנות עליהן', f'''    <div class="grid3" style="align-items:start">
+      <div class="card" style="border-color:var(--p5)"><b>🗂 monday</b><div style="font-size:14px;margin-top:6px;line-height:1.7">מכירים ממפגשים 5–6. חשבון חינמי, מודול מלא ב-Make<br><b>רעיונות:</b><br>ליד ← ציון + טיוטת מייל ← עדכון בלוח<br>פריט "תקוע" 3 ימים ← תזכורת לאחראי<br>סיכום שבועי של הלוח ← מנהל<br>עובד חדש ← 10 משימות קליטה</div></div>
+      <div class="card" style="border-color:var(--claude)"><b>🛒 חנות הדמו "בית ועיצוב"</b><div style="font-size:14px;margin-top:6px;line-height:1.7">API פתוח, Webhook, בלי הרשמה (מפגש 11)<br><b>תרחישים חדשים:</b><br>לקוח בלי קנייה 30 יום ← הצעה אישית<br>הזמנה בוטלה ← AI שואל למה<br>דוח רווחיות שבועי לפי קטגוריה<br>סוכן שירות עם כלי "סטטוס הזמנה"</div></div>
+      <div class="card" style="border-color:var(--p2)"><b>🛍️ Shopify</b><div style="font-size:14px;margin-top:6px;line-height:1.7">רק אם יש לכם חנות אמיתית (או חנות פיתוח מאומתת)<br><b>רעיונות:</b><br>הזמנה ← תודה + מוצר משלים<br>ביקורת ← סיכום + טיוטת תגובה<br>מלאי נמוך ← הזמנה מספק<br>מוצר חדש ← תיאור SEO לאישור</div></div>
+    </div>''' + tip('Shopify: לבדוק קודם', 'חנות ניסיון חוסמת הזמנות בדיקה והתקנת אפליקציות, ולכן ויתרנו עליה במפגש 11. בודקים חיבור ל-Make <b>היום</b>, לפני שבוחרים.', 'warn'),
+    notes('שלוש האפשרויות מקבלות ציון מלא. מה שחשוב: תהליך אמיתי ותרחיש חדש, לא העתקה של תרגיל מהכיתה.',
+          'חנות הדמו: אפשר להשתמש בכל ה-API (GET/POST/PATCH), ובבודק הבקשות. החנות משותפת, אז מסננים לפי האימייל שלכם.',
+          'Shopify: מי שיש לו חנות אמיתית בעבודה, מעולה. חנות ניסיון חדשה כנראה תיתקע, כמו שקרה לנו.'), 4))
+B.append(slide(2, 'נתוני דמה', 'רעיון · 3ג', 'אין נתונים אמיתיים? מייצרים נתוני דמה', f'''    <div class="grid2" style="align-items:start">
+      <div class="card"><b>🤖 Claude מייצר</b><pre style="white-space:pre-wrap;font-size:13px;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.5" dir="rtl">{_h.escape(DATA_PROMPT)}</pre></div>
+      <div class="card"><b>📥 ואז מכניסים למערכת</b><div style="font-size:14px;margin-top:6px;line-height:1.8"><b>Sheets / monday:</b> מייבאים את ה-CSV (monday: Import ← Excel)<br><b>חנות הדמו:</b> תרחיש Make שעובר על הרשימה (Iterator) ושולח <code>POST /api/orders</code> לכל שורה<br><b>Webhook שלכם:</b> בודק הבקשות של החנות, JSON אחרי JSON<br><b>Gmail:</b> שולחים לעצמכם 10 מיילים מהטבלה</div></div>
+    </div>''' + tip('כללי נתוני דמה', 'אימיילים רק <code>@example.com</code> · טלפונים <code>050-0000000</code> · שמות מומצאים · 20% מקרי קצה (שדה ריק, טקסט ארוך, אנגלית) · שומרים את הקובץ: אותם נתונים לבדיקות ולדמו.'),
+    notes('נתוני דמה טובים = הדמו נראה אמיתי. "test test" = הדמו נראה מזויף גם כשהמערכת מצוינת.',
+          'מקרי הקצה בנתונים הם הבדיקות 3–4 מתוכנית הבדיקות. מייצרים אותם עכשיו, לא ביום ההצגה.',
+          'בחנות הדמו: הזמנה דרך POST מורידה מלאי אמיתי בחנות המשותפת. 10–20 הזמנות זה מספיק.'), 4))
 B.append(slide(2, 'טוב מול גדול מדי', 'רעיון · 4', 'אותו רעיון, שני גדלים', '''    <div class="grid2">
       <div class="card" style="border-color:var(--p1)"><b>🔴 גדול מדי</b><div style="font-size:15px;margin-top:6px;line-height:1.8">"מערכת CRM מלאה עם AI שמטפלת בכל הלקוחות"<br>"בוט שעונה על כל שאלה בוואטסאפ"<br>"אוטומציה לכל המחלקה"</div></div>
       <div class="card" style="border-color:var(--p2)"><b>🟢 בגודל נכון</b><div style="font-size:15px;margin-top:6px;line-height:1.8">"ליד חדש מהטופס ← ציון 1–5 + טיוטת מייל ← monday"<br>"שאלה בטלגרם ← תשובה מ-20 שאלות נפוצות, או העברה לנציג"<br>"מייל עם חשבונית ← שורה בגיליון ההוצאות"</div></div>
@@ -311,8 +388,19 @@ B.append(slide(3, 'מדד ובסיס', 'אפיון · 8', 'מדד הצלחה: מ
 B.append(slide(3, 'הכלי באתר', 'אפיון · 9', 'ממלאים את המסמך באתר', '''    <div class="grid2">
       <div class="card"><b>📄 מפגש 12 ← מסמך אפיון</b><div style="font-size:15px;margin-top:6px;line-height:1.9">18 שדות, עם הסבר בכל שדה<br>נשמר אוטומטית בדפדפן<br>"📋 העתקה כטקסט" ← להדביק ב-Claude או במייל<br>"🖨️ הדפסה / PDF" ← להגשה</div></div>
       <div class="card"><b>🛋️ "מלא דוגמה"</b><div style="font-size:15px;margin-top:6px;line-height:1.9">ממלא את כל המסמך בפרויקט של "בית ועיצוב"<br>לראות איך נראה סעיף טוב<br>אחר כך "ניקוי" ומתחילים את שלכם</div></div>
-    </div>''' + tip('שימו לב', 'השמירה היא בדפדפן בלבד. במחשב אחר המסמך ריק. מעתיקים לגיבוי בסוף כל עבודה.', 'warn'),
+    </div>''' + tip('לא חובה', 'אפשר גם ב-Project של Claude, עם המסמך כ-Artifact. דוגמה בשקף הבא.', 'claude')
+    + tip('שימו לב', 'השמירה באתר היא בדפדפן בלבד. במחשב אחר המסמך ריק. מעתיקים לגיבוי בסוף כל עבודה.', 'warn'),
     'מראים על המסך: פותחים את הדף, "מלא דוגמה", גוללים, "העתקה כטקסט", ואז "ניקוי".', 3))
+B.append(slide(3, 'אפיון ב-Claude', 'אפיון · 9ב', 'או: האפיון בתוך Claude, בפרויקט מסודר', '''    <div class="grid3">
+      <div class="card"><b>1 · 📁 Project</b><div style="font-size:15px;margin-top:6px;line-height:1.8">Projects ← New project ← "פרויקט גמר · [שם]"<br>ב-Instructions: החץ, הכלים, "אל תמציא מספרים"<br>ב-Files: דוגמת JSON, צילומי מסך, דרישות הפרויקט</div></div>
+      <div class="card"><b>2 · 📄 Artifact</b><div style="font-size:15px;margin-top:6px;line-height:1.8">שיחה חדשה בתוך ה-Project ← הפרומפט מדף התרגול<br>Claude פותח מסמך בצד עם 18 הסעיפים<br>איפה שחסר: <b>[להשלים: …]</b></div></div>
+      <div class="card"><b>3 · 🔁 מעדכנים</b><div style="font-size:15px;margin-top:6px;line-height:1.8">"סעיף 2: 40 פעמים בשבוע, 6 דקות"<br>Claude מעדכן את אותו מסמך (גרסה חדשה)<br>בסוף: הורדה / קישור ← לאישור</div></div>
+    </div>
+    <div class="callout tip"><b>למה Project?</b>כל השיחות של הפרויקט במקום אחד: רעיונות (תרגיל 1), אפיון (4), פרומפט ה-AI (7), ביקורת (9). ו-Claude זוכר את ההוראות בכל שיחה חדשה, בלי להסביר מחדש.</div>'''
+    + tip('הכלל', 'אתם כותבים את התוכן, Claude מסדר. "[להשלים]" במקום מספר מומצא: מספר ש-Claude המציא נופל בשאלה הראשונה של הוועדה.', 'warn'),
+    notes('מדגימים חי: Project חדש "פרויקט גמר · טייס הזמנות", מדביקים את ההוראות, ואז את פרומפט ה-Artifact עם בית ועיצוב.',
+          'מזכירים: Projects הכרנו במפגש 9 (Claude Desktop).',
+          'שתי הדרכים שוות: דף האתר (מובנה, בלי חשבון) או Project + Artifact (מסודר, אפשר לשתף קישור). מה שנוח להם.'), 4))
 B.append(slide(3, 'Claude כבודק', 'אפיון · 10', 'Claude כבודק קשוח', f'''    <div class="grid2" style="align-items:start">
       <div class="card"><b>📋 הפרומפט</b><pre style="white-space:pre-wrap;font-size:15px;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">{_h.escape(REVIEW_PROMPT)}</pre></div>
       <div class="card"><b>למה "אל תכתוב מחדש"?</b><div style="font-size:15px;margin-top:6px;line-height:1.8">המסמך צריך להיות שלכם: אתם מציגים אותו ועונים על שאלות.<br>Claude טוב במציאת חורים, מקרי קצה והנחות סמויות.<br>מתקנים בעצמכם, ושולחים שוב.</div></div>
@@ -369,6 +457,38 @@ B.append(slide(4, 'טעויות נפוצות', 'בנייה · 7', 'חמש טעו
     ('📄 אפיון אחרי הבנייה', 'כותבים מסמך שמתאר מה שיצא. פתרון: היום'),
 ), 'כל אחת מאלה קרתה. במיוחד "בלי נתונים אמיתיים": הדמו נראה מזויף גם כשהמערכת מצוינת.', 4))
 
+B.append(slide(4, 'דוגמה מלאה · רעיון', 'דוגמה מלאה · 1', 'דוגמה מלאה: החזרת לקוחות רדומים', table(['שלב', 'בפרויקט לדוגמה'], [
+    ['💡 <b>הרעיון</b>', 'לקוחות שקנו פעם ונעלמו. אף אחד לא שם לב, ואף אחד לא פונה אליהם'],
+    ['➡️ <b>חץ אחד</b>', 'כל יום ראשון ← לקוחות שלא קנו 14 יום ← AI כותב הודעה אישית ← טיוטה בטלגרם'],
+    ['📐 <b>ניקוד</b>', 'כאב 4 · AI מוסיף 4 · קל לחבר 5 (API פתוח) · יש נתונים 5 = <b>18</b>'],
+    ['✂️ <b>MVP</b>', '✅ טיוטה לבעל העסק · ➕ שליחה במייל, גיליון מעקב · 🚫 קופוני הנחה, SMS'],
+    ['🧑‍⚖️ <b>אדם באמצע</b>', 'בעל העסק קורא את הטיוטה ושולח בעצמו'],
+    ['📏 <b>מדד</b>', '% מהלקוחות שקיבלו הודעה וקנו שוב תוך 30 יום. בסיס: 0 (היום לא פונים בכלל)'],
+    ['🧪 <b>בדיקות</b>', 'לקוח רדום ← טיוטה · לקוח פעיל ← כלום · לקוח בלי הזמנות ← כלום · הכול במלאי אזל ← בלי הצעה · API לא זמין ← התראה'],
+]), notes('זה רעיון חדש, לא תרגיל מהכיתה: מראה שאפשר לבנות פרויקט שלם על חנות הדמו.',
+          'שאלה לכיתה: למה 14 יום ולא 30? כי בנתוני הדמו כולם קנו בחודש האחרון. בעסק אמיתי של רהיטים זה היה 6 חודשים. מספר כזה כותבים במסמך, עם הסבר.',
+          'כדי לבנות את זה הוספנו לחנות שדה חדש: last_order_at ב-/api/customers. גם זה חלק מאפיון: מגלים מה חסר בנתונים.'), 4))
+B.append(slide(4, 'דוגמה מלאה · מימוש', 'דוגמה מלאה · 2', 'המימוש: שישה מודולים ופילטר', table(['#', 'מודול', 'הגדרה'], WB_MODULES)
+    + tip('נבנה באמת', 'התרחיש קיים ב-Make: "בית ועיצוב · החזרת לקוחות רדומים". הפרומפט המלא בדף התרגול. בריצה עברו את הפילטר 2 לקוחות מתוך 23.', 'claude'),
+    notes('שימו לב לסדר הבנייה: 1–2 קודם (רואים 23 לקוחות), ואז הפילטר (נשארים 2), ורק אז ה-AI. ככה בונים כל פרויקט.',
+          'הפילטר בא לפני מודול 3, ולכן קריאות ה-API ל-AI רצות רק על 2 לקוחות ולא על 23. זה חוסך קרדיטים.',
+          'עלות: ~4 קרדיטים ללקוח רדום + 2 לריצה. פעם בשבוע = בערך 40 בחודש.'), 4))
+B.append(two(4, 'דוגמה מלאה · ב-Make', 'דוגמה מלאה · 2ב', 'ב-Make: התרחיש והפילטר', 'wb-canvas', '6 מודולים, כל אחד עם שם ברור', 'wb-filter', 'הפילטר "לא קנה 14 יום": שני תנאים עם and',
+    notes('שימו לב לשמות: "כל הלקוחות (API)", "לקוח אחד בכל פעם", "טיוטה לבעל העסק". המעריך מבין את התרחיש בלי לפתוח מודול.',
+          'בפילטר: Numeric operators למספר הזמנות, Datetime operators לתאריך. addDays(now; -14) = לפני שבועיים.'), 3))
+B.append(two(4, 'דוגמה מלאה · ריצה', 'דוגמה מלאה · 2ג', 'הריצה: 23 לקוחות נכנסו, 2 עברו', 'wb-run', 'ביומן הריצה: 10 פעולות, 10.61 קרדיטים. ⊘ = לקוח שלא עבר את הפילטר', 'wb-ai-output', 'הבועה של ה-AI: 2 פעולות, הטיוטה של דנה',
+    notes('ביומן רואים את הפילטר עובד: "The bundle did not pass through the filter" על כל לקוח פעיל.',
+          'בועה עם המספר 2 על מודול = רץ פעמיים (2 לקוחות). לחיצה על הבועה מראה בדיוק מה נכנס ומה יצא. זה כלי הדיבוג הכי חשוב בפרויקט.'), 3))
+B.append(slide(4, 'דוגמה מלאה · תוצאה', 'דוגמה מלאה · 3', 'מה הגיע לטלגרם', ('    <div class="grid2" style="align-items:center">' + fig('wb-telegram.png', 'שתי הטיוטות, כמו שהגיעו לבעל העסק', 400) + '<div>'
+    + tip('🔍 מה הבדיקה תפסה', '"מנורת לילה לסלון ב-20 ₪": ה-AI צדק לפי הנתונים, אבל <b>הנתונים</b> שגויים. מישהו בכיתה הוסיף מוצר בדיקה לחנות. תיקון: Filter על הקטלוג (מחיר מעל 100 ₪), ובעל העסק מאשר לפני שליחה.', 'warn')
+    + tip('📊 הריצה', '23 לקוחות ← 2 עברו · 10 פעולות · 10.6 קרדיטים · 5 שניות') + '</div></div>') if TG_SHOT else ('    <div class="grid2" style="align-items:start">'
+    + msg('💤 דנה לוי · 4 הזמנות · 12,697 ₪ · קנתה לאחרונה 17/11', WB_OUT1)
+    + msg('💤 חאלד מנסור · 2 הזמנות · 13,050 ₪ · קנה לאחרונה 13/11', WB_OUT2) + '</div>'
+    + tip('🔍 מה הבדיקה תפסה', '"מנורת לילה לסלון ב-20 ₪": ה-AI צדק לפי הנתונים, אבל <b>הנתונים</b> שגויים. מישהו בכיתה הוסיף מוצר בדיקה לחנות. תיקון: Filter על הקטלוג (רק מחיר מעל 100 ₪), ובעל העסק מאשר לפני שליחה.', 'warn')
+    + tip('📊 הריצה', '23 לקוחות ← 2 עברו את הפילטר · 10 פעולות · 10.6 קרדיטים · 5 שניות')),
+    notes('זו התוצאה האמיתית מ-9/12. ההודעה של דנה מצוינת: מזכירה את המיטה, ומציעה שידת לילה שמתאימה לה.',
+          'ההודעה של חאלד היא הסיבה שיש אדם באמצע ותוכנית בדיקות. בדיקה 6 שהיינו מוסיפים: "מוצר עם מחיר חשוד בקטלוג".',
+          'שאלה לכיתה: איפה עוד ה-AI יכול לטעות כשהנתונים שגויים? (מלאי שלא עודכן, שם לקוח באנגלית, הזמנה מבוטלת).'), 4))
 B.append(brk(2, 'יש לכם אפיון ותוכנית 📄', 'כשחוזרים: עבודה אישית על הפרויקט, עם ליווי.', 'בהפסקה: לוודא שלכל אחד יש חשבון Make פעיל ומקום בקרדיטים.'))
 
 # ================================================================== BLOCK 5 · עבודה על הפרויקט
@@ -465,9 +585,10 @@ P += f'''
 <section class="blk" id="toc">
   <div class="kicker">תוכן העניינים</div>
   <h2>מה יש בדף</h2>
-  <div class="callout claude" style="border-color:var(--claude)"><b>מה צריך מראש</b>חשבון Make · Claude · <a href="spec.html">דף מסמך האפיון</a> (נשמר בדפדפן שלכם) · רשימה של משימות שחוזרות אצלכם כל שבוע.</div>
+  <div class="callout claude" style="border-color:var(--claude)"><b>מה צריך מראש</b>חשבון Make · Claude (מומלץ: Project אחד לפרויקט הגמר, ראו תרגיל 4) · <a href="spec.html">דף מסמך האפיון</a> (או Artifact ב-Claude) · רשימה של משימות שחוזרות אצלכם כל שבוע.</div>
   <ul class="toc">
     <li><a href="#req"><span class="n">📋</span><span class="t">דרישות הפרויקט והציון</span><span class="pill">לקרוא קודם</span></a></li>
+    <li><a href="#example"><span class="n">💤</span><span class="t">דוגמה מלאה: רעיון ומימוש (החזרת לקוחות רדומים)</span><span class="pill">דוגמה</span></a></li>
     <li><a href="#ex1"><span class="n">1</span><span class="t">🧠 3 רעיונות לפרויקט</span>{CLS}</a></li>
     <li><a href="#ex2"><span class="n">2</span><span class="t">📐 טבלת ניקוד: בוחרים אחד</span>{CLS}</a></li>
     <li><a href="#ex3"><span class="n">3</span><span class="t">✂️ MVP: מה בפנים ומה בחוץ</span>{CLS}</a></li>
@@ -495,6 +616,37 @@ P += f'''
     <tr><td><b>מפגש 14</b></td><td>לוגיקה, Error handler, 5 בדיקות, חזרה גנרלית על ההצגה</td></tr>
     <tr><td><b>מפגש 15</b></td><td>הצגה: 7 דקות + דמו חי + שאלות</td></tr>
   </table></div>
+</section>
+<section class="blk" id="example">
+  <div class="kicker">דוגמה מלאה</div>
+  <h2>💤 רעיון ומימוש: החזרת לקוחות רדומים</h2>
+  <p>פרויקט לדוגמה על חנות הדמו, מהרעיון ועד התרחיש. אפשר לבנות אותו בעצמכם כחימום, או להשתמש בו כתבנית לפרויקט שלכם.</p>
+  <div class="tbl"><table>
+    <tr><th>שלב</th><th>בפרויקט לדוגמה</th></tr>
+    <tr><td>💡 הרעיון</td><td>לקוחות שקנו פעם ונעלמו. אף אחד לא פונה אליהם</td></tr>
+    <tr><td>➡️ חץ אחד</td><td>כל יום ראשון ← לקוחות שלא קנו 14 יום ← AI כותב הודעה אישית ← טיוטה בטלגרם</td></tr>
+    <tr><td>📐 ניקוד</td><td>כאב 4 · AI מוסיף 4 · קל לחבר 5 · יש נתונים 5 = 18</td></tr>
+    <tr><td>📏 מדד</td><td>% מהלקוחות שקיבלו הודעה וקנו שוב תוך 30 יום</td></tr>
+  </table></div>
+  <h4>המימוש ב-Make</h4>
+  <div class="tbl"><table><tr><th>#</th><th>מודול</th><th>הגדרה</th></tr>{WB_ROWS}</table></div>
+  {pfig('wb-canvas', 'התרחיש ב-Make: 6 מודולים')}
+  {pfig('wb-filter', 'הפילטר "לא קנה 14 יום"', 460)}
+  <h4>הפרומפט (מודול 5)</h4>
+  {code(WB_PROMPT)}
+  <h4>הטקסט בטלגרם (מודול 6)</h4>
+  {code(WB_TG)}
+  <h4>מה יצא בריצה האמיתית (9/12)</h4>
+  {pfig('wb-run', 'יומן הריצה: 23 לקוחות נכנסו, 2 עברו את הפילטר, 10.61 קרדיטים')}
+  {pfig('wb-telegram.png', 'מה הגיע לטלגרם', 460) if TG_SHOT else ''}
+  <div class="tbl"><table>
+    <tr><th>לקוח</th><th>הטיוטה של ה-AI</th></tr>
+    <tr><td>דנה לוי · 4 הזמנות · 12,697 ₪</td><td style="white-space:pre-line">{WB_OUT1}</td></tr>
+    <tr><td>חאלד מנסור · 2 הזמנות · 13,050 ₪</td><td style="white-space:pre-line">{WB_OUT2}</td></tr>
+  </table></div>
+  <div class="callout warn"><b>מה הבדיקה תפסה</b>"מנורת לילה ב-20 ₪" היא מוצר בדיקה שמישהו בכיתה הוסיף לחנות. ה-AI צדק לפי הנתונים, אבל הנתונים שגויים. תיקון: Filter על הקטלוג (מחיר מעל 100 ₪), ובעל העסק מאשר לפני שליחה. בדיוק בשביל זה יש בדיקות ואדם באמצע.</div>
+  <div class="callout tip"><b>איך מגדירים את הפילטר</b>בין מודול 2 ל-3 ← קליק על הקו ← <b>Set up a filter</b>. תנאי 1: <code>orders_count</code> · Numeric: Greater than or equal to · <code>1</code>. <b>And</b> תנאי 2: <code>last_order_at</code> · Datetime: Earlier than · <code>addDays(now; -14)</code>.</div>
+  <div class="callout warn"><b>קרדיטים</b>Run once אחד ≈ 10 קרדיטים (בריצה שלנו: 23 לקוחות, 2 עברו את הפילטר, 10.6 קרדיטים). בונים, מריצים פעם אחת, ומשאירים כבוי.</div>
 </section>
 <div class="blockhead">רעיון ו-MVP</div>
 <section class="blk" style="padding-top:6px">
@@ -553,6 +705,23 @@ P += ex('ex4', '4', '📄 מסמך אפיון: טיוטה ראשונה', meta('3
     <li>בכל סעיף: מספרים במקום מילים ("300 בחודש, 4 דקות" ולא "הרבה")</li>
     <li>סעיפים 9–18: שורה אחת בכל אחד. משלימים בבית</li>
     <li><b>📋 העתקה כטקסט</b> ← שומרים גיבוי (פתק, מייל לעצמכם). השמירה באתר היא רק בדפדפן הזה</li>
+  </ol>
+  <h4>דרך אחרת: Project ב-Claude + מסמך כ-Artifact</h4>
+  <div class="callout claude"><b>לא חובה להשתמש בדף האפיון</b>''' + ARTIFACT_NOTE + '''</div>
+  <ol class="steps">
+    <li>ב-Claude: <b>Projects ← New project</b> ← שם: <code>פרויקט גמר · [שם הפרויקט]</code></li>
+    <li>ב-<b>Instructions</b> של ה-Project מדביקים (עם הפרטים שלכם):</li>
+  </ol>
+  ''' + code(PROJECT_INSTR) + '''
+  <ol class="steps" start="3">
+    <li>ב-<b>Files</b> של ה-Project: דוגמת JSON מתרגיל 5, צילומי מסך, ודרישות הפרויקט מראש הדף</li>
+    <li>שיחה חדשה <b>בתוך ה-Project</b> ← מדביקים:</li>
+  </ol>
+  ''' + code(ARTIFACT_PROMPT) + '''
+  <ol class="steps" start="5">
+    <li>Claude פותח מסמך בצד. בכל <code>[להשלים: …]</code> עונים בשיחה, למשל: <i>"סעיף 2: זה קורה 40 פעמים בשבוע, 6 דקות כל פעם. סעיף 7: הטופס ב-Google Forms, הלידים ב-monday"</i></li>
+    <li>Claude מעדכן את אותו מסמך. בסוף: מורידים או משתפים קישור ← זה מה שנשלח לאישור</li>
+    <li>גם תרגילים 1, 7 ו-9 (רעיונות, פרומפט, ביקורת): כל אחד בשיחה משלו, באותו Project</li>
   </ol>''',
   ['8 הסעיפים הראשונים מלאים, עם מספרים', 'ב-To-Be אפשר לזהות כל מודול', 'שמרתי גיבוי של הטקסט'])
 P += ex('ex5', '5', '🗺️ ארכיטקטורה + חוזה נתונים', meta('15 דקות', 'בינוני', CLS),
@@ -622,9 +791,13 @@ P += ex('exh', '📝', 'לבית: אפיון מלא + שליחה לאישור', 
   '''  <ol class="steps">
     <li>משלימים את כל 18 הסעיפים במסמך האפיון</li>
     <li>מדידת בסיס: עושים את התהליך ידנית 5 פעמים עם שעון. רושמים בסעיף "מדד"</li>
-    <li>אוספים 10 דוגמאות נתונים (אמיתיות, או ריאליסטיות עם שמות מומצאים)</li>
+    <li>אוספים 10 דוגמאות נתונים (אמיתיות, או ריאליסטיות עם שמות מומצאים). אין? Claude מייצר:</li>
+  </ol>
+  ''' + code(DATA_PROMPT) + '''
+  <ol class="steps" start="4">
+    <li>מכניסים את הנתונים למערכת: ייבוא CSV ל-Sheets או monday, או בחנות הדמו תרחיש עם Iterator ששולח <code>POST /api/orders</code> לכל שורה</li>
     <li>מחברים ב-Make את כל החיבורים שצריך (Connections)</li>
-    <li><b>🖨️ הדפסה / PDF</b> ← שולחים לאישור עד יומיים לפני מפגש 13</li>
+    <li><b>🖨️ הדפסה / PDF</b> (או קישור ל-Artifact מה-Project ב-Claude) ← שולחים לאישור עד יומיים לפני מפגש 13</li>
   </ol>''',
   ['18 סעיפים מלאים', 'יש מספר בסיס אמיתי', 'כל החיבורים ב-Make ירוקים', 'שלחתי את המסמך'])
 P += '''
@@ -670,6 +843,7 @@ SP += '''
   <button id="clear">🗑️ ניקוי</button>
   <span class="muted" id="state">נשמר בדפדפן</span>
 </div>
+<div class="callout claude"><b>לא חובה להשתמש בדף הזה</b>__ARTNOTE__ איך עושים, עם הפרומפטים: <a href="index.html#ex4">תרגיל 4 בדף התרגול</a>.</div>
 <div class="callout warn"><b>נשמר רק בדפדפן הזה</b>במחשב אחר, או אחרי ניקוי היסטוריה, המסמך ריק. בסוף כל עבודה: 📋 העתקה כטקסט ← שומרים עותק אצלכם.</div>
 <section class="blk" id="form"></section>
 <div id="printout"></div>
@@ -704,7 +878,7 @@ document.getElementById('clear').onclick = () => {
 };
 </script>
 ''' + page_foot('מסמך אפיון')
-SP = SP.replace('__SPEC__', json.dumps(SPEC, ensure_ascii=False))
+SP = SP.replace('__SPEC__', json.dumps(SPEC, ensure_ascii=False)).replace('__ARTNOTE__', ARTIFACT_NOTE.replace('לא חובה להשתמש בדף הזה. ', ''))
 open(os.path.join(OUT, 'spec.html'), 'w', encoding='utf-8').write(SP)
 print('spec', len(SPEC), 'sections')
 
@@ -825,6 +999,8 @@ M = f'''<body>
     <div><b>חוזה נתונים</b><span>אילו שדות נכנסים ויוצאים, עם דוגמה אמיתית אחת</span></div>
     <div><b>Out of scope</b><span>מה בכוונה לא בונים עכשיו</span></div>
     <div><b>מדידת בסיס</b><span>כמה זמן או טעויות היום, לפני המערכת. בלי זה אין "תוצאות"</span></div>
+    <div><b>Claude Project</b><span>תיקייה ב-Claude לפרויקט הגמר: הוראות וקבצים קבועים, וכל השיחות תחתיה</span></div>
+    <div><b>Artifact</b><span>מסמך ש-Claude יוצר ליד השיחה ומעדכן בכל הודעה. אפשר להוריד או לשתף קישור</span></div>
     <div><b>טבלת ניקוד</b><span>כאב, AI מוסיף, קל לחבר, יש נתונים. 1–5 כל אחד</span></div>
     <div><b>ביקורת עמיתים</b><span>מישהו שלא מכיר את הפרויקט מנסה להבין אותו ומוצא חורים</span></div>
   </div>

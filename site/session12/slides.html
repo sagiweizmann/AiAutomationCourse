@@ -887,6 +887,36 @@ body.ov-on #ov{display:block}
   <aside class="notes"><ul><li>לא להעתיק כמו שזה. לקחו רעיון ושימו אותו בעסק שלכם: "ליד מטופס" אצל מאמן כושר שונה מאצל משרד עורכי דין.</li></ul></aside>
 </section>
 
+<section class="slide" data-min="4" data-block="2" data-title="על מה בונים">
+  <div class="s-kicker">רעיון · 3ב</div>
+  <h2>אין עסק משלכם? שלוש מערכות לבנות עליהן</h2>
+  <div class="s-body mid">
+    <div class="grid3" style="align-items:start">
+      <div class="card" style="border-color:var(--p5)"><b>🗂 monday</b><div style="font-size:14px;margin-top:6px;line-height:1.7">מכירים ממפגשים 5–6. חשבון חינמי, מודול מלא ב-Make<br><b>רעיונות:</b><br>ליד ← ציון + טיוטת מייל ← עדכון בלוח<br>פריט "תקוע" 3 ימים ← תזכורת לאחראי<br>סיכום שבועי של הלוח ← מנהל<br>עובד חדש ← 10 משימות קליטה</div></div>
+      <div class="card" style="border-color:var(--claude)"><b>🛒 חנות הדמו "בית ועיצוב"</b><div style="font-size:14px;margin-top:6px;line-height:1.7">API פתוח, Webhook, בלי הרשמה (מפגש 11)<br><b>תרחישים חדשים:</b><br>לקוח בלי קנייה 30 יום ← הצעה אישית<br>הזמנה בוטלה ← AI שואל למה<br>דוח רווחיות שבועי לפי קטגוריה<br>סוכן שירות עם כלי "סטטוס הזמנה"</div></div>
+      <div class="card" style="border-color:var(--p2)"><b>🛍️ Shopify</b><div style="font-size:14px;margin-top:6px;line-height:1.7">רק אם יש לכם חנות אמיתית (או חנות פיתוח מאומתת)<br><b>רעיונות:</b><br>הזמנה ← תודה + מוצר משלים<br>ביקורת ← סיכום + טיוטת תגובה<br>מלאי נמוך ← הזמנה מספק<br>מוצר חדש ← תיאור SEO לאישור</div></div>
+    </div>
+    <div class="callout warn"><b>Shopify: לבדוק קודם</b>חנות ניסיון חוסמת הזמנות בדיקה והתקנת אפליקציות, ולכן ויתרנו עליה במפגש 11. בודקים חיבור ל-Make <b>היום</b>, לפני שבוחרים.</div>
+  </div>
+  <aside class="notes"><ul><li>שלוש האפשרויות מקבלות ציון מלא. מה שחשוב: תהליך אמיתי ותרחיש חדש, לא העתקה של תרגיל מהכיתה.</li><li>חנות הדמו: אפשר להשתמש בכל ה-API (GET/POST/PATCH), ובבודק הבקשות. החנות משותפת, אז מסננים לפי האימייל שלכם.</li><li>Shopify: מי שיש לו חנות אמיתית בעבודה, מעולה. חנות ניסיון חדשה כנראה תיתקע, כמו שקרה לנו.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="2" data-title="נתוני דמה">
+  <div class="s-kicker">רעיון · 3ג</div>
+  <h2>אין נתונים אמיתיים? מייצרים נתוני דמה</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start">
+      <div class="card"><b>🤖 Claude מייצר</b><pre style="white-space:pre-wrap;font-size:13px;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.5" dir="rtl">צור 30 [לידים / פניות / הזמנות] מומצאים וריאליסטיים ל[סוג העסק], בעברית.
+פורמט: CSV עם העמודות [שם, email, טלפון, עיר, הודעה, תאריך].
+אימיילים רק @example.com, טלפונים 050-0000000.
+כלול 6 מקרי קצה: שדה ריק, הודעה ארוכה מאוד, הודעה באנגלית, אימוג׳י, כפילות, ערך גבולי.</pre></div>
+      <div class="card"><b>📥 ואז מכניסים למערכת</b><div style="font-size:14px;margin-top:6px;line-height:1.8"><b>Sheets / monday:</b> מייבאים את ה-CSV (monday: Import ← Excel)<br><b>חנות הדמו:</b> תרחיש Make שעובר על הרשימה (Iterator) ושולח <code>POST /api/orders</code> לכל שורה<br><b>Webhook שלכם:</b> בודק הבקשות של החנות, JSON אחרי JSON<br><b>Gmail:</b> שולחים לעצמכם 10 מיילים מהטבלה</div></div>
+    </div>
+    <div class="callout tip"><b>כללי נתוני דמה</b>אימיילים רק <code>@example.com</code> · טלפונים <code>050-0000000</code> · שמות מומצאים · 20% מקרי קצה (שדה ריק, טקסט ארוך, אנגלית) · שומרים את הקובץ: אותם נתונים לבדיקות ולדמו.</div>
+  </div>
+  <aside class="notes"><ul><li>נתוני דמה טובים = הדמו נראה אמיתי. "test test" = הדמו נראה מזויף גם כשהמערכת מצוינת.</li><li>מקרי הקצה בנתונים הם הבדיקות 3–4 מתוכנית הבדיקות. מייצרים אותם עכשיו, לא ביום ההצגה.</li><li>בחנות הדמו: הזמנה דרך POST מורידה מלאי אמיתי בחנות המשותפת. 10–20 הזמנות זה מספיק.</li></ul></aside>
+</section>
+
 <section class="slide" data-min="4" data-block="2" data-title="טוב מול גדול מדי">
   <div class="s-kicker">רעיון · 4</div>
   <h2>אותו רעיון, שני גדלים</h2>
@@ -1066,9 +1096,25 @@ body.ov-on #ov{display:block}
       <div class="card"><b>📄 מפגש 12 ← מסמך אפיון</b><div style="font-size:15px;margin-top:6px;line-height:1.9">18 שדות, עם הסבר בכל שדה<br>נשמר אוטומטית בדפדפן<br>"📋 העתקה כטקסט" ← להדביק ב-Claude או במייל<br>"🖨️ הדפסה / PDF" ← להגשה</div></div>
       <div class="card"><b>🛋️ "מלא דוגמה"</b><div style="font-size:15px;margin-top:6px;line-height:1.9">ממלא את כל המסמך בפרויקט של "בית ועיצוב"<br>לראות איך נראה סעיף טוב<br>אחר כך "ניקוי" ומתחילים את שלכם</div></div>
     </div>
-    <div class="callout warn"><b>שימו לב</b>השמירה היא בדפדפן בלבד. במחשב אחר המסמך ריק. מעתיקים לגיבוי בסוף כל עבודה.</div>
+    <div class="callout claude"><b>לא חובה</b>אפשר גם ב-Project של Claude, עם המסמך כ-Artifact. דוגמה בשקף הבא.</div>
+    <div class="callout warn"><b>שימו לב</b>השמירה באתר היא בדפדפן בלבד. במחשב אחר המסמך ריק. מעתיקים לגיבוי בסוף כל עבודה.</div>
   </div>
   <aside class="notes"><ul><li>מראים על המסך: פותחים את הדף, "מלא דוגמה", גוללים, "העתקה כטקסט", ואז "ניקוי".</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="3" data-title="אפיון ב-Claude">
+  <div class="s-kicker">אפיון · 9ב</div>
+  <h2>או: האפיון בתוך Claude, בפרויקט מסודר</h2>
+  <div class="s-body mid">
+    <div class="grid3">
+      <div class="card"><b>1 · 📁 Project</b><div style="font-size:15px;margin-top:6px;line-height:1.8">Projects ← New project ← "פרויקט גמר · [שם]"<br>ב-Instructions: החץ, הכלים, "אל תמציא מספרים"<br>ב-Files: דוגמת JSON, צילומי מסך, דרישות הפרויקט</div></div>
+      <div class="card"><b>2 · 📄 Artifact</b><div style="font-size:15px;margin-top:6px;line-height:1.8">שיחה חדשה בתוך ה-Project ← הפרומפט מדף התרגול<br>Claude פותח מסמך בצד עם 18 הסעיפים<br>איפה שחסר: <b>[להשלים: …]</b></div></div>
+      <div class="card"><b>3 · 🔁 מעדכנים</b><div style="font-size:15px;margin-top:6px;line-height:1.8">"סעיף 2: 40 פעמים בשבוע, 6 דקות"<br>Claude מעדכן את אותו מסמך (גרסה חדשה)<br>בסוף: הורדה / קישור ← לאישור</div></div>
+    </div>
+    <div class="callout tip"><b>למה Project?</b>כל השיחות של הפרויקט במקום אחד: רעיונות (תרגיל 1), אפיון (4), פרומפט ה-AI (7), ביקורת (9). ו-Claude זוכר את ההוראות בכל שיחה חדשה, בלי להסביר מחדש.</div>
+    <div class="callout warn"><b>הכלל</b>אתם כותבים את התוכן, Claude מסדר. "[להשלים]" במקום מספר מומצא: מספר ש-Claude המציא נופל בשאלה הראשונה של הוועדה.</div>
+  </div>
+  <aside class="notes"><ul><li>מדגימים חי: Project חדש "פרויקט גמר · טייס הזמנות", מדביקים את ההוראות, ואז את פרומפט ה-Artifact עם בית ועיצוב.</li><li>מזכירים: Projects הכרנו במפגש 9 (Claude Desktop).</li><li>שתי הדרכים שוות: דף האתר (מובנה, בלי חשבון) או Project + Artifact (מסודר, אפשר לשתף קישור). מה שנוח להם.</li></ul></aside>
 </section>
 
 <section class="slide" data-min="4" data-block="3" data-title="Claude כבודק">
@@ -1169,6 +1215,54 @@ body.ov-on #ov{display:block}
     <div class="grid3"><div class="card"><b>🐘 גדול מדי</b><div style="font-size:15px;margin-top:4px">ביום ההצגה חצי עובד. פתרון: Happy path קודם</div></div><div class="card"><b>🔌 בלי חיבור</b><div style="font-size:15px;margin-top:4px">המערכת בלי API. בודקים חיבור היום</div></div><div class="card"><b>🎲 בלי נתונים אמיתיים</b><div style="font-size:15px;margin-top:4px">הדמו על "test test". פתרון: 10 דוגמאות אמיתיות</div></div><div class="card"><b>🤖 AI בשביל ה-AI</b><div style="font-size:15px;margin-top:4px">ה-AI מעתיק שדה. פתרון: AI רק איפה שיש שיפוט או טקסט</div></div><div class="card"><b>🎬 דמו שלא נבדק</b><div style="font-size:15px;margin-top:4px">נשבר מול הוועדה. פתרון: חזרה גנרלית במפגש 14 + סרטון גיבוי</div></div><div class="card"><b>📄 אפיון אחרי הבנייה</b><div style="font-size:15px;margin-top:4px">כותבים מסמך שמתאר מה שיצא. פתרון: היום</div></div></div>
   </div>
   <aside class="notes"><ul><li>כל אחת מאלה קרתה. במיוחד "בלי נתונים אמיתיים": הדמו נראה מזויף גם כשהמערכת מצוינת.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="4" data-title="דוגמה מלאה · רעיון">
+  <div class="s-kicker">דוגמה מלאה · 1</div>
+  <h2>דוגמה מלאה: החזרת לקוחות רדומים</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table><tr><th>שלב</th><th>בפרויקט לדוגמה</th></tr><tr><td>💡 <b>הרעיון</b></td><td>לקוחות שקנו פעם ונעלמו. אף אחד לא שם לב, ואף אחד לא פונה אליהם</td></tr><tr><td>➡️ <b>חץ אחד</b></td><td>כל יום ראשון ← לקוחות שלא קנו 14 יום ← AI כותב הודעה אישית ← טיוטה בטלגרם</td></tr><tr><td>📐 <b>ניקוד</b></td><td>כאב 4 · AI מוסיף 4 · קל לחבר 5 (API פתוח) · יש נתונים 5 = <b>18</b></td></tr><tr><td>✂️ <b>MVP</b></td><td>✅ טיוטה לבעל העסק · ➕ שליחה במייל, גיליון מעקב · 🚫 קופוני הנחה, SMS</td></tr><tr><td>🧑‍⚖️ <b>אדם באמצע</b></td><td>בעל העסק קורא את הטיוטה ושולח בעצמו</td></tr><tr><td>📏 <b>מדד</b></td><td>% מהלקוחות שקיבלו הודעה וקנו שוב תוך 30 יום. בסיס: 0 (היום לא פונים בכלל)</td></tr><tr><td>🧪 <b>בדיקות</b></td><td>לקוח רדום ← טיוטה · לקוח פעיל ← כלום · לקוח בלי הזמנות ← כלום · הכול במלאי אזל ← בלי הצעה · API לא זמין ← התראה</td></tr></table></div>
+  </div>
+  <aside class="notes"><ul><li>זה רעיון חדש, לא תרגיל מהכיתה: מראה שאפשר לבנות פרויקט שלם על חנות הדמו.</li><li>שאלה לכיתה: למה 14 יום ולא 30? כי בנתוני הדמו כולם קנו בחודש האחרון. בעסק אמיתי של רהיטים זה היה 6 חודשים. מספר כזה כותבים במסמך, עם הסבר.</li><li>כדי לבנות את זה הוספנו לחנות שדה חדש: last_order_at ב-/api/customers. גם זה חלק מאפיון: מגלים מה חסר בנתונים.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="4" data-title="דוגמה מלאה · מימוש">
+  <div class="s-kicker">דוגמה מלאה · 2</div>
+  <h2>המימוש: שישה מודולים ופילטר</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table><tr><th>#</th><th>מודול</th><th>הגדרה</th></tr><tr><td>1</td><td>HTTP · Make a request</td><td>GET <code>/api/customers</code> · Parse response: Yes · תזמון: כל יום ראשון 09:00</td></tr><tr><td>2</td><td>Iterator</td><td>Array: <code>1. Data › customers</code> ← לקוח אחד בכל פעם</td></tr><tr><td>Filter</td><td>"לא קנה 14 יום"</td><td><code>2. orders_count</code> ≥ 1 <b>וגם</b> <code>2. last_order_at</code> לפני <code>addDays(now; -14)</code></td></tr><tr><td>3</td><td>HTTP · Make a request</td><td>GET <code>/api/customers/[2. email]</code> · Parse: No ← כל ההזמנות שלו</td></tr><tr><td>4</td><td>HTTP · Make a request</td><td>GET <code>/api/products</code> · Parse: No ← הקטלוג</td></tr><tr><td>5</td><td>OpenAI · Simple text prompt</td><td>הודעה אישית: מזכירה מה קנה + מוצר משלים שבמלאי</td></tr><tr><td>6</td><td>Telegram · Send a text message</td><td>טיוטה לבעל העסק: שם, הזמנות, סכום, תאריך אחרון + הטיוטה</td></tr></table></div>
+    <div class="callout claude"><b>נבנה באמת</b>התרחיש קיים ב-Make: "בית ועיצוב · החזרת לקוחות רדומים". הפרומפט המלא בדף התרגול. בריצה עברו את הפילטר 2 לקוחות מתוך 23.</div>
+  </div>
+  <aside class="notes"><ul><li>שימו לב לסדר הבנייה: 1–2 קודם (רואים 23 לקוחות), ואז הפילטר (נשארים 2), ורק אז ה-AI. ככה בונים כל פרויקט.</li><li>הפילטר בא לפני מודול 3, ולכן קריאות ה-API ל-AI רצות רק על 2 לקוחות ולא על 23. זה חוסך קרדיטים.</li><li>עלות: ~4 קרדיטים ללקוח רדום + 2 לריצה. פעם בשבוע = בערך 40 בחודש.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="4" data-title="דוגמה מלאה · ב-Make">
+  <div class="s-kicker">דוגמה מלאה · 2ב</div>
+  <h2>ב-Make: התרחיש והפילטר</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s12/wb-canvas.jpg" alt="6 מודולים, כל אחד עם שם ברור" style="max-height:380px;object-fit:contain"><figcaption>6 מודולים, כל אחד עם שם ברור</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s12/wb-filter.jpg" alt="הפילטר "לא קנה 14 יום": שני תנאים עם and" style="max-height:380px;object-fit:contain"><figcaption>הפילטר "לא קנה 14 יום": שני תנאים עם and</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>שימו לב לשמות: "כל הלקוחות (API)", "לקוח אחד בכל פעם", "טיוטה לבעל העסק". המעריך מבין את התרחיש בלי לפתוח מודול.</li><li>בפילטר: Numeric operators למספר הזמנות, Datetime operators לתאריך. addDays(now; -14) = לפני שבועיים.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="3" data-block="4" data-title="דוגמה מלאה · ריצה">
+  <div class="s-kicker">דוגמה מלאה · 2ג</div>
+  <h2>הריצה: 23 לקוחות נכנסו, 2 עברו</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:start"><figure class="shot" style="margin:0"><img src="../assets/s12/wb-run.jpg" alt="ביומן הריצה: 10 פעולות, 10.61 קרדיטים. ⊘ = לקוח שלא עבר את הפילטר" style="max-height:380px;object-fit:contain"><figcaption>ביומן הריצה: 10 פעולות, 10.61 קרדיטים. ⊘ = לקוח שלא עבר את הפילטר</figcaption></figure><figure class="shot" style="margin:0"><img src="../assets/s12/wb-ai-output.jpg" alt="הבועה של ה-AI: 2 פעולות, הטיוטה של דנה" style="max-height:380px;object-fit:contain"><figcaption>הבועה של ה-AI: 2 פעולות, הטיוטה של דנה</figcaption></figure></div>
+  </div>
+  <aside class="notes"><ul><li>ביומן רואים את הפילטר עובד: "The bundle did not pass through the filter" על כל לקוח פעיל.</li><li>בועה עם המספר 2 על מודול = רץ פעמיים (2 לקוחות). לחיצה על הבועה מראה בדיוק מה נכנס ומה יצא. זה כלי הדיבוג הכי חשוב בפרויקט.</li></ul></aside>
+</section>
+
+<section class="slide" data-min="4" data-block="4" data-title="דוגמה מלאה · תוצאה">
+  <div class="s-kicker">דוגמה מלאה · 3</div>
+  <h2>מה הגיע לטלגרם</h2>
+  <div class="s-body mid">
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s12/wb-telegram.png" alt="שתי הטיוטות, כמו שהגיעו לבעל העסק" style="max-height:400px;object-fit:contain"><figcaption>שתי הטיוטות, כמו שהגיעו לבעל העסק</figcaption></figure><div>
+    <div class="callout warn"><b>🔍 מה הבדיקה תפסה</b>"מנורת לילה לסלון ב-20 ₪": ה-AI צדק לפי הנתונים, אבל <b>הנתונים</b> שגויים. מישהו בכיתה הוסיף מוצר בדיקה לחנות. תיקון: Filter על הקטלוג (מחיר מעל 100 ₪), ובעל העסק מאשר לפני שליחה.</div>
+    <div class="callout tip"><b>📊 הריצה</b>23 לקוחות ← 2 עברו · 10 פעולות · 10.6 קרדיטים · 5 שניות</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>זו התוצאה האמיתית מ-9/12. ההודעה של דנה מצוינת: מזכירה את המיטה, ומציעה שידת לילה שמתאימה לה.</li><li>ההודעה של חאלד היא הסיבה שיש אדם באמצע ותוכנית בדיקות. בדיקה 6 שהיינו מוסיפים: "מוצר עם מחיר חשוד בקטלוג".</li><li>שאלה לכיתה: איפה עוד ה-AI יכול לטעות כשהנתונים שגויים? (מלאי שלא עודכן, שם לקוח באנגלית, הזמנה מבוטלת).</li></ul></aside>
 </section>
 
 <section class="slide brk" data-min="10" data-block="0" data-title="הפסקה 2">
