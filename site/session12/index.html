@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 12 · תרגול</title>
+<meta name="description" content="תרגול מפגש 12: הכנה לפרויקט הגמר — רעיונות, טבלת ניקוד, MVP, מסמך אפיון, ארכיטקטורה, שלד ב-Make, תוכנית בדיקות וביקורת עמיתים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.fill td:last-child{min-width:160px;background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.sol{border-radius:12px;padding:12px 16px;margin:10px 0;background:color-mix(in srgb,var(--good,#16a34a) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--good,#16a34a) 35%,var(--line))}
+.sol>b:first-child{display:block;margin-bottom:4px;color:var(--good,#16a34a)}
+.note{font-size:14.5px;color:var(--ink-2);margin:6px 0 0}
+.fix{display:grid;gap:10px}
+</style>
+</head>
+<body data-page="s12index.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 12</b></div>
+  <h1>תרגול: הכנה לפרויקט הגמר</h1>
+  <p class="sub">מרעיון למסמך אפיון ולתרחיש ראשון שרץ. כל תרגיל הוא צעד בפרויקט שלכם.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html" class="on">🛠️ תרגול</a>
+  <a href="spec.html">📄 מסמך אפיון</a>
+  <a href="slides.html">🎬 מצגת</a>
+  <a href="summary.html">📌 סיכום</a>
+  <a href="solutions.html">✅ פתרונות</a>
+  <a href="../session11/summary.html">⏪ מפגש 11</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<div class="prog"><div class="card"><b>התקדמות</b><div class="bar"><i id="pbar"></i></div><span id="ptxt" class="muted">0/10</span></div></div>
+<section class="blk" id="toc">
+  <div class="kicker">תוכן העניינים</div>
+  <h2>מה יש בדף</h2>
+  <div class="callout claude" style="border-color:var(--claude)"><b>מה צריך מראש</b>חשבון Make · Claude · <a href="spec.html">דף מסמך האפיון</a> (נשמר בדפדפן שלכם) · רשימה של משימות שחוזרות אצלכם כל שבוע.</div>
+  <ul class="toc">
+    <li><a href="#req"><span class="n">📋</span><span class="t">דרישות הפרויקט והציון</span><span class="pill">לקרוא קודם</span></a></li>
+    <li><a href="#ex1"><span class="n">1</span><span class="t">🧠 3 רעיונות לפרויקט</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex2"><span class="n">2</span><span class="t">📐 טבלת ניקוד: בוחרים אחד</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex3"><span class="n">3</span><span class="t">✂️ MVP: מה בפנים ומה בחוץ</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex4"><span class="n">4</span><span class="t">📄 מסמך אפיון: טיוטה ראשונה</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex5"><span class="n">5</span><span class="t">🗺️ ארכיטקטורה + חוזה נתונים</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex6"><span class="n">6</span><span class="t">⚙️ שלד ב-Make שרץ פעם אחת</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex7"><span class="n">7</span><span class="t">🤖 צעד ה-AI: פרומפט + 3 קלטים</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex8"><span class="n">8</span><span class="t">🧪 תוכנית 5 בדיקות</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#ex9"><span class="n">9</span><span class="t">👥 ביקורת עמיתים</span><span class="pill cls">בכיתה</span></a></li>
+    <li><a href="#exh"><span class="n">📝</span><span class="t">לבית: אפיון מלא + שליחה לאישור</span><span class="pill home">📝 לבית</span></a></li>
+  </ul>
+</section>
+<section class="blk" id="req">
+  <div class="kicker">פרויקט הגמר</div>
+  <h2>📋 מה הפרויקט חייב לכלול</h2>
+  <div class="tbl"><table><tr><th>דרישה</th><th>מה זה אומר</th></tr><tr><td>🏢 <b>תהליך עסקי אמיתי</b></td><td>שלכם, של מקום העבודה, או של עסק שאתם מכירים. לא "דמו כללי"</td></tr><tr><td>⚡ <b>טריגר אוטומטי</b></td><td>Webhook, תזמון או Watch. המערכת רצה לבד, בלי ללחוץ Run</td></tr><tr><td>🔗 <b>לפחות 2 מערכות</b></td><td>טופס, גיליון, CRM, מייל, טלגרם, API. מחוברות דרך Make</td></tr><tr><td>🤖 <b>לפחות צעד AI אחד</b></td><td>מנסח, מסכם, מסווג או מחלץ. עם פרומפט מתועד</td></tr><tr><td>🔀 <b>לוגיקה</b></td><td>Filter, Router או If-else. מה קורה כשהמקרה לא רגיל</td></tr><tr><td>🛡️ <b>אמינות</b></td><td>Error handler, ואדם שמאשר איפה שטעות יקרה</td></tr><tr><td>🧪 <b>5 בדיקות מתועדות</b></td><td>מקרה רגיל, 2 מקרי קצה, קלט שגוי, תקלה</td></tr><tr><td>🎤 <b>אפיון + הצגה</b></td><td>מסמך אפיון, והצגה של 7 דקות עם דמו חי</td></tr></table></div>
+  <h4>איך הפרויקט ייבדק</h4>
+  <div class="tbl"><table><tr><th>רכיב</th><th>משקל</th><th>מה בודקים</th></tr><tr><td>📄 מסמך אפיון</td><td>20%</td><td>הבעיה ברורה, יש As-Is ו-To-Be, חוזה נתונים, מדד ובדיקות</td></tr><tr><td>⚙️ המערכת עובדת</td><td>30%</td><td>רצה מקצה לקצה על נתונים אמיתיים, בלי התערבות</td></tr><tr><td>🤖 איכות ה-AI</td><td>15%</td><td>פרומפט ברור, פלט עקבי, לא ממציא</td></tr><tr><td>🛡️ אמינות ובדיקות</td><td>15%</td><td>5 בדיקות, טיפול בשגיאות, אדם באמצע</td></tr><tr><td>💰 ערך עסקי</td><td>10%</td><td>מדד, מדידת בסיס, חישוב ROI</td></tr><tr><td>🎤 הצגה</td><td>10%</td><td>7 דקות, דמו חי, עונים על שאלות</td></tr></table></div>
+  <h4>לוח זמנים</h4>
+  <div class="tbl"><table>
+    <tr><th>מתי</th><th>מה מוכן</th></tr>
+    <tr><td><b>מפגש 12 (היום)</b></td><td>רעיון מאושר, טיוטת אפיון (חלקים 1–2), שלד שרץ פעם אחת</td></tr>
+    <tr><td><b>יומיים לפני מפגש 13</b></td><td>שולחים מסמך אפיון מלא לאישור</td></tr>
+    <tr><td><b>מפגש 13</b></td><td>Happy path עובד מקצה לקצה, AI עם פרומפט שנבדק</td></tr>
+    <tr><td><b>מפגש 14</b></td><td>לוגיקה, Error handler, 5 בדיקות, חזרה גנרלית על ההצגה</td></tr>
+    <tr><td><b>מפגש 15</b></td><td>הצגה: 7 דקות + דמו חי + שאלות</td></tr>
+  </table></div>
+</section>
+<div class="blockhead">רעיון ו-MVP</div>
+<section class="blk" style="padding-top:6px">
+
+<div class="card ex" id="ex1">
+  <div class="ex-head"><span class="ex-num">1</span><h3>🧠 3 רעיונות לפרויקט</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 15 דקות</span><span class="pill">קל</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">מרשימת משימות אמיתית לשלושה רעיונות שאפשר לבנות.</p>
+  <ol class="steps">
+    <li>כותבים 5 משימות שעשיתם השבוע יותר מפעם אחת (בעבודה, בעסק, בהתנדבות)</li>
+    <li>ליד כל אחת: כמה פעמים בשבוע, וכמה דקות כל פעם</li>
+    <li>מדביקים ל-Claude את הפרומפט, עם הפרטים שלכם:</li>
+  </ol>
+  <pre style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">אני לומד/ת קורס אוטומציה עסקית עם AI (Make + Claude). אני עובד/ת ב[תחום / תפקיד].
+המשימות שחוזרות אצלי כל שבוע: [רשימה].
+המערכות שאני משתמש/ת בהן: [Gmail, Sheets, monday, ...].
+
+הצע 5 רעיונות לפרויקט גמר: תהליך אמיתי שחוזר הרבה, עם צעד שבו AI מנסח, מסכם, מסווג או מחלץ, ושאפשר לבנות ב-Make בשבועיים.
+לכל רעיון: טריגר, מערכות, מה ה-AI עושה, איפה אדם מאשר, מדד הצלחה, וקושי 1–5.
+אל תציע מערכות שאין להן API או מודול ב-Make.</pre>
+  <ol class="steps" start="4">
+    <li>בוחרים 3 רעיונות (מ-Claude, מבנק הרעיונות במצגת, או שלכם)</li>
+    <li>לכל רעיון: חץ אחד. <code>טריגר ← מה ה-AI עושה ← תוצר</code></li>
+  </ol>
+  <div class="callout tip"><b>אין לכם עבודה מתאימה?</b>עסק של חבר או בן משפחה, או תרגיל מהקורס על נתונים שלכם. למשל: "ליד מטופס ← ציון ← monday" (מפגש 5) על הלידים של מאמנת הכושר שאתם מכירים.</div>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>יש 3 רעיונות, כל אחד בחץ אחד</li><li>כל רעיון חוזר לפחות כמה פעמים בשבוע</li><li>בכל רעיון ה-AI עושה משהו שהוא לא העתקת שדה</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex1"> סיימתי את התרגיל</label>
+</div>
+<div class="card ex" id="ex2">
+  <div class="ex-head"><span class="ex-num">2</span><h3>📐 טבלת ניקוד: בוחרים אחד</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 10 דקות</span><span class="pill">קל</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">בוחרים לפי מספרים, לא לפי "מה הכי מגניב".</p>
+  <div class="tbl fill"><table>
+    <tr><th>רעיון</th><th>כאב (1–5)</th><th>AI מוסיף (1–5)</th><th>קל לחבר (1–5)</th><th>יש נתונים (1–5)</th><th>סה״כ</th></tr>
+    <tr><td>1.</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>2.</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>3.</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table></div>
+  <ol class="steps">
+    <li><b>קל לחבר</b>: לכל מערכת ברעיון, פותחים ב-Make תרחיש ריק ← <b>+</b> ← מחפשים את האפליקציה. יש מודול? 5. רק API? 3. אין כלום? 1</li>
+    <li><b>יש נתונים</b>: יש לכם 10 דוגמאות אמיתיות (מיילים, לידים, חשבוניות)? 5. צריך להמציא? 2</li>
+    <li>הסכום הגבוה מנצח. "קל לחבר" = 1 ← פוסלים</li>
+  </ol>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>בדקתי ב-Make שיש מודול לכל מערכת ברעיון שנבחר</li><li>הרעיון שנבחר לא קיבל 1 באף עמודה</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex2"> סיימתי את התרגיל</label>
+</div>
+<div class="card ex" id="ex3">
+  <div class="ex-head"><span class="ex-num">3</span><h3>✂️ MVP: מה בפנים ומה בחוץ</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 10 דקות</span><span class="pill">בינוני</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">חותכים את הרעיון לגודל שאפשר לבנות ולבדוק בשבועיים.</p>
+  <div class="tbl fill"><table>
+    <tr><th>✅ חייב (Happy path)</th><th>➕ אם יש זמן</th><th>🚫 לא עכשיו</th></tr>
+    <tr><td><br><br><br></td><td></td><td></td></tr>
+  </table></div>
+  <ol class="steps">
+    <li>ב"חייב": רק מה שצריך כדי שמקרה <b>אחד רגיל</b> יעבור מהטריגר עד התוצר</li>
+    <li>כל מה שמתחיל ב"וגם…" ← עובר ל"אם יש זמן"</li>
+    <li>שליחה ישירה ללקוח בלי אישור, מערכות שצריך אישור IT, ממשק משתמש ← "לא עכשיו"</li>
+    <li>סופרים מודולים ב"חייב": 3–6 = מצוין. יותר מ-8 = חותכים עוד</li>
+  </ol>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>ב"חייב" יש 3–6 מודולים</li><li>עמודת "לא עכשיו" לא ריקה</li><li>יכולתי להסביר את ה-Happy path במשפט אחד</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex3"> סיימתי את התרגיל</label>
+</div>
+</section>
+<div class="blockhead">אפיון</div>
+<section class="blk" style="padding-top:6px">
+
+<div class="card ex" id="ex4">
+  <div class="ex-head"><span class="ex-num">4</span><h3>📄 מסמך אפיון: טיוטה ראשונה</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 30 דקות</span><span class="pill">בינוני</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">ממלאים את חלקים 1–2 במסמך האפיון, ואת השאר בראשי פרקים.</p>
+  <ol class="steps">
+    <li>פותחים את <a href="spec.html">דף מסמך האפיון</a> ← <b>🛋️ מלא דוגמה</b> ← קוראים 3–4 סעיפים לראות איך נראה סעיף טוב</li>
+    <li><b>🗑️ ניקוי</b> ← ממלאים את שלכם: שם, בעיה, משתמשים, As-Is, To-Be, טריגר, מערכות, נתונים</li>
+    <li>בכל סעיף: מספרים במקום מילים ("300 בחודש, 4 דקות" ולא "הרבה")</li>
+    <li>סעיפים 9–18: שורה אחת בכל אחד. משלימים בבית</li>
+    <li><b>📋 העתקה כטקסט</b> ← שומרים גיבוי (פתק, מייל לעצמכם). השמירה באתר היא רק בדפדפן הזה</li>
+  </ol>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>8 הסעיפים הראשונים מלאים, עם מספרים</li><li>ב-To-Be אפשר לזהות כל מודול</li><li>שמרתי גיבוי של הטקסט</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex4"> סיימתי את התרגיל</label>
+</div>
+<div class="card ex" id="ex5">
+  <div class="ex-head"><span class="ex-num">5</span><h3>🗺️ ארכיטקטורה + חוזה נתונים</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 15 דקות</span><span class="pill">בינוני</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">ציור של התרחיש על נייר, ודוגמה אמיתית אחת של הנתונים.</p>
+  <ol class="steps">
+    <li>על דף (או ב-Claude: "צייר לי תרשים Mermaid של…"): עיגול לכל מודול, חץ ביניהם</li>
+    <li>מעל כל חץ: אילו שדות עוברים (<code>name, email, message</code>)</li>
+    <li>איפה יש החלטה (Filter / Router) ← מעוין</li>
+    <li>משיגים <b>JSON אמיתי אחד</b> של מה שנכנס: מ-Webhook, מ-API, או מעתיקים ידנית מהמערכת</li>
+    <li>מדביקים את הציור (צילום) ואת ה-JSON בסעיף "הנתונים" במסמך</li>
+  </ol>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>לכל מודול בציור יש שם של מודול ב-Make</li><li>יש JSON אמיתי אחד, לא מומצא</li><li>ברור מה נכנס ל-AI ומה יוצא ממנו</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex5"> סיימתי את התרגיל</label>
+</div>
+</section>
+<div class="blockhead">ב-Make</div>
+<section class="blk" style="padding-top:6px">
+
+<div class="card ex" id="ex6">
+  <div class="ex-head"><span class="ex-num">6</span><h3>⚙️ שלד ב-Make שרץ פעם אחת</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 25 דקות</span><span class="pill">בינוני</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">שלבים 1–2 מסדר הבנייה: טריגר שקיבל נתון אמיתי, ומודול אחד אחריו.</p>
+  <ol class="steps">
+    <li>Scenarios ← <b>Create folder</b> "פרויקט גמר" ← תרחיש חדש בתוכו, בשם <code>פרויקט · [שם] · v1</code></li>
+    <li>מוסיפים את הטריגר מהאפיון ← Run once ← יוצרים אירוע אמיתי (שולחים טופס, מייל, ליד)</li>
+    <li>אין עדיין דרך לייצר אירוע? <b>Webhook</b> + <a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות</a> עם ה-JSON מתרגיל 5</li>
+    <li>מודול אחד אחרי הטריגר (Sheets / Telegram / Gmail draft) עם <b>טקסט קבוע</b> + שדה אחד ממופה</li>
+    <li>Run once ← רואים את התוצאה ביעד ← צילום מסך למסמך</li>
+    <li>שם לכל מודול: קליק ימני ← Rename</li>
+  </ol>
+  <div class="callout warn"><b>קרדיטים</b>החינמי = 1,000 בחודש ו-2 תרחישים פעילים. בונים עם Run once, והתרחיש נשאר כבוי (Inactive) עד מפגש 14.</div>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>הטריגר קיבל נתון אמיתי (רואים בועות)</li><li>המודול השני כתב/שלח משהו שראיתי ביעד</li><li>לתרחיש ולמודולים יש שמות ברורים</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex6"> סיימתי את התרגיל</label>
+</div>
+<div class="card ex" id="ex7">
+  <div class="ex-head"><span class="ex-num">7</span><h3>🤖 צעד ה-AI: פרומפט + 3 קלטים</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 20 דקות</span><span class="pill">בינוני</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">בודקים את הפרומפט לפני שמכניסים אותו לתרחיש.</p>
+  <ol class="steps">
+    <li>כותבים פרומפט: <b>תפקיד + משימה + נתונים + פורמט + איסורים</b> (מפגש 8)</li>
+    <li>ב-Claude: מדביקים את הפרומפט 3 פעמים, כל פעם עם קלט אמיתי אחר (רגיל, ארוך, מוזר)</li>
+    <li>לכל פלט: עומד בפורמט? המציא משהו? הייתם שולחים אותו כמו שהוא?</li>
+    <li>מתקנים את הפרומפט עד ש-3 מתוך 3 עוברים ← מעתיקים לסעיף "תפקיד ה-AI" במסמך</li>
+  </ol>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>3 פלטים עומדים בפורמט</li><li>יש בפרומפט לפחות איסור אחד ("אל תמציא…")</li><li>הפרומפט הסופי במסמך</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex7"> סיימתי את התרגיל</label>
+</div>
+<div class="card ex" id="ex8">
+  <div class="ex-head"><span class="ex-num">8</span><h3>🧪 תוכנית 5 בדיקות</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 10 דקות</span><span class="pill">קל</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">כותבים עכשיו מה בודקים. מריצים במפגש 14.</p>
+  <div class="tbl fill"><table>
+    <tr><th>#</th><th>סוג</th><th>הקלט</th><th>מה אמור לקרות</th><th>קרה?</th></tr>
+    <tr><td>1</td><td>✅ רגיל</td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td>🔀 מסלול אחר / פילטר</td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td>⚠️ מקרה קצה (שדה ריק, ערך גבולי)</td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td>🧨 קלט שגוי (אנגלית, ארוך מאוד, אימוג׳י)</td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td>🔌 תקלה (URL שגוי, חיבור מנותק)</td><td></td><td></td><td></td></tr>
+  </table></div>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>לכל בדיקה יש קלט ספציפי, לא "משהו מוזר"</li><li>בדיקה 5 בודקת את טיפול השגיאות</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex8"> סיימתי את התרגיל</label>
+</div>
+<div class="card ex" id="ex9">
+  <div class="ex-head"><span class="ex-num">9</span><h3>👥 ביקורת עמיתים</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 15 דקות</span><span class="pill">קל</span><span class="pill cls">בכיתה</span></div>
+  <p class="goal">מישהו שלא מכיר את הפרויקט שלכם מוצא את החורים.</p>
+  <ol class="steps">
+    <li>בזוגות. כל אחד מציג 3 דקות בלי מסך: בעיה, חץ, מה ה-AI עושה, מדד</li>
+    <li>השומע שואל: מה קורה אם ה-AI טועה? אם חסר נתון? איך תדע שזה עבד? מה הכי מסוכן?</li>
+    <li>מחליפים</li>
+    <li>ואז Claude כבודק: <b>📋 העתקה כטקסט</b> בדף האפיון, ומדביקים עם הפרומפט:</li>
+  </ol>
+  <pre style="white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;line-height:1.6" dir="rtl">הנה טיוטת מסמך האפיון שלי לפרויקט גמר ב-Make.
+תהיה בודק קשוח: מה חסר, מה לא ברור, איפה זה גדול מדי לשבועיים, ואילו 3 מקרי קצה עלולים לשבור את המערכת.
+אל תכתוב לי את המסמך מחדש. רק הערות ממוספרות, מהחשובה לפחות חשובה.
+
+[הדביקו כאן את המסמך]</pre>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>החבר הצליח להסביר בחזרה מה המערכת שלי עושה</li><li>רשמתי 3 הערות ותיקנתי לפחות אחת במסמך</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="ex9"> סיימתי את התרגיל</label>
+</div>
+</section>
+<div class="blockhead">לבית</div>
+<section class="blk" style="padding-top:6px">
+
+<div class="card ex" id="exh">
+  <div class="ex-head"><span class="ex-num">📝</span><h3>לבית: אפיון מלא + שליחה לאישור</h3></div>
+  <div class="ex-meta"><span class="pill">⏱ 2–3 שעות</span><span class="pill">בינוני</span><span class="pill home">📝 לבית</span></div>
+  <p class="goal">מסמך אפיון מלא, מדידת בסיס, ושלד מוכן למפגש 13.</p>
+  <ol class="steps">
+    <li>משלימים את כל 18 הסעיפים במסמך האפיון</li>
+    <li>מדידת בסיס: עושים את התהליך ידנית 5 פעמים עם שעון. רושמים בסעיף "מדד"</li>
+    <li>אוספים 10 דוגמאות נתונים (אמיתיות, או ריאליסטיות עם שמות מומצאים)</li>
+    <li>מחברים ב-Make את כל החיבורים שצריך (Connections)</li>
+    <li><b>🖨️ הדפסה / PDF</b> ← שולחים לאישור עד יומיים לפני מפגש 13</li>
+  </ol>
+  <h4>איך יודעים שעשיתם טוב</h4>
+  <ul class="check"><li>18 סעיפים מלאים</li><li>יש מספר בסיס אמיתי</li><li>כל החיבורים ב-Make ירוקים</li><li>שלחתי את המסמך</li></ul>
+  <label class="donebox"><input type="checkbox" class="done-ex" data-ex="exh"> סיימתי את התרגיל</label>
+</div>
+</section>
+<section class="blk">
+  <div class="kicker">לפני המפגש הבא</div>
+  <h2>משימה לבית</h2>
+  <div class="card">
+    <ul class="check">
+      <li>הרעיון שלי אושר (או שקבעתי שיחה לאישור)</li>
+      <li>מסמך אפיון מלא נשלח, יומיים לפני מפגש 13</li>
+      <li>יש לי 10 דוגמאות נתונים ומדידת בסיס</li>
+      <li>השלד ב-Make רץ פעם אחת, וכל החיבורים מוכנים</li>
+    </ul>
+    <div class="callout tip"><b>מה במפגש הבא</b>ארכיטקטורה ובנייה: Happy path עובד מקצה לקצה, ו-AI עם פרומפט שנבדק.</div>
+  </div>
+</section>
+</main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · מפגש 12 · תרגול</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

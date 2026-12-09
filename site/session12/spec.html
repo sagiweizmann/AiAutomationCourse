@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 12 · מסמך אפיון</title>
+<meta name="description" content="מסמך אפיון לפרויקט הגמר: 18 סעיפים, נשמר בדפדפן, העתקה כטקסט והדפסה ל-PDF, עם דוגמה מלאה של בית ועיצוב.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.fill td:last-child{min-width:160px;background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.sol{border-radius:12px;padding:12px 16px;margin:10px 0;background:color-mix(in srgb,var(--good,#16a34a) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--good,#16a34a) 35%,var(--line))}
+.sol>b:first-child{display:block;margin-bottom:4px;color:var(--good,#16a34a)}
+.note{font-size:14.5px;color:var(--ink-2);margin:6px 0 0}
+.fix{display:grid;gap:10px}
+</style>
+</head>
+<body data-page="s12spec.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 12</b><span>›</span><b>מסמך אפיון</b></div>
+  <h1>📄 מסמך אפיון לפרויקט הגמר</h1>
+  <p class="sub">ממלאים כאן, נשמר אוטומטית בדפדפן שלכם. מעתיקים כטקסט או מדפיסים ל-PDF כדי להגיש.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html">🛠️ תרגול</a>
+  <a href="spec.html" class="on">📄 מסמך אפיון</a>
+  <a href="slides.html">🎬 מצגת</a>
+  <a href="summary.html">📌 סיכום</a>
+  <a href="solutions.html">✅ פתרונות</a>
+  <a href="../session11/summary.html">⏪ מפגש 11</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<style>
+.spec-tools{position:sticky;top:52px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;margin:14px 0}
+.spec-tools button{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.spec-tools button.pri{background:var(--claude);color:#fff;border-color:transparent}
+.spec-tools .muted{margin-inline-start:auto;align-self:center}
+.sf{margin:0 0 14px}.sf h3{margin:0 0 2px;font-size:18px}.sf p{margin:0 0 6px;color:var(--ink-2);font-size:14px}
+.sf textarea{width:100%;min-height:84px;font:inherit;font-size:15px;line-height:1.6;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);resize:vertical;box-sizing:border-box}
+.sf .num{display:inline-block;min-width:26px;color:var(--claude);font-weight:800}
+.part{font-weight:800;color:var(--ink-2);margin:22px 0 8px;font-size:14px;letter-spacing:.5px}
+#printout{display:none}
+@media print{header.top,nav.tabs,.spec-tools,#form,footer,.callout{display:none!important}#printout{display:block}
+  #printout h1{font-size:22px}#printout h3{font-size:15px;margin:14px 0 2px}#printout div{white-space:pre-wrap;font-size:13px;line-height:1.5}}
+</style>
+<div class="card spec-tools">
+  <button class="pri" id="copy">📋 העתקה כטקסט</button>
+  <button id="print">🖨️ הדפסה / PDF</button>
+  <button id="example">🛋️ מלא דוגמה</button>
+  <button id="clear">🗑️ ניקוי</button>
+  <span class="muted" id="state">נשמר בדפדפן</span>
+</div>
+<div class="callout warn"><b>נשמר רק בדפדפן הזה</b>במחשב אחר, או אחרי ניקוי היסטוריה, המסמך ריק. בסוף כל עבודה: 📋 העתקה כטקסט ← שומרים עותק אצלכם.</div>
+<section class="blk" id="form"></section>
+<div id="printout"></div>
+<script>
+const SPEC = [["name", "שם הפרויקט ומשפט אחד", "מה המערכת עושה, במשפט שבעל העסק יבין.", "טייס אוטומטי להזמנות: כל הזמנה בחנות \"בית ועיצוב\" מקבלת טיוטת תודה אישית עם המלצה, לקוחות VIP מסלול משלהם, ומלאי נמוך מתריע."], ["problem", "הבעיה", "מי סובל, כמה פעמים, כמה זמן זה לוקח היום, ומה המחיר.", "כ-300 הזמנות בחודש. בעל העסק שולח תודה ידנית רק לחלק מהלקוחות (4 דקות כל אחת), לא ממליץ על מוצר משלים, ומגלה שמוצר אזל רק כשלקוח מתלונן."], ["users", "משתמשים ובעלי עניין", "מי מקבל את הפלט, מי מאשר, מי מתחזק.", "בעל העסק (מקבל טיוטות בטלגרם ומאשר). הלקוחות (מקבלים את ההודעה). אני (מתחזק את התרחיש)."], ["asis", "התהליך היום (As-Is)", "צעד אחרי צעד, כמו שזה קורה עכשיו.", "1. הזמנה נכנסת לחנות\n2. בעל העסק רואה מייל (לפעמים אחרי יום)\n3. לפעמים כותב תודה ידנית\n4. בודק מלאי פעם בשבוע בעמוד הניהול"], ["tobe", "התהליך עם המערכת (To-Be)", "מה משתנה. איפה Make, איפה AI, איפה אדם.", "1. הזמנה ← Webhook ל-Make\n2. Router: מעל 5,000 ₪ = VIP, אחרת רגיל; ובמקביל בדיקת מלאי\n3. AI כותב טיוטה (VIP: הטבה קבועה, רגיל: מוצר משלים מהקטלוג)\n4. טיוטה לבעל העסק בטלגרם + שורה בגיליון\n5. מלאי ≤ 2 ← התראה"], ["trigger", "טריגר", "מה מתחיל את התרחיש, וכמה פעמים בחודש.", "Webhook מהחנות על כל הזמנה חדשה. כ-300 בחודש."], ["systems", "מערכות וחיבורים", "כל מערכת: איך מתחברים (מודול / API / Webhook) ומה צריך (חשבון, טוקן, הרשאות).", "החנות: Webhook + API פתוח (GET /products, GET /products/{id}).\nTelegram: בוט קיים, Chat ID של בעל העסק.\nGoogle Sheets: גיליון \"יומן הזמנות\".\nOpenAI דרך Make."], ["data", "הנתונים (חוזה JSON)", "אילו שדות נכנסים ואילו יוצאים. דוגמה אמיתית אחת.", "נכנס: {\"order_number\":\"#1080\",\"name\":\"נועם\",\"city\":\"חיפה\",\"total\":7400,\"items\":[{\"product_id\":\"P-01\",\"title\":\"ספה פינתית\",\"qty\":1}]}\nיוצא לגיליון: תאריך, הזמנה, לקוח, סכום, מסלול, טיוטה, נשלח? (כן/לא)"], ["ai", "תפקיד ה-AI + טיוטת פרומפט", "מה בדיוק ה-AI עושה, מה הוא מקבל, באיזה פורמט מחזיר, ומה אסור לו.", "מנסח תודה עד 5 שורות בשם הפרטי, וממליץ על מוצר אחד מהקטלוג שבמלאי ולא בהזמנה, עם מחיר.\nמקבל: פרטי ההזמנה + קטלוג JSON.\nאסור: להמציא הנחות, מועדי אספקה או מוצרים."], ["human", "אדם באמצע", "מה דורש אישור לפני שיוצא, ומתי מוותרים על האישור.", "כל טיוטה מגיעה לבעל העסק, והוא שולח. כשהגיליון מראה 80% \"נשלח בלי שינוי\" לאורך שבועיים, עוברים לשליחה ישירה."], ["logic", "לוגיקה ומקרים מיוחדים", "פילטרים, Router, ומה עושים במקרה שלא מתאים.", "Router עם 3 מסלולים: VIP (total > 5000), רגיל (≤ 5000), מלאי (תמיד).\nאילת: משלוח 350 ₪, וה-AI לא כותב על משלוח.\nהזמנה מבוטלת: לא נכנסת."], ["errors", "טיפול בשגיאות", "מה קורה כשמודול נכשל. מי מקבל הודעה.", "Error handler על מודול ה-AI: Resume עם טקסט ברירת מחדל + הודעה \"⚠️ AI נכשל בהזמנה X\".\nHTTP לקטלוג נכשל: Break, ניסיון חוזר אוטומטי."], ["metric", "מדד הצלחה ומדידת בסיס", "מספר אחד שיגיד אם זה עבד. וכמה הוא היום.", "בסיס: 30% מההזמנות מקבלות תודה, 0 המלצות.\nיעד אחרי 4 שבועות: 100% תודה, 80% טיוטות נשלחות בלי שינוי, 3% מהלקוחות קונים את המוצר המומלץ."], ["tests", "תוכנית בדיקות (5)", "קלט, מה אמור לקרות, ומה קרה בפועל.", "1. הזמנה קטנה ← מסלול רגיל + המלצה\n2. הזמנה מעל 5,000 ← VIP, בלי המלצה\n3. עיר אילת ← בלי הבטחת משלוח\n4. מוצר עם מלאי 2 ← התראה\n5. קטלוג לא זמין ← Error handler, הודעת אזהרה"], ["cost", "עלויות", "קרדיטים לריצה × ריצות בחודש. מנויים. זמן תחזוקה.", "~6 קרדיטים להזמנה × 300 = 1,800 בחודש ← מנוי Make Core.\nOpenAI: כ-0.01$ להזמנה.\nתחזוקה: שעה בחודש."], ["privacy", "פרטיות ואבטחה", "אילו נתונים אישיים עוברים, לאן, ומי רואה. איפה הטוקנים.", "שם, עיר וסכום עוברים ל-OpenAI. לא שולחים טלפון וכתובת. טוקנים רק בחיבורי Make. הגיליון משותף רק עם בעל העסק."], ["scope", "מה לא בפרויקט (Out of scope)", "מה בכוונה לא בונים עכשיו. חשוב בדיוק כמו מה כן.", "לא שולחים ישירות ללקוח (רק טיוטות). לא מטפלים בהחזרות. לא מחברים למערכת הנה״ח."], ["plan", "לוח זמנים עד ההצגה", "מה מוכן בכל מפגש.", "מפגש 13: שלד + Happy path עובד.\nמפגש 14: Router, Error handler, 5 בדיקות.\nמפגש 15: הצגה + דמו חי."]];
+const PARTS = {name:'1 · הבעיה', tobe:'2 · הפתרון', ai:'3 · ה-AI והלוגיקה', metric:'4 · איך יודעים שעובד', scope:'5 · גבולות וזמנים'};
+const KEY = 's12spec', form = document.getElementById('form'), st = document.getElementById('state');
+let data = JSON.parse(localStorage.getItem(KEY) || '{}');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+form.innerHTML = SPEC.map(([k, t, hint, ex], i) =>
+  (PARTS[k] ? `<div class="part">${PARTS[k]}</div>` : '') +
+  `<div class="card sf"><h3><span class="num">${i + 1}.</span>${t}</h3><p>${hint}</p><textarea data-k="${k}" placeholder="${esc(ex.split('\n')[0])}"></textarea></div>`).join('');
+const boxes = [...form.querySelectorAll('textarea')];
+const fill = () => boxes.forEach(b => b.value = data[b.dataset.k] || '');
+const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); st.textContent = 'נשמר ✓ ' + new Date().toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'}); };
+boxes.forEach(b => b.addEventListener('input', () => { data[b.dataset.k] = b.value; save(); }));
+fill();
+const asText = () => '# מסמך אפיון · פרויקט גמר\n\n' + SPEC.map(([k, t], i) => `## ${i + 1}. ${t}\n${(data[k] || '').trim() || '(לא מולא)'}\n`).join('\n');
+document.getElementById('copy').onclick = async () => { await navigator.clipboard.writeText(asText()); st.textContent = 'הועתק ✓'; };
+document.getElementById('print').onclick = () => {
+  document.getElementById('printout').innerHTML = '<h1>מסמך אפיון · ' + esc((data.name || '').split('\n')[0].slice(0, 80)) + '</h1>' +
+    SPEC.map(([k, t], i) => `<h3>${i + 1}. ${t}</h3><div>${esc((data[k] || '').trim() || '—')}</div>`).join('');
+  print();
+};
+document.getElementById('example').onclick = () => {
+  if (Object.values(data).some(v => v.trim()) && !confirm('המסמך שלכם יוחלף בדוגמה. להמשיך?')) return;
+  data = Object.fromEntries(SPEC.map(([k, , , ex]) => [k, ex])); fill(); save();
+};
+document.getElementById('clear').onclick = () => {
+  if (!confirm('למחוק את כל מה שכתבתם במסמך?')) return;
+  data = {}; fill(); save();
+};
+</script>
+</main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · מפגש 12 · מסמך אפיון</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

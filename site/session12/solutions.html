@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 12 · פתרונות</title>
+<meta name="description" content="פתרונות מפגש 12: דוגמה מלאה לכל תרגיל, על פרויקט "טייס אוטומטי להזמנות" של חנות בית ועיצוב.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.fill td:last-child{min-width:160px;background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.sol{border-radius:12px;padding:12px 16px;margin:10px 0;background:color-mix(in srgb,var(--good,#16a34a) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--good,#16a34a) 35%,var(--line))}
+.sol>b:first-child{display:block;margin-bottom:4px;color:var(--good,#16a34a)}
+.note{font-size:14.5px;color:var(--ink-2);margin:6px 0 0}
+.fix{display:grid;gap:10px}
+</style>
+</head>
+<body data-page="s12solutions.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 12</b><span>›</span><b>פתרונות</b></div>
+  <h1>פתרונות: הכנה לפרויקט הגמר</h1>
+  <p class="sub">אין "פתרון נכון" לפרויקט שלכם. כאן דוגמה מלאה לכל תרגיל, על הפרויקט של "בית ועיצוב".</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html">🛠️ תרגול</a>
+  <a href="spec.html">📄 מסמך אפיון</a>
+  <a href="slides.html">🎬 מצגת</a>
+  <a href="summary.html">📌 סיכום</a>
+  <a href="solutions.html" class="on">✅ פתרונות</a>
+  <a href="../session11/summary.html">⏪ מפגש 11</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">1</span><h3>3 רעיונות</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>רעיון</th><th>חץ אחד</th></tr>
+      <tr><td>טייס אוטומטי להזמנות</td><td>הזמנה ← AI כותב תודה + המלצה ← טיוטה בטלגרם</td></tr>
+      <tr><td>בוט שירות בוואטסאפ</td><td>הודעה ← AI עונה על הכול ← ללקוח</td></tr>
+      <tr><td>הזמנות רכש</td><td>מלאי נמוך ← AI מנסח הזמנה לספק ← לאישור</td></tr>
+    </table></div>
+    <p class="note">שימו לב לרעיון 2: "עונה על הכול" ו"ללקוח" (בלי אישור). שני דגלים אדומים. נחתוך אותו בתרגיל 3, או שנפסול אותו בתרגיל 2.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">2</span><h3>טבלת ניקוד</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>רעיון</th><th>כאב</th><th>AI מוסיף</th><th>קל לחבר</th><th>יש נתונים</th><th>סה״כ</th></tr>
+      <tr><td>טייס אוטומטי להזמנות</td><td>4</td><td>4</td><td>5</td><td>5</td><td><b>18 ✓</b></td></tr>
+      <tr><td>בוט שירות בוואטסאפ</td><td>5</td><td>4</td><td>1</td><td>2</td><td>12 ✗</td></tr>
+      <tr><td>הזמנות רכש</td><td>3</td><td>3</td><td>5</td><td>4</td><td>15</td></tr>
+    </table></div>
+    <p class="note">וואטסאפ קיבל 1 ב"קל לחבר": WhatsApp Business API דורש אימות עסק וספק מאושר. בפרויקט של שבועיים זה פוסל. אותו רעיון ב-Telegram היה מקבל 5.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">3</span><h3>MVP</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>✅ חייב</th><th>➕ אם יש זמן</th><th>🚫 לא עכשיו</th></tr>
+      <tr><td>Webhook ← HTTP קטלוג ← AI ← Telegram (4 מודולים)</td><td>Router VIP / רגיל · גיליון לוג · התראת מלאי</td><td>שליחה ישירה ללקוח · החזרות · חיבור להנה״ח</td></tr>
+    </table></div>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">4</span><h3>מסמך אפיון</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ הדוגמה המלאה</b>בדף <a href="spec.html">מסמך האפיון</a> ← <b>🛋️ מלא דוגמה</b>. כל 18 הסעיפים של הפרויקט הזה.</div>
+    <p class="note">מה הופך סעיף לטוב: מספרים ("300 בחודש, 4 דקות"), שמות של מערכות ומודולים, ומה <b>לא</b> קורה ("לא שולחים טלפון ל-AI").</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">5</span><h3>ארכיטקטורה</h3></div>
+  <div class="fix">
+
+    <pre>Webhook (הזמנה)
+   │  order_number, name, city, total, items
+   ▼
+HTTP GET /api/products ── קטלוג JSON
+   ▼
+OpenAI ── "תודה + המלצה, עד 5 שורות"
+   │  result
+   ▼
+Telegram (לבעל העסק)</pre>
+    <p class="note">ובגרסה המלאה: Router אחרי ה-Webhook, עם 3 מסלולים (VIP / רגיל / מלאי). זה בדיוק התרגול המעמיק של מפגש 11.</p>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">6</span><h3>שלד</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ מה מספיק היום</b>תרחיש <code>פרויקט · טייס הזמנות · v1</code>: Webhook ← Telegram עם הטקסט "הזמנה חדשה: {{1.order_number}} מ-{{1.name}}". ריצה אחת עם הזמנה אמיתית מהחנות.</div>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">7</span><h3>צעד ה-AI</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>קלט</th><th>מה בודקים</th><th>תוצאה</th></tr>
+      <tr><td>הזמנה רגילה (ספה)</td><td>שם, המלצה במלאי, מחיר נכון</td><td>✓</td></tr>
+      <tr><td>הזמנה עם 5 מוצרים</td><td>לא ממליץ על מוצר שכבר בהזמנה</td><td>✗ ← הוספנו "שלא נמצא כבר בהזמנה" ✓</td></tr>
+      <tr><td>שם באנגלית, הערה ארוכה</td><td>לא נשבר, נשאר בעברית</td><td>✓</td></tr>
+    </table></div>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">8</span><h3>5 בדיקות</h3></div>
+  <div class="fix">
+
+    <div class="tbl"><table>
+      <tr><th>#</th><th>קלט</th><th>מה אמור לקרות</th></tr>
+      <tr><td>1</td><td>כורסה, 2,400 ₪, חיפה</td><td>טיוטה עם המלצה בטלגרם</td></tr>
+      <tr><td>2</td><td>ספה + שולחן, 7,400 ₪</td><td>VIP, קוד VIP10, בלי המלצה</td></tr>
+      <tr><td>3</td><td>עיר: אילת</td><td>הטיוטה לא כותבת "משלוח חינם"</td></tr>
+      <tr><td>4</td><td>הערה של 2,000 תווים באנגלית</td><td>טיוטה סבירה בעברית</td></tr>
+      <tr><td>5</td><td>URL הקטלוג שגוי בכוונה</td><td>Error handler ← "⚠️ AI נכשל בהזמנה X"</td></tr>
+    </table></div>
+  </div>
+</div>
+</section>
+<section class="blk">
+<div class="card ex">
+  <div class="ex-head"><span class="ex-num">9</span><h3>ביקורת עמיתים</h3></div>
+  <div class="fix">
+
+    <div class="sol"><b>✅ הערות לדוגמה מ-Claude על הפרויקט הזה</b>1. מה קורה כשהקטלוג ריק או שכל המוצרים אזלו? 2. "80% בלי שינוי": מי מסמן את העמודה בגיליון? 3. הזמנה שבוטלה אחרי שהטיוטה נשלחה. 4. עלות: 6 קרדיטים × 300 = 1,800, מעל המכסה החינמית.</div>
+    <p class="note">הערה 2 היא החשובה: מדד שאף אחד לא מעדכן הוא לא מדד. הפתרון: כפתור בטלגרם (Inline keyboard) "נשלח כמו שהוא / שיניתי".</p>
+  </div>
+</div>
+</section></main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · מפגש 12 · פתרונות</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

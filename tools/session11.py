@@ -208,6 +208,15 @@ B.append(two(3, 'מוצרים ו-API', 'מכירות · 4', 'מוצרים, וה-
           'למטה בעמוד ה-API: שדה Webhook — כל תלמיד מדביק את הכתובת שלו מ-Make, וההזמנות שלו נשלחות אליו.'),
     callout=tip('API פתוח', f'<code>{API}</code> · <code>/products</code> · <code>/orders</code> · <code>/customers</code> · <code>/stats</code>. כל כתובת GET אפשר לפתוח בדפדפן ולראות JSON.')))
 
+
+B.append('''
+<section class="slide brk" data-min="10" data-block="0" data-title="הפסקה 1">
+  <div class="s-kicker">הפסקה 1</div>
+  <h1>הכרנו את החנות והדאשבורד 📊<br>הפסקה — 10 דקות</h1>
+  <p class="sub">כשחוזרים: בונים 3 אוטומציות עם AI על החנות.</p>
+  <div class="timer" data-sec="600" data-auto></div>
+  <aside class="notes"><ul><li>בהפסקה: לפתוח את Make ואת עמוד הניהול של החנות.</li></ul></aside>
+</section>''')
 # ================================================================== BLOCK 4 · 3 אוטומציות
 B.append(two(3, 'בודק בקשות', 'מכירות · 5', 'בודק בקשות: במקום Hoppscotch, בתוך האתר', 'bv-tester', 'דוגמאות מוכנות: הזמנה לדוגמה, שאלה לעוזר, הודעה לסוכן', 'bv-tester-result', 'Send ← Make ענה 200 Accepted',
     notes('בעמוד "בודק בקשות" בחנות: בוחרים דוגמה, מדביקים כתובת Webhook של Make ← Send. רואים סטטוס, זמן ותשובה.',
@@ -283,6 +292,15 @@ B.append(slide(4, 'שלושה תרחישים', 'סיכום הבלוק', 'מה מ
     notes('בכל תרחיש: AI עושה את החלק ה"שיפוטי" (ניסוח, בחירה, סיכום), ו-Make עושה את ההעברה.',
           'לכל תרחיש יש מדד הצלחה שאפשר למדוד. בלי מדד — אין דרך לדעת אם להמשיך.'), 3))
 
+
+B.append('''
+<section class="slide brk" data-min="10" data-block="0" data-title="הפסקה 2">
+  <div class="s-kicker">הפסקה 2</div>
+  <h1>יש לנו 3 אוטומציות ⚙️<br>הפסקה — 10 דקות</h1>
+  <p class="sub">כשחוזרים: איך בוחרים מערכת ואיך מטמיעים AI בארגון.</p>
+  <div class="timer" data-sec="600" data-auto></div>
+  <aside class="notes"><ul><li>לכבות את התרחישים שלא צריך (Inactive) כדי לחסוך קרדיטים.</li></ul></aside>
+</section>''')
 # ================================================================== BLOCK 5 · בחירת מערכת והטמעה
 B.append(divider(5, 'בלוק 5 · הטמעה', 'מה עוד אפשר לבנות, ואיך מטמיעים', 'עוד אוטומציות לבית ועיצוב, AI בכל מחלקה בארגון, מפת דרכים, פיילוט ואנשים.', 'עד עכשיו 3 תרחישים. עכשיו מרימים את הראש: מה עוד אפשר לעשות עם אותה חנות, ואיך זה נראה בארגון אמיתי.'))
 def idea(icon, t, flow, api):
@@ -466,7 +484,7 @@ B.append(slide(6, 'מה למדנו', 'סיכום', 'מה לקחנו מהיום',
       <div><i>⚙️</i>API + Webhook = כל מערכת מתחברת ל-Make</div>
       <div><i>🏢</i>אותו דפוס בכל מחלקה. מתחילים ב-Quick win, עולים שלב רק כשיש מדד</div>
       <div><i>🧭</i>פיילוט: בעלים, מדד, 4 שבועות. ואנשים לפני טכנולוגיה</div>
-    </div>''' + '\n    <div class="callout claude"><b>במפגש הבא</b>בדיקות ותחזוקה: תרחישי בדיקה, לוגים והתראות, עלויות, פרטיות ואבטחה — כדי שהאוטומציות שבניתם ימשיכו לעבוד גם בעוד חצי שנה.</div>',
+    </div>''' + '\n    <div class="callout claude"><b>במפגש הבא</b>הכנה לפרויקט הגמר: בוחרים רעיון, כותבים מסמך אפיון, ובונים את השלד הראשון ב-Make. תחשבו כבר השבוע: איזה תהליך אצלכם חוזר הכי הרבה?</div>',
     'שאלו: איזה תהליך בעבודה שלכם הייתם מתחילים איתו מחר בבוקר?', 2))
 B.append('''
 <section class="slide hero" data-min="1" data-block="6" data-title="שאלות וסיום">
@@ -858,7 +876,7 @@ P += f'''
       <li>חישבתי ROI לתהליך אחד</li>
       <li>כל התרחישים כבויים (Inactive) — ומחקתי את ה-Webhook מעמוד ה-API של החנות</li>
     </ul>
-    <div class="callout tip"><b>מה במפגש הבא</b>בדיקות ותחזוקה: לוגים, התראות, עלויות ואבטחה.</div>
+    <div class="callout tip"><b>מה במפגש הבא</b>הכנה לפרויקט הגמר: רעיון, מסמך אפיון ושלד ראשון ב-Make. הביאו רשימה של משימות שחוזרות אצלכם כל שבוע.</div>
   </div>
 </section>
 ''' + page_foot('תרגול')
@@ -1069,7 +1087,7 @@ M = f'''<body>
 </section>
 
 <section class="blk">
-  <div class="card nextup"><span class="e">🧪</span><div><small>במפגש הבא · מפגש 12</small><div style="font-family:Manrope,Assistant,sans-serif;font-weight:800;font-size:22px">בדיקות ותחזוקה</div><small>תרחישי בדיקה, לוגים והתראות, עלויות, פרטיות ואבטחה.</small></div></div>
+  <div class="card nextup"><span class="e">🎓</span><div><small>במפגש הבא · מפגש 12</small><div style="font-family:Manrope,Assistant,sans-serif;font-weight:800;font-size:22px">הכנה לפרויקט הגמר</div><small>רעיון, MVP, מסמך אפיון ושלד ראשון ב-Make.</small></div></div>
   <div class="callout tip"><b>משימה לפני המפגש הבא</b>תרגילים 1–5 ו-ROI לבית. כל התרגילים ב<a href="index.html">דף התרגול</a>.</div>
 </section>
 </main>
