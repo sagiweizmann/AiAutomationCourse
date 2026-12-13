@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 13 · הגשת רעיון לפרויקט הגמר</title>
+<meta name="description" content="הגשת רעיון לפרויקט הגמר: שם, הרעיון, חץ אחד, הפלטפורמה והתרחישים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.sf{margin:0 0 16px}.sf label{display:block;font-weight:800;font-size:17px;margin:0 0 2px}.sf p{margin:0 0 6px;color:var(--ink-2);font-size:14px}
+.sf input,.sf textarea,.sf select{width:100%;font:inherit;font-size:15px;line-height:1.6;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);box-sizing:border-box}
+.sf textarea{min-height:96px;resize:vertical}
+.req{color:var(--claude)}
+#send{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:12px 28px;background:var(--claude);color:#fff;cursor:pointer}
+#send:disabled{opacity:.6;cursor:wait}
+#msg{margin-inline-start:12px;font-weight:700}
+</style>
+</head>
+<body data-page="s13index.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 13</b><span>›</span><b>הגשת רעיון</b></div>
+  <h1>📝 הגשת רעיון לפרויקט הגמר</h1>
+  <p class="sub">ממלאים את הטופס ושולחים. אני רואה את ההגשה ומאשר את הרעיון, או חוזר אליכם עם שאלות.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html" class="on">📝 הגשת רעיון</a>
+  <a href="../session12/spec.html">📄 מסמך אפיון</a>
+  <a href="../session12/index.html#example">🛋️ דוגמה מלאה</a>
+  <a href="../session12/summary.html">⏪ מפגש 12</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<div class="callout tip"><b>לפני שממלאים</b>צריך רעיון אחד שבחרתם, ותיאור שלו ב<b>חץ אחד</b>: מה מפעיל ← מה ה-AI עושה ← מה יוצא בסוף. אם החץ לא נכנס בשורה אחת, הרעיון גדול מדי. חוזרים ל<a href="../session12/index.html">תרגילים של מפגש 12</a>, וחותכים לגרסה הראשונה (MVP).</div>
+<div class="callout claude"><b>שלושה רעיונות מוכנים, אם אין לכם משלכם</b>
+1. <b>מערכת לידים חכמה:</b> טופס ← AI מנקה ומסווג ← monday ← טלגרם (מפגשים 5, 6, 8).<br>
+2. <b>טייס אוטומטי לחנות "בית ועיצוב":</b> הזמנה ← AI כותב ללקוח ← עדכון לבעל העסק (מפגשים 7, 11).<br>
+3. <b>עוזר שעונה מהידע של העסק:</b> שאלה ← AI מחפש במסמכים ← תשובה או העברה לאדם (מפגשים 9, 10).</div>
+
+<form class="card" id="f" style="padding:20px 22px;margin:16px 0">
+  <div class="sf"><label for="name">שם מלא <span class="req">*</span></label><input id="name" name="name" required maxlength="80" autocomplete="name"></div>
+  <div class="sf"><label for="title">שם הרעיון <span class="req">*</span></label><p>משפט קצר שבעל העסק יבין.</p><input id="title" name="title" required maxlength="200" placeholder="למשל: החזרת לקוחות רדומים בחנות בית ועיצוב"></div>
+  <div class="sf"><label for="arrow">חץ אחד <span class="req">*</span></label><p>מה מפעיל ← מה ה-AI עושה ← מה יוצא בסוף.</p><input id="arrow" name="arrow" required maxlength="400" placeholder="כל יום ראשון ← לקוחות שלא קנו 14 יום ← AI כותב הודעה אישית ← טיוטה בטלגרם"></div>
+  <div class="sf"><label for="platform">על מה בונים</label>
+    <select id="platform" name="platform"><option value="">בחרו…</option><option>monday</option><option>החנות שלנו (בית ועיצוב)</option><option>Shopify</option><option>העסק שלי</option><option>אחר</option></select></div>
+  <div class="sf"><label for="scenarios">התרחישים</label><p>3–4 תרחישים, הראשון הוא ה-MVP.</p><textarea id="scenarios" name="scenarios" maxlength="4000" placeholder="1. (MVP) ...&#10;2. ...&#10;3. ..."></textarea></div>
+  <div class="sf"><label for="data">הנתונים</label><p>מאיפה מגיעים: מערכת אמיתית, נתוני דמה, הנתונים של החנות.</p><textarea id="data" name="data" maxlength="4000" style="min-height:64px"></textarea></div>
+  <div class="sf"><label for="notes">שאלות או הערות</label><textarea id="notes" name="notes" maxlength="4000" style="min-height:64px"></textarea></div>
+  <button id="send" type="submit">📨 שליחה</button><span id="msg" role="status"></span>
+  <p class="muted" style="margin:10px 0 0;font-size:13.5px">שינית את הרעיון? שולחים שוב עם אותו שם. אני רואה את הגרסה האחרונה. הטופס נשמר גם בדפדפן שלכם.</p>
+</form>
+</main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · אתר התלמידים</footer>
+<script src="../assets/site.js"></script>
+<script>
+const API = 'https://weizmann.ai/beit-vitzuv/app/ideas', KEY = 's13idea';
+const f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('send');
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+for (const [k, v] of Object.entries(saved)) if (f.elements[k]) f.elements[k].value = v;
+f.addEventListener('input', () => localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(new FormData(f)))));
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  btn.disabled = true; msg.style.color = ''; msg.textContent = 'שולח…';
+  try {
+    const r = await fetch(API, { method: 'POST', body: new URLSearchParams(new FormData(f)) }); // form post: no CORS preflight
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'שגיאה ' + r.status);
+    msg.style.color = 'var(--good,#16a34a)'; msg.textContent = '✓ נשלח! תודה, ' + f.elements.name.value.split(' ')[0];
+  } catch (err) {
+    msg.style.color = '#dc2626'; msg.textContent = '✗ ' + err.message + '. נסו שוב, או שלחו לי את הטקסט בוואטסאפ.';
+  } finally { btn.disabled = false; }
+});
+</script>
+</body>
+</html>

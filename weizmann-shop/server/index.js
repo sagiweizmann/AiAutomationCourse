@@ -303,12 +303,31 @@ app.post('/relay', async (req, res) => {
   }
 });
 
+// Final-project idea submissions from the course site (site/session13). Public POST (simple form post, CORS *), admin-only list.
+db.exec('CREATE TABLE IF NOT EXISTS ideas (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT)');
+const IDEA_FIELDS = ['name', 'title', 'arrow', 'platform', 'scenarios', 'data', 'notes'];
+// ponytail: no rate limit / captcha; add one if spam shows up in the panel.
+app.post('/ideas', (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  const d = {};
+  for (const k of IDEA_FIELDS) d[k] = String(req.body?.[k] ?? '').trim().slice(0, 4000);
+  if (!d.name || !d.title || !d.arrow) throw new HttpError(400, 'צריך שם, שם לרעיון וחץ אחד');
+  const r = run('INSERT INTO ideas (name, data, created_at) VALUES (?,?,?)', d.name, JSON.stringify(d), nowIso());
+  res.status(201).json({ ok: true, id: Number(r.lastInsertRowid) });
+});
+
 app.use((req, res, next) => { req.user = me(req); req.user ? next() : res.status(401).json({ error: 'צריך להתחבר' }); });
 app.post('/checkout', (req, res) => {
   if (req.user.role === 'admin') throw new HttpError(400, 'המנהל לא קונה. התחברו כלקוח.');
   res.status(201).json(createOrder({ ...req.body, email: req.user.email, name: req.body?.name || req.user.name }));
 });
 app.get('/my-orders', (req, res) => res.json({ orders: all('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC', req.user.id).map(order) }));
+const onlyAdmin = req => { if (req.user.role !== 'admin') throw new HttpError(403, 'רק מנהל'); };
+app.get('/ideas', (req, res) => {
+  onlyAdmin(req);
+  res.json({ ideas: all('SELECT * FROM ideas ORDER BY id DESC').map(i => ({ ...JSON.parse(i.data), id: i.id, created_at: i.created_at })) });
+});
+app.delete('/ideas/:id', (req, res) => { onlyAdmin(req); run('DELETE FROM ideas WHERE id = ?', Number(req.params.id)); res.json({ ok: true }); });
 app.post('/reset', (req, res) => {
   if (req.user.role !== 'admin') throw new HttpError(403, 'רק מנהל');
   reset(); res.clearCookie('sid', { path: BASE }); res.json({ ok: true });
@@ -322,6 +341,7 @@ server.use(express.json({ limit: '100kb' }));
 server.use(express.urlencoded({ extended: false, limit: '100kb' })); // lets Make send form fields: no JSON escaping of AI text
 server.use(`${BASE}/api`, api);
 server.use(`${BASE}/app`, app);
+server.get(`${BASE}/ideas-admin`, (req, res) => res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)), 'ideas-admin.html')));
 server.use(BASE, express.static(DIST, { index: false, maxAge: '1h' }));
 server.get(`${BASE}/{*any}`, (req, res) => res.sendFile(path.join(DIST, 'index.html')));
 server.get('/', (req, res) => res.redirect(`${BASE}/`));
