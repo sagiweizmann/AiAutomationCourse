@@ -764,10 +764,10 @@ body.ov-on #ov{display:block}
   
   <div class="crumbs"><span>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI</span><span>›</span><b>פרויקט גמר · מצגת לדוגמה</b></div>
   <h1>החזרת לקוחות רדומים</h1>
-  <p class="sub">מערכת שמוצאת כל שבוע לקוחות טובים שהפסיקו לקנות בחנות "בית ועיצוב", וכותבת לבעל העסק טיוטת הודעה אישית לכל אחד.</p>
-  <div class="hero-meta"><span class="kind-badge">🛋️ בית ועיצוב</span><span class="kind-badge">⚙️ Make</span><span class="kind-badge">🤖 AI</span><span class="kind-badge">📱 טלגרם</span></div>
+  <p class="sub">מערכת של 4 תרחישים: מוצאת כל שבוע לקוחות טובים שהפסיקו לקנות בחנות "בית ועיצוב", כותבת לכל אחד הודעה אישית, שולחת אחרי אישור, ובודקת מי חזר.</p>
+  <div class="hero-meta"><span class="kind-badge">🛋️ בית ועיצוב</span><span class="kind-badge">⚙️ Make</span><span class="kind-badge">🤖 AI</span><span class="kind-badge">📱 טלגרם</span><span class="kind-badge">✉️ Gmail</span><span class="kind-badge">📊 Sheets</span></div>
   <div class="hero-keys">← / רווח: הבא · →: הקודם · N: הערות · O: סקירה · F: מסך מלא · D: בהיר/כהה · P: מסך מרצה</div>
-  <aside class="notes"><ul><li>זו מצגת לדוגמה, לא תבנית חובה. 10 שקופיות, 7 דקות. משפט פתיחה אחד, ישר לבעיה.</li></ul></aside>
+  <aside class="notes"><ul><li>זו מצגת לדוגמה, לא תבנית חובה. 12 שקופיות, 7 דקות. משפט פתיחה אחד, ישר לבעיה.</li></ul></aside>
 </section>
 
 <section class="slide" data-min="1" data-block="1" data-title="הבעיה">
@@ -794,9 +794,19 @@ body.ov-on #ov{display:block}
   <aside class="notes"><ul><li>חצי דקה. מדגישים את האדם באמצע: זו החלטה מכוונת, לא חוסר.</li></ul></aside>
 </section>
 
+<section class="slide" data-min="1" data-block="1" data-title="המערכת">
+  <div class="s-kicker">2 · המערכת</div>
+  <h2>ארבעה תרחישים, מערכת אחת</h2>
+  <div class="s-body mid">
+    <div class="tbl"><table><tr><th>#</th><th>תרחיש</th><th>מתי רץ</th><th>מה הוא עושה</th></tr><tr><td>1</td><td>🔍 איתור וטיוטה</td><td>כל יום ראשון</td><td>מוצא לקוחות רדומים, AI כותב טיוטה, שולח לטלגרם</td></tr><tr><td>2</td><td>✅ אישור ושליחה</td><td>לחיצה על "שלח" בטלגרם</td><td>שולח ללקוח מייל ב-Gmail ורושם שורה ב-Sheets</td></tr><tr><td>3</td><td>🔁 מי חזר</td><td>כל יום</td><td>בודק ב-API של החנות אם מי שקיבל הודעה הזמין, ומסמן בגיליון</td></tr><tr><td>4</td><td>📊 דוח שבועי</td><td>כל חמישי</td><td>כמה נשלחו, כמה חזרו, כמה הכנסה. הודעה אחת בטלגרם</td></tr></table></div>
+    <div class="callout tip"><b>איך הם מתחברים</b>הגיליון ב-Sheets הוא הזיכרון המשותף: תרחיש 2 כותב אליו, תרחישים 3 ו-4 קוראים ממנו.</div>
+  </div>
+  <aside class="notes"><ul><li>שקופית המפתח: הוועדה רואה שיש מערכת ולא תרחיש בודד. משפט אחד על כל שורה.</li></ul></aside>
+</section>
+
 <section class="slide" data-min="1" data-block="1" data-title="איך זה בנוי">
-  <div class="s-kicker">3 · התרחיש</div>
-  <h2>שישה מודולים ופילטר</h2>
+  <div class="s-kicker">3 · תרחיש 1</div>
+  <h2>תרחיש 1: שישה מודולים ופילטר</h2>
   <div class="s-body mid">
     <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s12/wb-canvas.jpg" alt="התרחיש ב-Make" style="max-height:300px;object-fit:contain"><figcaption>התרחיש ב-Make</figcaption></figure><div class="card"><div style="font-size:15px;line-height:1.9">1. כל הלקוחות מה-API של החנות<br>2. לקוח אחד בכל פעם<br>🔍 Filter: לפחות הזמנה אחת, ולא קנה 14 יום<br>3. ההזמנות של הלקוח<br>4. הקטלוג (מה במלאי)<br>5. AI כותב הודעה אישית<br>6. טיוטה לבעל העסק בטלגרם</div></div></div>
   </div>
@@ -812,11 +822,20 @@ body.ov-on #ov{display:block}
   <aside class="notes"><ul><li>הכלל "אסור להמציא" הוא מה שהוועדה תשאל עליו. מראים שהוא בפרומפט.</li></ul></aside>
 </section>
 
+<section class="slide" data-min="1" data-block="1" data-title="תרחישים 2–4">
+  <div class="s-kicker">3 · תרחישים 2–4</div>
+  <h2>מה קורה אחרי הטיוטה</h2>
+  <div class="s-body mid">
+    <div class="grid3"><div class="card"><b>✅ 2 · אישור ושליחה</b><div style="font-size:15px;margin-top:4px">כפתור "שלח" בטלגרם ← Gmail שולח ללקוח ← שורה ב-Sheets: מי, מתי, איזה מוצר</div></div><div class="card"><b>🔁 3 · מי חזר</b><div style="font-size:15px;margin-top:4px">כל יום ← לכל שורה בגיליון: הזמנה חדשה ב-API מאז ההודעה? ← מסמן "חזר" וסכום</div></div><div class="card"><b>📊 4 · דוח שבועי</b><div style="font-size:15px;margin-top:4px">כל חמישי ← סופר מהגיליון ← "נשלחו 6, חזרו 2, 3,180 ₪" בטלגרם</div></div></div>
+  </div>
+  <aside class="notes"><ul><li>דקה על שלושתם יחד. בדמו מראים את 1 ו-2, ואת 4 רק כתמונה.</li></ul></aside>
+</section>
+
 <section class="slide" data-min="3" data-block="1" data-title="דמו חי">
   <div class="s-kicker">4 · דמו חי</div>
   <h2>דמו חי</h2>
   <div class="s-body mid">
-    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s12/wb-run.jpg" alt="מה רואים אחרי הריצה: 23 נכנסו, 2 עברו" style="max-height:300px;object-fit:contain"><figcaption>מה רואים אחרי הריצה: 23 נכנסו, 2 עברו</figcaption></figure><div class="card"><b>🎬 מה עושים עכשיו</b><div style="font-size:15px;margin-top:6px;line-height:1.9">1. פותחים את התרחיש ב-Make<br>2. Run once<br>3. מראים את הפילטר: 21 לקוחות לא עברו<br>4. עוברים לטלגרם: 2 טיוטות הגיעו<br><br>🎥 אם משהו נופל: סרטון גיבוי</div></div></div>
+    <div class="grid2" style="align-items:center"><figure class="shot" style="margin:0"><img src="../assets/s12/wb-run.jpg" alt="מה רואים אחרי הריצה: 23 נכנסו, 2 עברו" style="max-height:300px;object-fit:contain"><figcaption>מה רואים אחרי הריצה: 23 נכנסו, 2 עברו</figcaption></figure><div class="card"><b>🎬 מה עושים עכשיו</b><div style="font-size:15px;margin-top:6px;line-height:1.9">1. תרחיש 1 ב-Make: Run once<br>2. מראים את הפילטר: 21 לקוחות לא עברו<br>3. טלגרם: 2 טיוטות הגיעו<br>4. לוחצים "שלח" ← המייל יוצא, שורה בגיליון<br><br>🎥 אם משהו נופל: סרטון גיבוי</div></div></div>
   </div>
   <aside class="notes"><ul><li>2–3 דקות. טלגרם פתוח מראש בחלון השני. אם הדמו נתקע מעל 30 שניות: עוברים לסרטון, בלי להתנצל.</li></ul></aside>
 </section>
@@ -836,7 +855,7 @@ body.ov-on #ov{display:block}
   <div class="s-kicker">5 · בדיקות</div>
   <h2>5 בדיקות: מה נשבר ומה תיקנתי</h2>
   <div class="s-body mid">
-    <div class="tbl"><table><tr><th>#</th><th>הקלט</th><th>מה קרה</th><th>תוצאה</th></tr><tr><td>1</td><td>לקוח רגיל שלא קנה 21 יום</td><td>טיוטה אישית עם מוצר מתאים</td><td>✅</td></tr><tr><td>2</td><td>לקוח שקנה אתמול</td><td>לא עבר את הפילטר</td><td>✅</td></tr><tr><td>3</td><td>לקוח בלי הזמנות</td><td>לא עבר את הפילטר</td><td>✅</td></tr><tr><td>4</td><td>מוצר בדיקה זול בקטלוג</td><td>ה-AI המליץ עליו ← הוספתי Filter: מחיר מעל 100 ₪</td><td>🔧 תוקן</td></tr><tr><td>5</td><td>ה-API של החנות לא עונה</td><td>Error handler ← הודעה "⚠️ הרשימה לא נטענה"</td><td>✅</td></tr></table></div>
+    <div class="tbl"><table><tr><th>#</th><th>הקלט</th><th>מה קרה</th><th>תוצאה</th></tr><tr><td>1</td><td>לקוח רגיל שלא קנה 21 יום</td><td>טיוטה אישית עם מוצר מתאים</td><td>✅</td></tr><tr><td>2</td><td>לקוח שקנה אתמול</td><td>לא עבר את הפילטר</td><td>✅</td></tr><tr><td>3</td><td>לחיצה על "דלג" בטלגרם</td><td>לא נשלח מייל, לא נרשמה שורה</td><td>✅</td></tr><tr><td>4</td><td>מוצר בדיקה זול בקטלוג</td><td>ה-AI המליץ עליו ← הוספתי Filter: מחיר מעל 100 ₪</td><td>🔧 תוקן</td></tr><tr><td>5</td><td>ה-API של החנות לא עונה</td><td>Error handler ← הודעה "⚠️ הרשימה לא נטענה"</td><td>✅</td></tr></table></div>
   </div>
   <aside class="notes"><ul><li>שורה 4 היא הנקודה: מראים בדיקה שנכשלה ואיך תוקנה. זה שווה יותר מ-5 ירוקים.</li></ul></aside>
 </section>
@@ -854,7 +873,7 @@ body.ov-on #ov{display:block}
   
   <div class="crumbs"><span>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI</span><span>›</span><b>פרויקט גמר · מצגת לדוגמה</b></div>
   <h1>מה הלאה, ושאלות</h1>
-  <p class="sub">הצעד הבא: כשבעל העסק מאשר 80% מהטיוטות בלי שינוי, עוברים לשליחה ישירה במייל. ולמדוד כמה לקוחות חזרו.</p>
+  <p class="sub">הצעד הבא: כשבעל העסק מאשר 80% מהטיוטות בלי שינוי, מוותרים על האישור. הדוח השבועי כבר מודד כמה חזרו.</p>
   <div class="hero-meta"><span class="kind-badge">❓ שאלות</span></div>
   <div class="hero-keys">← / רווח: הבא · →: הקודם · N: הערות · O: סקירה · F: מסך מלא · D: בהיר/כהה · P: מסך מרצה</div>
   <aside class="notes"><ul><li>מסיימים בצעד הבא אחד, ועוברים לשאלות. שאלות צפויות: מה אם ה-AI טועה? כמה זה עולה? למה 14 יום?</li></ul></aside>
