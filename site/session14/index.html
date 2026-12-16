@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 14 · טופס משלכם ל-Make</title>
+<meta name="description" content="דף HTML מקומי למילוי פרטים, ששולח ל-Webhook ב-Make ומשם לטלגרם.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="s14index.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 14</b></div>
+  <h1>📝 טופס משלכם ← Make</h1>
+  <p class="sub">דף HTML פשוט שנפתח מהמחשב, ממלאים פרטים, ו-Make מקבל אותם ב-Webhook ושולח הודעה בטלגרם.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html" class="on">🛠️ תרגול</a>
+  <a href="slides.html">🎬 מצגת</a>
+  <a href="form.html" download>⬇️ form.html</a>
+  <a href="../session13/example.html">🎤 מצגת לדוגמה</a>
+  <a href="../session13/index.html">⏪ מפגש 13</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<section class="blk">
+  <div class="kicker">מה בונים</div>
+  <h2>חץ אחד</h2>
+  <div class="callout claude"><b>📝 דף HTML במחשב ← 🪝 Webhook ← 🔍 Filter ← 📱 טלגרם</b>בלי אתר ובלי שרת. הקובץ יושב אצלכם, ונפתח בדאבל קליק.</div>
+  <figure style="margin:10px auto 14px;max-width:360px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+    <img src="../assets/s14/form.jpg" alt="הטופס פתוח בדפדפן" style="display:block;width:100%;height:auto">
+    <figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">form.html פתוח בדפדפן</figcaption></figure>
+  <p style="text-align:center"><a class="btn" href="form.html" download>⬇️ הורדת form.html</a></p>
+</section>
+
+<section class="blk">
+  <div class="kicker">שלב 1</div>
+  <h2>🪝 Webhook ב-Make</h2>
+  <ol>
+    <li>תרחיש חדש ← <b>Webhooks</b> ← <b>Custom webhook</b> ← <b>Add</b> ← שם: "טופס פרטים" ← <b>Save</b>.</li>
+    <li><b>Copy address to clipboard</b>. זו הכתובת שהטופס ישלח אליה.</li>
+  </ol>
+</section>
+
+<section class="blk">
+  <div class="kicker">שלב 2</div>
+  <h2>✏️ מחברים את הטופס</h2>
+  <ol>
+    <li>שומרים את <a href="form.html" download>form.html</a> במחשב, ופותחים אותו בעורך (VS Code, TextEdit או Notepad).</li>
+    <li>בראש הקובץ מדביקים את הכתובת:</li>
+  </ol>
+  <pre dir="ltr" style="text-align:left">const WEBHOOK = 'https://hook.eu2.make.com/...';   // הכתובת שהעתקתם
+const BUSINESS = 'בית ועיצוב';                     // שם העסק שלכם</pre>
+  <ol start="3">
+    <li>ב-Make לוחצים <b>Run once</b>. רק אז פותחים את הקובץ בדפדפן (דאבל קליק), ממלאים ושולחים.</li>
+    <li>ב-Make מופיע <b>8 values detected</b>: עכשיו Make מכיר את השדות.</li>
+  </ol>
+  <figure style="margin:10px auto 14px;max-width:320px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+    <img src="../assets/s14/detected.jpg" alt="ב-Make: השדות מהטופס זוהו (הכתובת מטושטשת)" style="display:block;width:100%;height:auto" loading="lazy">
+    <figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">ב-Make: השדות מהטופס זוהו (הכתובת מטושטשת)</figcaption></figure>
+  <div class="callout tip"><b>name="..." = השם ב-Make</b>כל שדה בטופס נשלח בשם שכתוב ב-<code>name</code>. רוצים שדה חדש? מעתיקים שדה קיים, משנים את ה-name, וב-Make לוחצים על ה-Webhook ← <b>Redetermine data structure</b> ושולחים שוב.</div>
+</section>
+
+<section class="blk">
+  <div class="kicker">שלב 3</div>
+  <h2>📱 הודעה בטלגרם</h2>
+  <p>מוסיפים אחרי ה-Webhook: <b>Telegram Bot</b> ← <b>Send a Text Message or a Reply</b>. החיבור והבוט מהמפגשים הקודמים. בטקסט גוררים את הבועות מה-Webhook:</p>
+  <pre dir="rtl" style="white-space:pre-wrap;text-align:right">📩 פנייה חדשה · {{1.business}}
+👤 {{1.name}}
+📞 {{1.phone}}
+✉️ {{1.email}}
+🏷️ {{1.topic}}
+💬 {{1.message}}</pre>
+  <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+    <img src="../assets/s14/mapping.jpg" alt="מודול הטלגרם: כל שורה עם בועה מה-Webhook (Chat ID מטושטש)" style="display:block;width:100%;height:auto" loading="lazy">
+    <figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">מודול הטלגרם: כל שורה עם בועה מה-Webhook (Chat ID מטושטש)</figcaption></figure>
+  <figure style="margin:10px auto 14px;max-width:380px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+    <img src="../assets/s14/output.jpg" alt="בריצה: ההודעה שנשלחה" style="display:block;width:100%;height:auto" loading="lazy">
+    <figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">בריצה: ההודעה שנשלחה</figcaption></figure>
+</section>
+
+<section class="blk">
+  <div class="kicker">שלב 4</div>
+  <h2>🔍 Filter ו-🛡️ Error handler</h2>
+  <ul>
+    <li><b>Filter</b>: לוחצים על הקו בין ה-Webhook לטלגרם. תנאי: <code>name</code> Exists, וגם <code>phone</code> Exists.</li>
+  </ul>
+  <figure style="margin:10px auto 14px;max-width:300px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+    <img src="../assets/s14/filter.jpg" alt="ה-Filter: name ו-phone קיימים" style="display:block;width:100%;height:auto" loading="lazy">
+    <figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">ה-Filter: name ו-phone קיימים</figcaption></figure>
+  <ul>
+    <li><b>Error handler</b>: קליק ימני על מודול הטלגרם ← <b>Add error handler</b> ← <b>Ignore</b>.</li>
+    <li><b>ON</b>: מפעילים את התרחיש. מעכשיו כל שליחה מגיעה מיד.</li>
+  </ul>
+</section>
+
+<section class="blk">
+  <div class="kicker">בדיקות</div>
+  <h2>🧪 שלוש בדיקות</h2>
+  <div class="tbl"><table>
+    <tr><th>#</th><th>שולחים</th><th>מה צריך לקרות</th></tr>
+    <tr><td>1</td><td>כל הפרטים תקינים</td><td>✅ הודעה בטלגרם</td></tr>
+    <tr><td>2</td><td>בלי טלפון (מוחקים את <code>required</code> מהשדה בקוד)</td><td>🛑 ה-Filter עוצר, אין הודעה</td></tr>
+    <tr><td>3</td><td>אימייל שגוי: <code>dana@</code></td><td>⚠️ הדף לא שולח ומציג שגיאה</td></tr>
+  </table></div>
+  <figure style="margin:10px auto 14px;max-width:460px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+    <img src="../assets/s14/stopped.jpg" alt="בדיקה 2 בפועל: בלי טלפון, ה-Filter עצר (0) וטלגרם לא רץ" style="display:block;width:100%;height:auto" loading="lazy">
+    <figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">בדיקה 2 בפועל: בלי טלפון, ה-Filter עצר (0) וטלגרם לא רץ</figcaption></figure>
+</section>
+
+<section class="blk">
+  <div class="kicker">התרגיל</div>
+  <h2>💼 טופס לעסק לבחירתכם</h2>
+  <p>משנים את הטופס לעסק אחר: מספרה (שירות, תאריך), מסעדה (סועדים, שעה), סטודיו (שיעור, רמה), או העסק שלכם.</p>
+  <div class="callout tip"><b>מה מגישים</b>צילום מסך של הדף שלכם, ושל ההודעה שהגיעה לטלגרם. סיימתם? מוסיפים Google Sheets אחרי הטלגרם, או מחברים את הטופס לפרויקט הגמר.</div>
+</section>
+</main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · אתר התלמידים</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

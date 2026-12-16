@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--
+  טופס פרטים מקומי ששולח ל-Webhook של Make · מפגש 14
+  איך משתמשים:
+  1. שומרים את הקובץ במחשב (קליק ימני ← Save as) ופותחים אותו בדפדפן בדאבל קליק.
+  2. ב-Make: Webhooks ← Custom webhook ← Add ← Copy address to clipboard.
+  3. מדביקים את הכתובת ב-WEBHOOK כאן למטה (בין הגרשיים), שומרים, ומרעננים את הדף.
+  4. משנים לעסק שלכם: BUSINESS, הכותרות, והשדות בטופס (name="..." הוא השם שיופיע ב-Make).
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השארת פרטים</title>
+<script>
+  // ====== לשנות כאן ======
+  const WEBHOOK = '';                 // הכתובת מ-Make, למשל https://hook.eu2.make.com/abc123...
+  const BUSINESS = 'בית ועיצוב';      // שם העסק
+  // =======================
+</script>
+<style>
+  :root { --brand: #0e8c7f; --brand-2: #e8a33d; --ink: #1f2a44; --muted: #5b6475; --line: #dcdfe6; --bg: #f4f6f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink);
+         background: radial-gradient(circle at 85% 10%, #d8f1ee 0, transparent 40%), radial-gradient(circle at 10% 90%, #fbe9cc 0, transparent 40%), var(--bg); }
+  .box { width: 100%; max-width: 520px; background: #fff; border-radius: 20px; padding: 32px 30px;
+         box-shadow: 0 20px 50px rgba(31, 42, 68, .12); }
+  .logo { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 28px;
+          background: linear-gradient(135deg, var(--brand), #13b3a2); margin-bottom: 14px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .sub { margin: 0 0 22px; color: var(--muted); }
+  label { display: block; font-weight: 700; margin: 0 0 4px; font-size: 15px; }
+  .f { margin-bottom: 16px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 12px;
+                            background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px rgba(14, 140, 127, .15); }
+  textarea { min-height: 90px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: 14px; color: var(--muted); }
+  .check input { width: auto; margin-top: 4px; }
+  button { width: 100%; font: inherit; font-weight: 800; font-size: 17px; padding: 13px; border: 0; border-radius: 12px; cursor: pointer;
+           color: #fff; background: linear-gradient(135deg, var(--brand), #13b3a2); }
+  button:disabled { opacity: .6; cursor: wait; }
+  .req { color: #d14343; }
+  .msg { margin-top: 14px; padding: 12px 14px; border-radius: 12px; display: none; }
+  .msg.err { display: block; background: #fdecec; color: #a12b2b; }
+  .done { display: none; text-align: center; padding: 20px 0 6px; }
+  .done .big { font-size: 56px; }
+  .done h2 { margin: 6px 0; }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="box">
+  <div id="formView">
+    <div class="logo">🛋️</div>
+    <h1>השאירו פרטים, ונחזור אליכם</h1>
+    <p class="sub" id="sub"></p>
+    <form id="f" novalidate>
+      <div class="f"><label for="name">שם מלא <span class="req">*</span></label>
+        <input id="name" name="name" required autocomplete="name"></div>
+      <div class="row">
+        <div class="f"><label for="phone">טלפון <span class="req">*</span></label>
+          <input id="phone" name="phone" type="tel" required pattern="0[0-9\-]{8,11}" placeholder="050-1234567" autocomplete="tel" dir="ltr"></div>
+        <div class="f"><label for="email">אימייל</label>
+          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" dir="ltr"></div>
+      </div>
+      <div class="f"><label for="topic">במה נוכל לעזור?</label>
+        <select id="topic" name="topic">
+          <option>הצעת מחיר</option><option>ייעוץ עיצוב</option><option>שאלה על הזמנה</option><option>אחר</option>
+        </select></div>
+      <div class="f"><label for="message">כמה מילים</label>
+        <textarea id="message" name="message" placeholder="למשל: מחפשים ספה לסלון, עד 5,000 ₪"></textarea></div>
+      <div class="f"><label class="check"><input type="checkbox" name="consent" value="yes" required> אני מאשר/ת שיחזרו אליי <span class="req">*</span></label></div>
+      <button id="send" type="submit">שליחה</button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+  </div>
+  <div class="done" id="doneView" role="status">
+    <div class="big">✅</div>
+    <h2>תודה, <span id="first"></span>!</h2>
+    <p class="sub">קיבלנו את הפרטים. נחזור אליכם בהקדם.</p>
+    <button type="button" onclick="location.reload()">שליחה נוספת</button>
+  </div>
+</main>
+<script>
+  document.title = 'השארת פרטים · ' + BUSINESS;
+  document.getElementById('sub').textContent = 'הצוות של ' + BUSINESS + ' יחזור אליכם תוך יום עבודה.';
+  const f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('send');
+  const fail = t => { msg.className = 'msg err'; msg.textContent = t; };
+
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    msg.className = 'msg';
+    if (!f.checkValidity()) {                   // the browser's own validation, with Hebrew-friendly messages
+      const bad = f.querySelector(':invalid');
+      bad.focus();
+      return fail(bad.name === 'phone' ? 'מספר טלפון לא תקין' : bad.name === 'email' ? 'אימייל לא תקין' : 'חסר שדה חובה');
+    }
+    if (!WEBHOOK.startsWith('https://')) return fail('עוד לא הודבקה כתובת Webhook. פתחו את הקובץ בעורך והדביקו אותה ב-WEBHOOK.');
+
+    const data = new URLSearchParams(new FormData(f));
+    data.set('business', BUSINESS);
+    data.set('submitted_at', new Date().toISOString());
+    btn.disabled = true; btn.textContent = 'שולח…';
+    try {
+      // no-cors: works from a file on your computer (file://). We can't read Make's reply, only whether it left.
+      await fetch(WEBHOOK, { method: 'POST', mode: 'no-cors', body: data });
+      document.getElementById('first').textContent = f.elements.name.value.trim().split(' ')[0];
+      document.getElementById('formView').style.display = 'none';
+      document.getElementById('doneView').style.display = 'block';
+    } catch (err) {
+      fail('השליחה נכשלה. בדקו חיבור לאינטרנט ואת כתובת ה-Webhook.');
+    } finally { btn.disabled = false; btn.textContent = 'שליחה'; }
+  });
+</script>
+</body>
+</html>
