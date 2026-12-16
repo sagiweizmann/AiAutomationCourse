@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 14 · יוצרים דף פרטים לעסק שלכם עם Claude</title>
+<meta name="description" content="פרומפט מוכן שיוצר דף HTML למילוי פרטים לעסק שלכם, ששולח ל-Webhook של Make.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.sf{margin:0 0 14px}.sf label{display:block;font-weight:800;font-size:16px;margin:0 0 2px}.sf p{margin:0 0 6px;color:var(--ink-2);font-size:14px}
+.sf input,.sf textarea{width:100%;font:inherit;font-size:15px;line-height:1.6;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);box-sizing:border-box}
+.sf textarea{min-height:110px;resize:vertical}
+#out{white-space:pre-wrap;direction:rtl;text-align:right;font-family:Assistant,sans-serif;font-size:15px;line-height:1.7;max-height:460px;overflow:auto}
+#copy{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:11px 24px;background:var(--claude);color:#fff;cursor:pointer}
+#copied{margin-inline-start:10px;font-weight:700;color:var(--good,#16a34a)}
+</style>
+</head>
+<body data-page="s14prompt.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 14</b><span>›</span><b>דף לעסק שלכם</b></div>
+  <h1>🪄 יוצרים דף פרטים לעסק שלכם, עם Claude</h1>
+  <p class="sub">ממלאים 4 שדות, מעתיקים את הפרומפט ל-Claude, ומקבלים דף HTML מוכן ששולח ל-Webhook שלכם ב-Make.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html">🛠️ תרגול</a>
+  <a href="prompt.html" class="on">🪄 דף לעסק שלכם</a>
+  <a href="slides.html">🎬 מצגת</a>
+  <a href="form.html" download>⬇️ form.html</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<section class="blk">
+  <div class="kicker">איך זה עובד</div>
+  <h2>4 צעדים</h2>
+  <ol>
+    <li><b>ב-Make:</b> תרחיש חדש ← Webhooks ← Custom webhook ← Add ← <b>Copy address</b>. (מלא ב<a href="index.html">דף התרגול</a>, שלב 1.)</li>
+    <li><b>כאן:</b> ממלאים את 4 השדות למטה. הפרומפט נבנה לבד.</li>
+    <li><b>ב-Claude:</b> מעתיקים את הפרומפט, מדביקים בשיחה חדשה ב-claude.ai, ושולחים. Claude מחזיר קוד HTML (ולרוב גם תצוגה שלו בצד).</li>
+    <li><b>במחשב:</b> מעתיקים את הקוד לקובץ חדש בשם <code>form.html</code> (ב-VS Code, TextEdit במצב Plain text, או Notepad), שומרים, ופותחים בדאבל קליק. ב-Make לוחצים <b>Run once</b>, ושולחים פנייה ראשונה.</li>
+  </ol>
+  <div class="callout tip"><b>כך נבנה גם הדף שלנו</b><a href="form.html" download>form.html</a> מהשיעור נבנה עם אותן הוראות: קובץ אחד, עברית מימין לשמאל, בדיקת שדות, שליחה ל-Webhook ב-<code>no-cors</code> כדי שיעבוד גם מקובץ במחשב, ומסך תודה.</div>
+</section>
+
+<section class="blk">
+  <div class="kicker">ממלאים</div>
+  <h2>✏️ הפרטים של העסק שלכם</h2>
+  <form id="f" class="card" style="padding:18px 20px">
+    <div class="sf"><label for="business">שם העסק</label><input id="business" value="בית ועיצוב"></div>
+    <div class="sf"><label for="kind">מה העסק עושה, ומה הטופס</label><p>משפט אחד. Claude יתאים את הכותרות, האייקון והצבעים.</p><input id="kind" value="חנות רהיטים ועיצוב הבית. טופס השארת פרטים לבקשת הצעת מחיר"></div>
+    <div class="sf"><label for="fields">השדות</label><p>שורה לכל שדה. כתבו (חובה) ליד שדה שחייבים למלא.</p>
+      <textarea id="fields">שם מלא (חובה)
+טלפון (חובה)
+אימייל
+במה נוכל לעזור: הצעת מחיר / ייעוץ עיצוב / שאלה על הזמנה / אחר
+כמה מילים</textarea></div>
+    <div class="sf"><label for="hook">כתובת ה-Webhook מ-Make</label><p>אפשר להשאיר ריק ולהדביק אחר כך בקוד. היא נשארת רק אצלכם בדפדפן.</p><input id="hook" dir="ltr" placeholder="https://hook.eu1.make.com/..."></div>
+  </form>
+</section>
+
+<section class="blk">
+  <div class="kicker">מעתיקים ל-Claude</div>
+  <h2>📋 הפרומפט</h2>
+  <pre class="card" id="out" style="padding:16px 18px"></pre>
+  <p><button id="copy" type="button">📋 העתקה</button><span id="copied" role="status"></span></p>
+</section>
+
+<section class="blk">
+  <div class="kicker">אחרי שקיבלתם את הדף</div>
+  <h2>✅ בודקים</h2>
+  <ul class="check">
+    <li>הדף נפתח בדאבל קליק, בעברית, ונראה טוב גם בטלפון</li>
+    <li>שליחה עם שדה חובה ריק: הדף מציג שגיאה ולא שולח</li>
+    <li>ב-Make (אחרי Run once): מופיעים השדות עם השמות באנגלית</li>
+    <li>שליחה מלאה: מגיעה הודעה לטלגרם</li>
+  </ul>
+  <div class="callout tip"><b>רוצים לשנות?</b>ממשיכים באותה שיחה עם Claude: "תוסיף שדה תאריך", "תחליף לצבעים כחולים", "תוסיף לוגו מהקישור הזה". אחרי שינוי בשדות: ב-Make לוחצים על ה-Webhook ← <b>Redetermine data structure</b>, ושולחים שוב.</div>
+</section>
+</main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · אתר התלמידים</footer>
+<script src="../assets/site.js"></script>
+<script>
+const $ = id => document.getElementById(id), KEY = 's14prompt';
+const ids = ['business', 'kind', 'fields', 'hook'];
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+ids.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; });
+
+function build() {
+  const v = Object.fromEntries(ids.map(k => [k, $(k).value.trim()]));
+  const fields = v.fields.split('\n').map(s => s.trim()).filter(Boolean).map(s => '- ' + s).join('\n');
+  const hook = v.hook || 'השאר ריק, אדביק בעצמי';
+  return `תבנה לי דף HTML אחד, בקובץ אחד, למילוי פרטים עבור העסק שלי.
+
+העסק: ${v.business}
+מה העסק והטופס: ${v.kind}
+
+השדות בטופס:
+${fields}
+
+דרישות:
+1. הכול בקובץ HTML אחד (CSS ו-JavaScript בתוכו), בלי ספריות חיצוניות. ייפתח בדאבל קליק מהמחשב.
+2. עברית, מימין לשמאל (dir="rtl"), עיצוב נקי ויפה שמתאים לסוג העסק, ועובד גם בטלפון.
+3. לכל שדה יש name קצר באנגלית בלי רווחים (למשל name, phone, email). שדות שכתוב לידם (חובה) מסומנים בכוכבית ומוגדרים required.
+4. בדיקת שדות לפני שליחה: שדה חובה ריק, טלפון ישראלי לא תקין, אימייל לא תקין. מציגים הודעת שגיאה בעברית ולא שולחים.
+5. השליחה: fetch בשיטת POST עם mode: 'no-cors' לכתובת ה-Webhook, והגוף הוא URLSearchParams מכל השדות. מוסיפים גם business (שם העסק) ו-submitted_at (התאריך והשעה).
+6. בראש הקוד, משתנה אחד ברור שקל לשנות: const WEBHOOK = '${v.hook}'; עם הערה בעברית "כאן מדביקים את הכתובת מ-Make". אם הוא ריק, הדף מציג הודעה שצריך להדביק כתובת.
+7. אחרי שליחה מוצלחת: מסתירים את הטופס ומציגים "תודה, [שם פרטי]!" וכפתור "שליחה נוספת".
+
+כתובת ה-Webhook: ${hook}
+
+תחזיר את כל הקוד בבלוק אחד, ואחריו 3 שורות הסבר: איך שומרים את הקובץ, איך פותחים אותו, ואיך בודקים שהגיע ל-Make.`;
+}
+function render() {
+  $('out').textContent = build();
+  localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(ids.map(k => [k, $(k).value]))));
+}
+$('f').addEventListener('input', render);
+$('copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(build());
+  $('copied').textContent = '✓ הועתק. עכשיו מדביקים ב-Claude';
+  setTimeout(() => $('copied').textContent = '', 4000);
+});
+render();
+</script>
+</body>
+</html>
