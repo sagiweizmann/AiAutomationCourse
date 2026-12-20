@@ -6,6 +6,7 @@ import { pbkdf2Sync, randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { Readable } from 'node:stream';
 import { PRODUCTS, CUSTOMERS, COST, SHIP_COST, CARD_FEE, seedOrders, shipping } from './seed.js';
 
 const BASE = process.env.BASE || '/beit-vitzuv';
@@ -316,6 +317,41 @@ app.post('/ideas', (req, res) => {
   res.status(201).json({ ok: true, id: Number(r.lastInsertRowid) });
 });
 
+// Final-project submissions with files (site/session15). Public multipart POST (CORS *), admin-only list/download/delete.
+// Files live in DATA/uploads/<id>/ and are only ever served to the admin, as downloads.
+db.exec('CREATE TABLE IF NOT EXISTS submissions (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, data TEXT NOT NULL, files TEXT NOT NULL, created_at TEXT)');
+const UPLOADS = path.join(DATA, 'uploads');
+const SUB_FIELDS = ['name', 'email', 'title', 'summary', 'links', 'notes'];
+const SUB_MAX = 60 * 2 ** 20, SUB_FILE_MAX = 25 * 2 ** 20, SUB_FILES = 10; // keep SUB_MAX under nginx client_max_body_size
+const SUB_EXT = /\.(pdf|pptx?|docx?|xlsx?|csv|txt|md|json|html?|png|jpe?g|gif|webp|mp4|mov|webm|zip)$/i;
+const safeName = n => path.basename(String(n)).replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(-120) || 'file';
+// ponytail: no rate limit / captcha, same as /ideas; add one if spam shows up.
+app.post('/submissions', async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  if (!req.is('multipart/form-data')) throw new HttpError(400, 'צריך לשלוח כטופס עם קבצים');
+  if (!(Number(req.headers['content-length']) <= SUB_MAX)) throw new HttpError(413, 'הקבצים גדולים מדי: עד 60MB בסך הכול');
+  let form;
+  try { form = await new Request('http://local/', { method: 'POST', headers: { 'content-type': req.headers['content-type'] }, body: Readable.toWeb(req), duplex: 'half' }).formData(); }
+  catch { throw new HttpError(400, 'הטופס לא נקרא. נסו שוב.'); }
+  const d = {};
+  for (const k of SUB_FIELDS) d[k] = String(form.get(k) ?? '').trim().slice(0, 4000);
+  if (!d.name || !d.title) throw new HttpError(400, 'צריך שם ושם לפרויקט');
+  const files = form.getAll('files').filter(f => typeof f === 'object' && f.size > 0);
+  if (files.length > SUB_FILES) throw new HttpError(400, `עד ${SUB_FILES} קבצים`);
+  for (const f of files) {
+    if (f.size > SUB_FILE_MAX) throw new HttpError(413, `${f.name}: עד 25MB לקובץ`);
+    if (!SUB_EXT.test(f.name)) throw new HttpError(400, `${f.name}: סוג קובץ לא נתמך. אפשר לכווץ ל-zip.`);
+  }
+  const meta = files.map((f, i) => ({ name: safeName(f.name), size: f.size, disk: `${i + 1}-${safeName(f.name)}` }));
+  const id = Number(run('INSERT INTO submissions (name, data, files, created_at) VALUES (?,?,?,?)', d.name, JSON.stringify(d), JSON.stringify(meta), nowIso()).lastInsertRowid);
+  try {
+    const dir = path.join(UPLOADS, String(id));
+    fs.mkdirSync(dir, { recursive: true });
+    for (const [i, f] of files.entries()) fs.writeFileSync(path.join(dir, meta[i].disk), Buffer.from(await f.arrayBuffer()));
+  } catch (e) { run('DELETE FROM submissions WHERE id = ?', id); fs.rmSync(path.join(UPLOADS, String(id)), { recursive: true, force: true }); throw e; }
+  res.status(201).json({ ok: true, id, files: meta.length });
+});
+
 app.use((req, res, next) => { req.user = me(req); req.user ? next() : res.status(401).json({ error: 'צריך להתחבר' }); });
 app.post('/checkout', (req, res) => {
   if (req.user.role === 'admin') throw new HttpError(400, 'המנהל לא קונה. התחברו כלקוח.');
@@ -326,6 +362,20 @@ const onlyAdmin = req => { if (req.user.role !== 'admin') throw new HttpError(40
 app.get('/ideas', (req, res) => {
   onlyAdmin(req);
   res.json({ ideas: all('SELECT * FROM ideas ORDER BY id DESC').map(i => ({ ...JSON.parse(i.data), id: i.id, created_at: i.created_at })) });
+});
+app.get('/submissions', (req, res) => {
+  onlyAdmin(req);
+  res.json({ submissions: all('SELECT * FROM submissions ORDER BY id DESC').map(s => ({ ...JSON.parse(s.data), files: JSON.parse(s.files).map(({ name, size }) => ({ name, size })), id: s.id, created_at: s.created_at })) });
+});
+app.get('/submissions/:id/files/:i', (req, res) => {
+  onlyAdmin(req);
+  const s = get('SELECT files FROM submissions WHERE id = ?', Number(req.params.id)), f = s && JSON.parse(s.files)[Number(req.params.i)];
+  if (!f) throw new HttpError(404, 'אין קובץ כזה');
+  res.attachment(f.name).type('application/octet-stream').sendFile(path.join(UPLOADS, String(Number(req.params.id)), f.disk));
+});
+app.delete('/submissions/:id', (req, res) => {
+  onlyAdmin(req); const id = Number(req.params.id);
+  run('DELETE FROM submissions WHERE id = ?', id); fs.rmSync(path.join(UPLOADS, String(id)), { recursive: true, force: true }); res.json({ ok: true });
 });
 app.delete('/ideas/:id', (req, res) => { onlyAdmin(req); run('DELETE FROM ideas WHERE id = ?', Number(req.params.id)); res.json({ ok: true }); });
 app.post('/reset', (req, res) => {
@@ -341,6 +391,7 @@ server.use(express.json({ limit: '100kb' }));
 server.use(express.urlencoded({ extended: false, limit: '100kb' })); // lets Make send form fields: no JSON escaping of AI text
 server.use(`${BASE}/api`, api);
 server.use(`${BASE}/app`, app);
+server.get(`${BASE}/submissions-admin`, (req, res) => res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)), 'submissions-admin.html')));
 server.get(`${BASE}/ideas-admin`, (req, res) => res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)), 'ideas-admin.html')));
 server.use(BASE, express.static(DIST, { index: false, maxAge: '1h' }));
 server.get(`${BASE}/{*any}`, (req, res) => res.sendFile(path.join(DIST, 'index.html')));

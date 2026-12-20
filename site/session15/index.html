@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפגש 15 · הגשת פרויקט הגמר</title>
+<meta name="description" content="תיבת הגשה לפרויקט הגמר: פרטי הפרויקט, קישורים וקבצים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.sf{margin:0 0 16px}.sf label{display:block;font-weight:800;font-size:17px;margin:0 0 2px}.sf p{margin:0 0 6px;color:var(--ink-2);font-size:14px}
+.sf input,.sf textarea{width:100%;font:inherit;font-size:15px;line-height:1.6;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);box-sizing:border-box}
+.sf textarea{min-height:90px;resize:vertical}
+.req{color:var(--claude)}
+#drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:var(--surface)}
+#drop.over{border-color:var(--claude)}#drop b{font-size:17px}
+#list{list-style:none;padding:0;margin:10px 0 0}#list li{display:flex;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:9px;margin:6px 0;font-size:14.5px}
+#list li span{margin-inline-start:auto;color:var(--ink-2)}#list li.bad{border-color:#dc2626;color:#dc2626}
+#list button{font:inherit;border:0;background:none;cursor:pointer;color:var(--ink-2)}
+#send{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:12px 28px;background:var(--claude);color:#fff;cursor:pointer}
+#send:disabled{opacity:.6;cursor:wait}
+#msg{margin-inline-start:12px;font-weight:700}
+</style>
+</head>
+<body data-page="s15index.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>מפגש 15</b><span>›</span><b>הגשת הפרויקט</b></div>
+  <h1>🎓 הגשת פרויקט הגמר</h1>
+  <p class="sub">ממלאים את פרטי הפרויקט, מצרפים את הקבצים ושולחים. ההגשה מגיעה ישר אליי.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html" class="on">🎓 הגשת הפרויקט</a>
+  <a href="../session13/example.html">🎤 מצגת לדוגמה</a>
+  <a href="../session13/example.pptx" download>⬇️ מצגת לדוגמה (PowerPoint)</a>
+  <a href="../session13/index.html">📝 הגשת רעיון (13)</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+<div class="callout tip"><b>מה מגישים</b>
+✅ <b>המצגת</b> (PowerPoint או PDF): הבעיה, הפתרון, 3–4 התרחישים, ומה זה חוסך לעסק.<br>
+✅ <b>התרחישים מ-Make:</b> בכל תרחיש ⋯ ← <b>Export Blueprint</b>, ומצרפים את קובצי ה-JSON.<br>
+✅ <b>צילומי מסך</b> של ריצה מוצלחת, ואם יש, <b>סרטון קצר</b> (עד 2 דקות) או קישור אליו.<br>
+✅ קבצים נוספים: מסמך אפיון, הפרומפטים, דף HTML, נתוני דמה.</div>
+<form class="card" id="f" style="padding:20px 22px;margin:16px 0">
+  <div class="sf"><label for="name">שם מלא <span class="req">*</span></label><input id="name" name="name" required maxlength="80" autocomplete="name"></div>
+  <div class="sf"><label for="email">אימייל</label><p>כדי שאוכל לחזור אליכם עם משוב.</p><input id="email" name="email" type="email" maxlength="120" autocomplete="email" dir="ltr"></div>
+  <div class="sf"><label for="title">שם הפרויקט <span class="req">*</span></label><input id="title" name="title" required maxlength="200" placeholder="למשל: החזרת לקוחות רדומים בחנות בית ועיצוב"></div>
+  <div class="sf"><label for="summary">מה המערכת עושה</label><p>חץ אחד, והתרחישים בקצרה.</p><textarea id="summary" name="summary" maxlength="4000" placeholder="כל יום ראשון ← לקוחות שלא קנו 14 יום ← AI כותב הודעה אישית ← טיוטה בטלגרם&#10;1. ...&#10;2. ..."></textarea></div>
+  <div class="sf"><label for="links">קישורים</label><p>סרטון (יוטיוב / דרייב), מצגת בענן, דף באוויר. קישור בכל שורה.</p><textarea id="links" name="links" maxlength="4000" dir="ltr" style="min-height:64px"></textarea></div>
+  <div class="sf"><label>קבצים</label><p>עד 10 קבצים, עד 25MB לקובץ ועד 60MB בסך הכול. PDF, PowerPoint, Word, Excel, JSON, תמונות, סרטונים, zip.</p>
+    <div id="drop" tabindex="0" role="button"><b>📎 גוררים לכאן קבצים</b><br><span class="muted">או לוחצים לבחירה</span></div>
+    <input id="files" type="file" multiple hidden accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,.json,.html,.htm,.png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.zip">
+    <ul id="list"></ul></div>
+  <div class="sf"><label for="notes">הערות</label><textarea id="notes" name="notes" maxlength="4000" style="min-height:64px"></textarea></div>
+  <button id="send" type="submit">📨 הגשה</button><span id="msg" role="status"></span>
+  <p class="muted" style="margin:10px 0 0;font-size:13.5px">שכחתם קובץ? שולחים שוב עם אותו שם ורק הקובץ החסר. אני רואה את כל ההגשות. הפרטים (בלי הקבצים) נשמרים גם בדפדפן שלכם.</p>
+</form>
+</main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · אתר התלמידים</footer>
+<script src="../assets/site.js"></script>
+<script>
+const API = 'https://weizmann.ai/beit-vitzuv/app/submissions', KEY = 's15sub';
+const MAX_FILE = 25 * 2 ** 20, MAX_ALL = 58 * 2 ** 20, MAX_N = 10;
+const EXT = /\.(pdf|pptx?|docx?|xlsx?|csv|txt|md|json|html?|png|jpe?g|gif|webp|mp4|mov|webm|zip)$/i;
+const $ = id => document.getElementById(id), f = $('f'), msg = $('msg'), btn = $('send');
+const mb = n => n > 2 ** 20 ? (n / 2 ** 20).toFixed(1) + 'MB' : Math.ceil(n / 1024) + 'KB';
+let files = [];
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+for (const [k, v] of Object.entries(saved)) if (f.elements[k]) f.elements[k].value = v;
+f.addEventListener('input', () => localStorage.setItem(KEY, JSON.stringify(Object.fromEntries([...new FormData(f)].filter(([, v]) => typeof v === 'string')))));
+
+function problem(x) { return !EXT.test(x.name) ? 'סוג לא נתמך' : x.size > MAX_FILE ? 'מעל 25MB' : ''; }
+function show() {
+  $('list').replaceChildren(...files.map((x, i) => {
+    const li = document.createElement('li'), p = problem(x), rm = document.createElement('button'), s = document.createElement('span');
+    li.className = p ? 'bad' : ''; li.append('📄 ' + x.name); s.textContent = p || mb(x.size);
+    rm.type = 'button'; rm.textContent = '✕'; rm.title = 'הסרה'; rm.onclick = () => { files.splice(i, 1); show(); };
+    li.append(s, rm); return li;
+  }));
+}
+function add(list) { files.push(...list); show(); }
+$('drop').onclick = () => $('files').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('files').click(); } };
+$('files').onchange = e => { add(e.target.files); e.target.value = ''; };
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); add(e.dataTransfer.files); };
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  msg.style.color = '#dc2626';
+  const total = files.reduce((a, x) => a + x.size, 0);
+  if (files.some(problem)) return msg.textContent = '✗ יש קובץ מסומן באדום. מסירים אותו, או מכווצים ל-zip.';
+  if (files.length > MAX_N) return msg.textContent = `✗ עד ${MAX_N} קבצים. אפשר לכווץ כמה ל-zip אחד.`;
+  if (total > MAX_ALL) return msg.textContent = `✗ ${mb(total)} זה יותר מדי: עד 60MB. סרטון כבד? מעלים ליוטיוב או לדרייב ומדביקים קישור.`;
+  const data = new FormData(f);
+  files.forEach(x => data.append('files', x, x.name));
+  btn.disabled = true; msg.style.color = ''; msg.textContent = files.length ? `מעלה ${files.length} קבצים (${mb(total)})…` : 'שולח…';
+  try {
+    const r = await fetch(API, { method: 'POST', body: data });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || (r.status === 413 ? 'הקבצים גדולים מדי' : 'שגיאה ' + r.status));
+    msg.style.color = 'var(--good,#16a34a)'; msg.textContent = `✓ הוגש! ${j.files} קבצים. בהצלחה, ${f.elements.name.value.split(' ')[0]} 🎉`;
+    files = []; show();
+  } catch (err) {
+    msg.style.color = '#dc2626'; msg.textContent = '✗ ' + err.message + '. נסו שוב, או שלחו לי את הקבצים בוואטסאפ.';
+  } finally { btn.disabled = false; }
+});
+</script>
+</body>
+</html>

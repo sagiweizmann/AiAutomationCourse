@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>הגשות פרויקט גמר</title>
+<style>
+body{margin:0;font:15px/1.6 Assistant,-apple-system,"Segoe UI",sans-serif;background:#f5f3ef;color:#2a2622}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0 0 4px}.muted{color:#7a7166}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+input,button{font:inherit;padding:8px 12px;border:1px solid #d9d1c5;border-radius:9px;background:#fff}
+button{cursor:pointer;font-weight:700}button.pri{background:#3d342b;color:#fff;border-color:#3d342b}
+.stats{display:flex;gap:10px}.stat{background:#fff;border:1px solid #e3dbcf;border-radius:10px;padding:6px 14px}.stat b{font-size:20px}
+.card{background:#fff;border:1px solid #e3dbcf;border-radius:12px;padding:14px 18px;margin:10px 0}
+.card.old{opacity:.55}
+.head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.head b{font-size:18px}
+.tag{font-size:12.5px;background:#efe8dc;border-radius:20px;padding:1px 10px}.tag.old{background:#f3dede}
+.arrow{font-weight:700;margin:6px 0;color:#5b3d1f}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.files a{font-size:14px;background:#efe8dc;border-radius:8px;padding:3px 10px;color:#2a2622;text-decoration:none}.files a:hover{background:#e3d6c2}
+dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:8px 0 0}dt{color:#7a7166;font-weight:700}dd{margin:0;white-space:pre-wrap}
+.del{margin-inline-start:auto;font-size:13px;padding:3px 10px;color:#b91c1c}
+#login{max-width:360px;margin:60px auto}#login input{width:100%;box-sizing:border-box;margin:6px 0}
+#err{color:#b91c1c;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form id="login" class="card" hidden>
+    <h1>🔒 כניסת מנהל</h1>
+    <input name="email" type="email" placeholder="אימייל" required autocomplete="username">
+    <input name="password" type="password" placeholder="סיסמה" required autocomplete="current-password">
+    <button class="pri" style="width:100%">כניסה</button>
+    <p id="err"></p>
+  </form>
+  <div id="panel" hidden>
+    <h1>🎓 הגשות פרויקט הגמר</h1>
+    <div class="muted">תיבת ההגשה נמצאת באתר הקורס: מפגש 15. כאן רואים את ההגשות ומורידים את הקבצים. <a href="ideas-admin">הגשות רעיונות (מפגש 13)</a></div>
+    <div class="bar">
+      <div class="stats"><div class="stat"><b id="nPeople">0</b> מגישים</div><div class="stat"><b id="nAll">0</b> הגשות</div></div>
+      <input id="q" placeholder="🔍 חיפוש לפי שם או מילה" style="flex:1;min-width:200px">
+      <label><input type="checkbox" id="showOld" checked> להציג גם גרסאות קודמות</label>
+      <button id="reload">↻ רענון</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+const APP = location.pathname.replace(/\/submissions-admin\/?$/, '') + '/app';
+const $ = id => document.getElementById(id);
+const LABELS = { email: 'אימייל', summary: 'מה המערכת עושה', links: 'קישורים', notes: 'הערות' };
+const kb = n => n > 2 ** 20 ? (n / 2 ** 20).toFixed(1) + 'MB' : Math.ceil(n / 1024) + 'KB';
+let ideas = []; // = submissions
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }; // textContent only: submissions are public input
+
+async function load() {
+  const r = await fetch(APP + '/submissions');
+  if (r.status === 401 || r.status === 403) { $('panel').hidden = true; $('login').hidden = false; return; }
+  ideas = (await r.json()).submissions; $('login').hidden = true; $('panel').hidden = false; render();
+}
+function render() {
+  const q = $('q').value.trim().toLowerCase(), seen = new Set(), list = $('list');
+  list.replaceChildren();
+  for (const i of ideas) { // newest first: the first row per name is the latest version
+    const key = i.name.trim().toLowerCase(), old = seen.has(key); seen.add(key);
+    if (old && !$('showOld').checked) continue;
+    if (q && !JSON.stringify(i).toLowerCase().includes(q)) continue;
+    const c = el('div', 'card' + (old ? ' old' : '')), h = el('div', 'head');
+    h.append(el('b', '', i.name), el('span', 'tag', new Date(i.created_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })));
+    if (old) h.append(el('span', 'tag old', 'גרסה קודמת'));
+    const del = el('button', 'del', 'מחיקה');
+    del.onclick = async () => { if (confirm(`למחוק את ההגשה של ${i.name} וכל הקבצים שלה?`)) { await fetch(APP + '/submissions/' + i.id, { method: 'DELETE' }); load(); } };
+    h.append(del);
+    c.append(h, el('div', 'arrow', '🎓 ' + i.title));
+    const dl = el('dl');
+    for (const [k, t] of Object.entries(LABELS)) if (i[k]) dl.append(el('dt', '', t), el('dd', '', i[k]));
+    const fl = el('div', 'files');
+    i.files.forEach((f, n) => { const a = el('a', '', `📎 ${f.name} · ${kb(f.size)}`); a.href = `${APP}/submissions/${i.id}/files/${n}`; fl.append(a); });
+    if (!i.files.length) fl.append(el('span', 'muted', 'בלי קבצים'));
+    c.append(dl, fl); list.append(c);
+  }
+  $('nPeople').textContent = seen.size; $('nAll').textContent = ideas.length;
+  if (!list.children.length) list.append(el('p', 'muted', ideas.length ? 'אין תוצאות לחיפוש.' : 'עוד אין הגשות.'));
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const r = await fetch(APP + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return $('err').textContent = j.error || 'שגיאה';
+  if (j.role !== 'admin') return $('err').textContent = 'החשבון הזה הוא לא מנהל';
+  load();
+};
+$('q').oninput = render; $('showOld').onchange = render; $('reload').onclick = load;
+load();
+</script>
+</body>
+</html>
