@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פרויקטי גמר לבחירה · קורס אוטומציה עסקית</title>
+<meta name="description" content="11 פרויקטי גמר מוכנים לבחירה ב-Make, עם הסבר מה מגישים: מצגת, מסמך אפיון, תרחישים ובדיקות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.pj{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+.pj:hover{transform:translateY(-2px);border-color:var(--claude)}
+.pj-h{display:flex;gap:10px;align-items:center}.pj-h i{font-style:normal;font-size:28px}.pj-h b{font-size:19px;line-height:1.3}
+.pj p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;border:1px solid var(--line);border-radius:20px;padding:1px 10px}.chips .ai{border-color:var(--claude);color:var(--claude);font-weight:700}
+.learn{font-size:13.5px;color:var(--ink-2)}
+.go{margin-top:auto;font-weight:800;color:var(--claude)}
+.need{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0}
+.need .card{margin:0}.need b{display:block;font-size:16.5px;margin-bottom:4px}.need p{margin:0 0 6px;font-size:14.5px;color:var(--ink-2)}
+</style>
+</head>
+<body data-page="final-projects.html">
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="../index.html" style="color:var(--ink-2)">אתר הקורס</a><span>›</span><b>פרויקטי גמר לבחירה</b></div>
+  <h1>🎓 פרויקטי גמר לבחירה</h1>
+  <p class="sub">אין לכם רעיון משלכם? בוחרים אחד מ-11 הפרויקטים, בונים אותו ב-Make צעד אחרי צעד, ומגישים. בכל פרויקט יש סיפור, הכנה, הדרכה לכל מודול, סימולטור, בדיקות ופתרון מלא.</p>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="../index.html">🏠 כל המפגשים</a>
+  <a href="index.html" class="on">🎓 פרויקטי גמר לבחירה</a>
+  <a href="../session13/example.html">🎤 מצגת לדוגמה</a>
+  <a href="../session12/spec.html">📄 מסמך אפיון</a>
+  <a href="../session15/index.html">📨 תיבת ההגשה</a>
+  <button class="theme" type="button" aria-label="מצב בהיר או כהה">🌓</button>
+</div></nav>
+<main class="wrap">
+
+<section class="blk">
+  <div class="kicker">לפני שבוחרים</div>
+  <h2>✅ מה מגישים בסוף</h2>
+  <div class="need">
+    <div class="card"><b>🎤 מצגת</b><p>הבעיה של העסק, הפתרון, התרחישים, ומה זה חוסך. 8–12 שקופיות.</p><a href="../session13/example.html">מצגת לדוגמה</a> · <a href="../session13/example.pptx" download>PowerPoint לעריכה</a></div>
+    <div class="card"><b>📄 מסמך אפיון</b><p>עמוד אחד: מי המשתמש, מה מפעיל, אילו נתונים, ומה יוצא בסוף.</p><a href="../session12/spec.html">תבנית מסמך אפיון</a></div>
+    <div class="card"><b>🧩 תרחישים עובדים ב-Make</b><p>כל התרחישים של הפרויקט, פעילים. מכל תרחיש: ⋯ ← Export Blueprint, בלי טוקנים.</p></div>
+    <div class="card"><b>🔬 בדיקות</b><p>צילום מסך של כל בדיקה מרשימת הבדיקות שבפרויקט, וגם של הגיליון אחרי ריצה.</p></div>
+    <div class="card"><b>🎬 דמו חי</b><p>3–5 דקות במפגש 15: מפעילים, ומראים מה קורה בטלגרם, במייל ובגיליון.</p></div>
+    <div class="card"><b>📨 הגשה</b><p>את כל הקבצים מעלים לתיבת ההגשה.</p><a href="../session15/index.html">תיבת ההגשה (מפגש 15)</a></div>
+  </div>
+  <div class="callout tip"><b>איך עובדים עם פרויקט</b>פותחים את הפרויקט, קוראים את הסיפור, עושים את ההכנה, ובונים תרחיש אחרי תרחיש. אחרי כל שלב מריצים <b>Run once</b>. את הפתרון המלא פותחים רק כשנתקעים. רוצים להתאים לעסק שלכם? מחליפים את שם העסק, הטקסטים והשדות. המבנה נשאר.</div>
+  <div class="callout claude"><b>בפרויקט יש 2–3 תרחישים, והקורס מבקש 3–4</b>מוסיפים תרחיש אחד משלכם: הבונוס שבסוף הפרויקט, דוח שבועי לטלגרם, או התראה לבעל העסק כשמשהו נכשל.</div>
+</section>
+
+<section class="blk">
+  <div class="kicker">בוחרים אחד</div>
+  <h2>11 פרויקטים</h2>
+  <div class="grid">
+  <a class="pj" href="winback-project.html">
+    <div class="pj-h"><i>💬</i><b>לקוח שלא חזר 60 יום</b></div>
+    <p>כל ביקור נרשם בגיליון. פעם בשבוע המערכת מוצאת מי לא חזר 60 יום, ושולחת לו מייל "מתגעגעים" עם הטבה.</p>
+    <div class="chips"><span>⏱ 3-4 שעות</span><span>🧩 2 תרחישים</span><span>🏢 סטודיו ציפורניים</span></div>
+    <div class="learn"><b>מה לומדים:</b> Router (עדכון או יצירה), תזמון שבועי, פילטר תאריכים</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="service-review-project.html">
+    <div class="pj-h"><i>⭐</i><b>משוב חכם אחרי שירות</b></div>
+    <p>בסוף השירות הלקוח מקבל סקר קצר. מרוצה? תודה וקישור לביקורת בגוגל. לא מרוצה? בעל העסק מקבל התראה בטלגרם ומתקשר לתקן.</p>
+    <div class="chips"><span>⏱ 4-5 שעות</span><span>🧩 3 תרחישים + בונוס</span><span>🏢 מוסך</span></div>
+    <div class="learn"><b>מה לומדים:</b> שני טפסים, Router עסקי, טלגרם, סיכום שבועי</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="quote-followup-project.html">
+    <div class="pj-h"><i>💰</i><b>מעקב הצעות מחיר</b></div>
+    <p>כל הצעה נרשמת בגיליון. 3 ימים בלי תשובה? תזכורת עדינה ללקוח. נסגר? מזל טוב ודרישת תשלום ללקוח, ו-🎉 לבעלת העסק.</p>
+    <div class="chips"><span>⏱ 4-5 שעות</span><span>🧩 3 תרחישים</span><span>🏢 צלמת אירועים</span></div>
+    <div class="learn"><b>מה לומדים:</b> תזמון יומי, פילטר "עברו 3 ימים", דגלים בגיליון</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="faq-bot-project.html">
+    <div class="pj-h"><i>🤖</i><b>בוט שאלות נפוצות בטלגרם</b></div>
+    <p>בוט AI שעונה ללקוחות 24/7 מתוך קובץ הידע של העסק. לא יודע, או שלקוח רוצה להירשם? אוסף פרטים ומקפיץ הודעה לבעלת העסק.</p>
+    <div class="chips"><span>⏱ 3-4 שעות</span><span>🧩 2 תרחישים</span><span>🏢 סטודיו פילאטיס</span><span class="ai">🤖 AI · RAG</span></div>
+    <div class="learn"><b>מה לומדים:</b> Make AI Agent, קובץ ידע (RAG), כלי On demand</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="weekly-report-project.html">
+    <div class="pj-h"><i>📊</i><b>דוח שבועי לבעל העסק</b></div>
+    <p>כל ערב טופס של 20 שניות: הכנסות, לקוחות ומה קרה. במוצאי שבת דוח בטלגרם עם סיכומים, היום הכי חזק ומשפט תובנה מה-AI.</p>
+    <div class="chips"><span>⏱ 3 שעות</span><span>🧩 2 תרחישים</span><span>🏢 פיצרייה</span><span class="ai">🤖 AI</span></div>
+    <div class="learn"><b>מה לומדים:</b> Array aggregator, חישובים, AI שכותב תובנה</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="waitlist-project.html">
+    <div class="pj-h"><i>📋</i><b>רשימת המתנה לביטולים</b></div>
+    <p>מטופלים נרשמים לרשימת המתנה. כשמישהו מבטל, כותבים לבוט /cancel, והראשון ברשימה מקבל מייל "התפנה תור!".</p>
+    <div class="chips"><span>⏱ 3-4 שעות</span><span>🧩 2 תרחישים</span><span>🏢 קליניקת פיזיותרפיה</span></div>
+    <div class="learn"><b>מה לומדים:</b> פקודה בבוט טלגרם, Aggregator, Router</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="time-to-return-project.html">
+    <div class="pj-h"><i>🔁</i><b>הגיע הזמן לחזור</b></div>
+    <p>אחרי כל ביקור המערכת מחשבת מתי הלקוח צריך לחזור. שבוע לפני המועד הוא מקבל מייל "הגיע הזמן לקבוע".</p>
+    <div class="chips"><span>⏱ 3-4 שעות</span><span>🧩 2 תרחישים</span><span>🏢 מספרה</span></div>
+    <div class="learn"><b>מה לומדים:</b> חישובי תאריכים, תזמון יומי, סימון ביקורים ישנים</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="receipts-bot-project.html">
+    <div class="pj-h"><i>🧾</i><b>קבלות והוצאות בטלגרם</b></div>
+    <p>מצלמים קבלה ושולחים לבוט. AI קורא ספק, סכום ותאריך, מסווג ושומר בגיליון. ב-1 לחודש, רואה החשבון מקבל מייל מסודר.</p>
+    <div class="chips"><span>⏱ 4 שעות</span><span>🧩 2 תרחישים</span><span>🏢 מעצבת גרפית עצמאית</span><span class="ai">🤖 AI קורא תמונה</span></div>
+    <div class="learn"><b>מה לומדים:</b> הורדת קובץ מטלגרם, AI שקורא קבלה, סיווג</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="low-stock-project.html">
+    <div class="pj-h"><i>📦</i><b>התראת מלאי נמוך</b></div>
+    <p>העובדים מעדכנים מלאי בטופס בטלפון. כל ערב בעל העסק מקבל בטלגרם רשימה אחת: מה להזמין, כמה נשאר ולמי להתקשר.</p>
+    <div class="chips"><span>⏱ 3 שעות</span><span>🧩 2 תרחישים</span><span>🏢 בית קפה</span></div>
+    <div class="learn"><b>מה לומדים:</b> חיפוש ועדכון שורה, Aggregator, פילטר מינימום</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="client-intake-project.html">
+    <div class="pj-h"><i>📝</i><b>טופס קליטה ללקוח חדש</b></div>
+    <p>לקוח חדש ממלא שאלון. AI מסכם לכרטיס לקוח של 4 שורות. יום לפני הפגישה: ללקוח "מה להביא", ולמאמן שוב הכרטיס.</p>
+    <div class="chips"><span>⏱ 3-4 שעות</span><span>🧩 2 תרחישים</span><span>🏢 מאמן אישי</span><span class="ai">🤖 AI</span></div>
+    <div class="learn"><b>מה לומדים:</b> AI מסכם, חיבור תאריך ושעה, תזכורת יום לפני</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  <a class="pj" href="birthday-club-project.html">
+    <div class="pj-h"><i>🎂</i><b>מועדון יום הולדת</b></div>
+    <p>לקוחות מצטרפים למועדון בטופס קצר. בבוקר יום ההולדת הם מקבלים מייל ברכה עם קוד הטבה אישי, פעם אחת בשנה.</p>
+    <div class="chips"><span>⏱ 3 שעות</span><span>🧩 2 תרחישים</span><span>🏢 בית קפה</span></div>
+    <div class="learn"><b>מה לומדים:</b> תזמון יומי, פילטר "פעם בשנה", קוד אישי</div>
+    <span class="go">פתיחת הפרויקט ←</span>
+  </a>
+  </div>
+  <p class="muted" style="margin-top:14px">כל הקישורים, הטוקנים והמזהים בפרויקטים הם דוגמאות. מחליפים אותם בשלכם.</p>
+</section>
+</main>
+<footer>מיישם אוטומציה עסקית מתקדמת באמצעות כלי AI · אתר התלמידים</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
