@@ -157,7 +157,15 @@
 קטלוג המוצרים (JSON):
 {{2.data}}</pre>
   <ol class="steps" start="3">
-    <li><b>Telegram Bot · Send a Text Message</b> · Chat ID שלכם (<a href="#chatid">איך מוצאים</a>) · Text: <code>🛒 {{1.order_number}} · {{1.name}}</code> + שורה חדשה + <code>{{3.result}}</code></li>
+    <li><b>Telegram Bot · Send a Text Message</b> · Connection: הבוט שלכם · Chat ID שלכם (<a href="#chatid">איך מוצאים</a>) · ב-<b>Text</b> מדביקים את ההודעה הזו (שדות שמתחילים ב-<code>1.</code> מה-Webhook, ו-<code>3.result</code> הוא הטקסט שה-AI כתב):
+<pre style="white-space:pre-wrap" dir="rtl">🛒 הזמנה חדשה {{1.order_number}}
+👤 {{1.name}} · {{1.city}} · {{1.phone}}
+📦 {{join(map(1.items; &quot;title&quot;); &quot;, &quot;)}}
+💰 {{1.total}} ₪
+
+✍️ טיוטת הודעה ללקוח (לבדוק ולשלוח):
+{{3.result}}</pre>
+  <figure style="margin:10px auto 14px;max-width:420px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-s1-telegram-text.jpg" alt="מודול Telegram Bot: Chat ID והודעת ההזמנה" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">ככה זה נראה במודול אחרי ההדבקה (Make הופך את {{...}} לתגיות צבעוניות)</figcaption></figure></li>
     <li>Save ← Run once ← <a href="https://weizmann.ai/beit-vitzuv/tester" target="_blank" rel="noopener">בודק הבקשות</a> ← "הזמנה לדוגמה" ← Send</li>
   </ol>
   <figure style="margin:10px auto 14px;max-width:480px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0d16"><img src="../assets/s11/mk-order-run.jpg" alt="הריצה בכיתה: 4 מודולים, 4.17 קרדיטים" style="display:block;width:100%;height:auto" loading="lazy"><figcaption style="padding:6px 12px;font-size:13px;color:var(--ink-2);background:var(--surface-2)">הריצה בכיתה: 4 מודולים, 4.17 קרדיטים</figcaption></figure>
